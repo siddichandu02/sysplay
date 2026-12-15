@@ -7,13 +7,14 @@
  */
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 
 /** Public path the app is deployed under on GitHub Pages. */
 const BASE_PATH = '/sysplay/';
 
 export default defineConfig({
   base: BASE_PATH,
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
   build: {
     target: 'es2022',
     sourcemap: false,

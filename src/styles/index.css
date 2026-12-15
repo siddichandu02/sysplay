@@ -1,0 +1,59 @@
+/*
+ * Global styles: Tailwind, the base color tokens and page-level defaults.
+ * Topic accents are shared with the simulations so a lesson's color is the
+ * same in the UI and on the canvas.
+ */
+@import 'tailwindcss';
+
+@theme {
+  --color-night: #0a0b14;
+  --color-ink: #e9ecf5;
+  --color-mist: #9aa3b8;
+  --color-line: rgb(255 255 255 / 0.08);
+
+  /* Topic family accents */
+  --color-networking: #5cc8ff;
+  --color-storage: #4be3ac;
+  --color-messaging: #8b7cff;
+  --color-consensus: #ff7a8a;
+  --color-caching: #ffc861;
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-night);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-networking);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+}
+
+/* Nodes breathe gently while idle. */
+.breathe {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe 4.8s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breathe {
+    animation: none;
+  }
+}
