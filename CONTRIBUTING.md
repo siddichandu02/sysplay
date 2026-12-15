@@ -30,11 +30,18 @@ npm run test:e2e
 - Every module starts with a short comment saying what it does and how it fits in.
 - Exported functions, components, hooks and types get a JSDoc comment.
 - Comments explain why, not what. Name magic numbers as constants.
-- The simulation code in `src/sim/` never imports React or touches the DOM.
+- The simulation code in `src/sim/` never imports React or touches the DOM, and never calls
+  `Math.random`: take a seed and use `createRng` so runs replay exactly.
 - Use the motion tokens in `src/ui/motion.ts` for any animation instead of new numbers, and pass
   the reduced-motion preference through `motionFor`.
 - Use theme colors (`text-ink`, `bg-surface`, `border-line`, topic accents) rather than raw hex
   values, so both themes keep working. Check UI changes on `#/kit` in dark and light.
+
+## Adding a page
+
+Add the page component under `src/pages/`, a `<Route>` in `src/App.tsx`, and an entry in
+`src/shell/routes.ts` (nav label and background light colors). The page renders its own `<main>`
+with one `h1`; the shell supplies the header, footer and transitions.
 
 ## Adding a new lesson
 
