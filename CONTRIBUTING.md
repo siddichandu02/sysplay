@@ -1,0 +1,38 @@
+# Contributing
+
+Thanks for wanting to help. This guide covers the local setup, the checks every change has to
+pass, and (once the lesson framework lands) how to add a new lesson.
+
+## Setup
+
+```sh
+npm install
+npx playwright install chromium
+npm run dev
+```
+
+## Before you open a pull request
+
+All of these must pass. CI runs the same commands.
+
+```sh
+npm run lint
+npm run typecheck
+npm run test
+npm run build
+npm run test:e2e
+```
+
+`npm run format` fixes formatting.
+
+## Code style
+
+- Every module starts with a short comment saying what it does and how it fits in.
+- Exported functions, components, hooks and types get a JSDoc comment.
+- Comments explain why, not what. Name magic numbers as constants.
+- The simulation code in `src/sim/` never imports React or touches the DOM.
+
+## Adding a new lesson
+
+The step-by-step guide will live here once the lesson framework is in place. In short: a lesson is
+one folder under `src/lessons/` with a typed definition, plus one line in the lesson registry.

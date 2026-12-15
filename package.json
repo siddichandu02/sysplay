@@ -13,8 +13,8 @@
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
-    "lint": "eslint . --max-warnings 0 && prettier --check src e2e scripts .github \"*.{js,ts,json,md,html}\"",
-    "format": "prettier --write src e2e scripts .github \"*.{js,ts,json,md,html}\"",
+    "lint": "eslint . --max-warnings 0 && prettier --check src e2e scripts docs .github \"*.{js,ts,json,md,html}\"",
+    "format": "prettier --write src e2e scripts docs .github \"*.{js,ts,json,md,html}\"",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test"

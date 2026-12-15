@@ -1,0 +1,56 @@
+# SysPlay
+
+Learn system design by playing with it.
+
+SysPlay turns system design concepts into live simulations you can poke, break and fix. Send
+traffic through a load balancer, kill a server, partition a Raft cluster, watch a cache stampede
+happen, then fix it.
+
+**Live site:** https://siddichandu02.github.io/sysplay/
+
+## What's inside
+
+Each lesson follows the same shape:
+
+1. **Story:** a short, stepped explainer of why the concept exists.
+2. **Sandbox:** the live simulation, with play, pause, step, speed and controls to break things.
+3. **Challenge:** a concrete goal with instant feedback.
+4. **Recap and quiz:** the key takeaways and a few questions.
+
+Everything runs in your browser. There's no backend, no account and no tracking. Progress is
+saved in local storage.
+
+## Running it locally
+
+You need Node.js 20 or newer.
+
+```sh
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173/sysplay/.
+
+| Command             | What it does                                       |
+| ------------------- | -------------------------------------------------- |
+| `npm run dev`       | Start the dev server                               |
+| `npm run build`     | Typecheck and build the production site to `dist/` |
+| `npm run preview`   | Serve the production build                         |
+| `npm run lint`      | ESLint and Prettier checks                         |
+| `npm run typecheck` | TypeScript in strict mode                          |
+| `npm run test`      | Unit tests (Vitest)                                |
+| `npm run test:e2e`  | End-to-end tests on the production build           |
+
+## Tech
+
+React 18, TypeScript, Vite, Tailwind CSS and Framer Motion. Simulations run on a small,
+deterministic engine written for this project. Tests use Vitest, Testing Library and Playwright.
+The site deploys to GitHub Pages from `main`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## License
+
+[MIT](LICENSE)
