@@ -6,7 +6,8 @@ test('header nav moves between pages and marks the current one', async ({ page }
   await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
 
   await nav.getByRole('link', { name: 'Design kit' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Design kit' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Design kit' })).toBeFocused();
+  await expect(page).toHaveTitle('Design kit | SysPlay');
   await expect(nav.getByRole('link', { name: 'Design kit' })).toHaveAttribute(
     'aria-current',
     'page',

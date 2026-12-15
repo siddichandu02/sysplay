@@ -3,15 +3,23 @@
  * the page transition. Pages only render their own content; the shell keys
  * the content on the route so the old page settles out before the new one
  * rises in, and scrolls back to the top in between.
+ *
+ * After a page change, focus moves to the new page's heading and the
+ * document title updates, so keyboard and screen reader users land on the
+ * new content instead of being left on a nav link.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { durations, easings, motionFor } from '../ui/motion';
 import { AmbientLight } from './AmbientLight';
 import { routeFor } from './routes';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
+
+/** Name used in page titles; home keeps the full title from index.html. */
+const SITE_NAME = 'SysPlay';
+const HOME_TITLE = 'SysPlay: learn system design by playing with it';
 
 /** How far, in pixels, a page rises as it enters. */
 const ENTER_RISE_PX = 14;
@@ -27,6 +35,12 @@ export function AppShell({ children }: AppShellProps) {
   const location = useLocation();
   const reduceMotion = useReducedMotion();
   const route = routeFor(location.pathname);
+  // The first page load keeps the browser's normal focus; only later changes move it.
+  const [firstKey] = useState(location.key);
+
+  useEffect(() => {
+    document.title = route.path === '/' ? HOME_TITLE : `${route.label} | ${SITE_NAME}`;
+  }, [route]);
 
   return (
     <div className="relative flex min-h-dvh flex-col">
@@ -40,10 +54,22 @@ export function AppShell({ children }: AppShellProps) {
           animate={{ opacity: 1, y: 0, transition: motionFor('soft', reduceMotion) }}
           exit={{ opacity: 0, transition: { duration: durations.quick, ease: easings.out } }}
         >
+          {location.key !== firstKey && <FocusHeading />}
           {children(location)}
         </motion.div>
       </AnimatePresence>
       <SiteFooter />
     </div>
   );
+}
+
+/** Focuses the page's main heading when a page mounts after a navigation. */
+function FocusHeading() {
+  useEffect(() => {
+    const heading = document.querySelector<HTMLElement>('main h1');
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }, []);
+  return null;
 }
