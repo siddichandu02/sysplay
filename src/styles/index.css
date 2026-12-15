@@ -1,41 +1,154 @@
 /*
- * Global styles: Tailwind, the base color tokens and page-level defaults.
+ * Global styles: Tailwind, theme tokens and page-level defaults.
+ *
+ * Colors are CSS variables that switch with html[data-theme], and Tailwind's
+ * theme maps onto those variables (`@theme inline`), so a class like
+ * `text-ink` follows the active theme without any `dark:` variants.
  * Topic accents are shared with the simulations so a lesson's color is the
  * same in the UI and on the canvas.
  */
 @import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque/opsz.css';
+@import '@fontsource-variable/figtree/index.css';
 
-@theme {
-  --color-night: #0a0b14;
-  --color-ink: #e9ecf5;
-  --color-mist: #9aa3b8;
-  --color-line: rgb(255 255 255 / 0.08);
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+
+:root,
+[data-theme='dark'] {
+  --sp-base: #0a0b14;
+  --sp-base-raised: #10121f;
+  --sp-ink: #e9ecf5;
+  --sp-mist: #9aa3b8;
+  --sp-line: rgb(255 255 255 / 0.08);
+  --sp-line-strong: rgb(255 255 255 / 0.16);
+  --sp-surface: rgb(255 255 255 / 0.035);
+  --sp-surface-hover: rgb(255 255 255 / 0.06);
+  --sp-sheen: rgb(255 255 255 / 0.07);
+  --sp-shadow:
+    0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 2px 4px -2px rgb(0 0 0 / 0.5),
+    0 24px 60px -32px rgb(0 0 0 / 0.9);
+  --sp-grain-opacity: 0.05;
+
+  --sp-networking: #5cc8ff;
+  --sp-storage: #4be3ac;
+  --sp-messaging: #8b7cff;
+  --sp-consensus: #ff7a8a;
+  --sp-caching: #ffc861;
+
+  color-scheme: dark;
+}
+
+/*
+ * Light mode is a cool, airy paper rather than plain white. Accents are
+ * deepened so text and thin strokes in them keep WCAG AA contrast.
+ */
+[data-theme='light'] {
+  --sp-base: #eef1f8;
+  --sp-base-raised: #f8f9fd;
+  --sp-ink: #141729;
+  --sp-mist: #545c74;
+  --sp-line: rgb(20 23 41 / 0.09);
+  --sp-line-strong: rgb(20 23 41 / 0.18);
+  --sp-surface: rgb(255 255 255 / 0.62);
+  --sp-surface-hover: rgb(255 255 255 / 0.85);
+  --sp-sheen: rgb(255 255 255 / 0.9);
+  --sp-shadow:
+    0 1px 0 0 rgb(255 255 255 / 0.9) inset, 0 2px 6px -3px rgb(32 40 80 / 0.14),
+    0 28px 60px -34px rgb(32 40 80 / 0.35);
+  --sp-grain-opacity: 0.035;
+
+  --sp-networking: #0679b8;
+  --sp-storage: #0a8a5f;
+  --sp-messaging: #5a48e0;
+  --sp-consensus: #d23a52;
+  --sp-caching: #a86a00;
+
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-night: var(--sp-base);
+  --color-raised: var(--sp-base-raised);
+  --color-ink: var(--sp-ink);
+  --color-mist: var(--sp-mist);
+  --color-line: var(--sp-line);
+  --color-line-strong: var(--sp-line-strong);
+  --color-surface: var(--sp-surface);
+  --color-surface-hover: var(--sp-surface-hover);
+  --color-sheen: var(--sp-sheen);
 
   /* Topic family accents */
-  --color-networking: #5cc8ff;
-  --color-storage: #4be3ac;
-  --color-messaging: #8b7cff;
-  --color-consensus: #ff7a8a;
-  --color-caching: #ffc861;
+  --color-networking: var(--sp-networking);
+  --color-storage: var(--sp-storage);
+  --color-messaging: var(--sp-messaging);
+  --color-consensus: var(--sp-consensus);
+  --color-caching: var(--sp-caching);
 
-  --font-sans:
-    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --shadow-soft: var(--sp-shadow);
+}
+
+@theme {
+  /*
+   * Bricolage Grotesque has an optical-size axis, so big headings get its
+   * quirky display cut while small labels stay calm. Figtree is the body face.
+   */
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  /* Type scale: a perfect fourth (1.333) from a 17px body size. */
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.15;
+  --text-headline: 2.375rem;
+  --text-headline--line-height: 1.08;
+  --text-display: 4.25rem;
+  --text-display--line-height: 1;
+
+  --radius-soft: 16px;
+  --radius-card: 22px;
+  --radius-panel: 28px;
 }
 
 @layer base {
   html {
-    color-scheme: dark;
-    background: var(--color-night);
-    color: var(--color-ink);
+    background: var(--sp-base);
+    color: var(--sp-ink);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    font-feature-settings: 'ss01';
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    letter-spacing: -0.02em;
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-networking);
+    outline: 2px solid var(--sp-networking);
     outline-offset: 3px;
     border-radius: 8px;
   }
+
+  /* A very fine grain over everything, so flat fills feel like material. */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    opacity: var(--sp-grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+/* Numbers that tick should not wobble in width. */
+.tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Nodes breathe gently while idle. */

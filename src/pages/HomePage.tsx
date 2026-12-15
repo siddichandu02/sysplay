@@ -29,12 +29,12 @@ export function HomePage() {
       />
 
       <header className="relative mx-auto flex max-w-6xl items-center px-6 pt-8">
-        <span className="text-lg font-semibold tracking-tight">SysPlay</span>
+        <span className="font-display text-lg font-semibold tracking-tight">SysPlay</span>
       </header>
 
       <main className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pt-16 pb-24 md:grid-cols-[1.1fr_1fr] md:pt-28">
         <section>
-          <h1 className="max-w-[14ch] text-5xl leading-[1.04] font-semibold tracking-tight text-balance sm:text-6xl lg:text-7xl">
+          <h1 className="max-w-[14ch] text-5xl leading-[1.02] font-semibold text-balance sm:text-6xl lg:text-7xl">
             Learn system design by playing with it.
           </h1>
           <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-mist">
@@ -55,7 +55,7 @@ export function HomePage() {
           </ul>
         </section>
 
-        <div className="flex justify-center rounded-[28px] border border-line bg-white/[0.03] p-6 shadow-[0_30px_80px_-40px_rgb(0_0_0/0.8)] backdrop-blur-xl sm:p-10">
+        <div className="flex justify-center rounded-[28px] border border-line bg-surface p-6 shadow-soft backdrop-blur-xl sm:p-10">
           <HeroDiagram />
         </div>
       </main>
