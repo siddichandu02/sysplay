@@ -31,6 +31,10 @@ npm run test:e2e
 - Exported functions, components, hooks and types get a JSDoc comment.
 - Comments explain why, not what. Name magic numbers as constants.
 - The simulation code in `src/sim/` never imports React or touches the DOM.
+- Use the motion tokens in `src/ui/motion.ts` for any animation instead of new numbers, and pass
+  the reduced-motion preference through `motionFor`.
+- Use theme colors (`text-ink`, `bg-surface`, `border-line`, topic accents) rather than raw hex
+  values, so both themes keep working. Check UI changes on `#/kit` in dark and light.
 
 ## Adding a new lesson
 
