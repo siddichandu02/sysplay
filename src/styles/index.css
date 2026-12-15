@@ -34,6 +34,7 @@
   --sp-messaging: #8b7cff;
   --sp-consensus: #ff7a8a;
   --sp-caching: #ffc861;
+  --sp-on-accent: #0a0b14;
 
   color-scheme: dark;
 }
@@ -62,6 +63,7 @@
   --sp-messaging: #5a48e0;
   --sp-consensus: #d23a52;
   --sp-caching: #a86a00;
+  --sp-on-accent: #ffffff;
 
   color-scheme: light;
 }
@@ -83,6 +85,7 @@
   --color-messaging: var(--sp-messaging);
   --color-consensus: var(--sp-consensus);
   --color-caching: var(--sp-caching);
+  --color-on-accent: var(--sp-on-accent);
 
   --shadow-soft: var(--sp-shadow);
 }

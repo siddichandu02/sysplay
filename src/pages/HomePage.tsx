@@ -3,6 +3,7 @@
  * pokeable hero simulation replaces the illustration once the sim engine and
  * render layer exist.
  */
+import { Card } from '../ui/Card';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { HeroDiagram } from './home/HeroDiagram';
 
@@ -57,9 +58,9 @@ export function HomePage() {
           </ul>
         </section>
 
-        <div className="flex justify-center rounded-[28px] border border-line bg-surface p-6 shadow-soft backdrop-blur-xl sm:p-10">
+        <Card radius="panel" className="flex justify-center p-6 sm:p-10">
           <HeroDiagram />
-        </div>
+        </Card>
       </main>
     </div>
   );
