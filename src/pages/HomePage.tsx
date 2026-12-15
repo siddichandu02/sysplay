@@ -1,10 +1,9 @@
 /**
- * Landing page. It introduces the project and the topic families; the live,
- * pokeable hero simulation replaces the illustration once the sim engine and
- * render layer exist.
+ * Landing page: the tagline, the topic families, and a live system the
+ * visitor can break right away. Playing comes before reading.
  */
 import { Card } from '../ui/Card';
-import { HeroDiagram } from './home/HeroDiagram';
+import { HeroSim } from './home/HeroSim';
 
 /** Topic families, each with the accent color it uses across the site. */
 const TOPIC_FAMILIES = [
@@ -24,8 +23,8 @@ export function HomePage() {
           Learn system design by playing with it.
         </h1>
         <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-mist">
-          Every concept is a live simulation. Send traffic through a load balancer, kill a server,
-          partition a cluster, and watch what happens. The first lessons are being built right now.
+          Every concept is a live simulation. The one on this page is real: take a server down, turn
+          up the traffic, and watch the load balancer cope until it can't.
         </p>
         <ul className="mt-10 grid max-w-md gap-3" aria-label="Topics covered">
           {TOPIC_FAMILIES.map((topic) => (
@@ -40,8 +39,8 @@ export function HomePage() {
         </ul>
       </section>
 
-      <Card radius="panel" className="flex justify-center p-6 sm:p-10">
-        <HeroDiagram />
+      <Card radius="panel" role="region" aria-label="Live system" className="p-5 sm:p-8">
+        <HeroSim />
       </Card>
     </main>
   );

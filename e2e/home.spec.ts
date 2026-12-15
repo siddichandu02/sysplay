@@ -26,3 +26,29 @@ test('home page loads without console errors or outside requests', async ({ page
   expect(errors).toEqual([]);
   expect(outsideRequests).toEqual([]);
 });
+
+test('a server in the hero can be taken down and brought back', async ({ page }) => {
+  await page.goto('./');
+  const hero = page.getByRole('region', { name: 'Live system' });
+
+  await hero.getByRole('button', { name: 'Take server 2 down' }).click();
+  await expect(hero.getByText('spread across 2 of 3 servers')).toBeAttached();
+  await expect(hero.getByRole('button', { name: 'Bring server 2 back' })).toBeVisible();
+
+  await hero.getByRole('button', { name: 'Restore all' }).click();
+  await expect(hero.getByText('spread across 3 of 3 servers')).toBeAttached();
+});
+
+test('the hero keeps serving requests while it is on screen', async ({ page }) => {
+  await page.goto('./');
+  const served = page.getByRole('region', { name: 'Live system' }).locator('dd').first();
+  await expect(served).not.toHaveText('0', { timeout: 5000 });
+});
+
+test('hero servers can be toggled from the keyboard', async ({ page }) => {
+  await page.goto('./');
+  const server = page.getByRole('button', { name: 'Take server 1 down' });
+  await server.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Bring server 1 back' })).toBeFocused();
+});

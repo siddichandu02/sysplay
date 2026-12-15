@@ -1,7 +1,8 @@
 /**
  * Shared test setup: DOM matchers for Testing Library and cleanup between
  * tests. jsdom lacks matchMedia, which framer-motion uses to read the
- * reduced-motion preference, so a quiet stub is installed.
+ * reduced-motion preference, so a quiet stub is installed. jsdom has no
+ * canvas either; getContext returns null and canvases simply don't draw.
  */
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
@@ -23,3 +24,5 @@ if (!window.matchMedia) {
     dispatchEvent: () => false,
   });
 }
+
+HTMLCanvasElement.prototype.getContext = () => null;
