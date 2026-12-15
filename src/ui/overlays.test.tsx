@@ -59,3 +59,16 @@ describe('Tooltip', () => {
     expect(screen.getAllByText('Advance one tick')).toHaveLength(2);
   });
 });
+
+describe('new version notice', () => {
+  it('offers a reload once when a chunk fails to load', async () => {
+    const { listenForNewVersion } = await import('./newVersion');
+    listenForNewVersion();
+    const event = new Event('vite:preloadError', { cancelable: true });
+    window.dispatchEvent(event);
+    window.dispatchEvent(new Event('vite:preloadError', { cancelable: true }));
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(getToasts().map((toast) => toast.title)).toEqual(['A new version of SysPlay is out']);
+  });
+});

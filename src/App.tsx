@@ -1,9 +1,10 @@
 /**
  * Root component: sets up hash-based routing (GitHub Pages has no server
- * rewrites) and maps routes to pages.
+ * rewrites), maps routes to pages and mounts the global toast stack.
  */
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { HomePage } from './pages/HomePage';
+import { Toaster } from './ui/Toaster';
 
 /** The application shell with all top-level routes. */
 export function App() {
@@ -12,6 +13,7 @@ export function App() {
       <Routes>
         <Route path="*" element={<HomePage />} />
       </Routes>
+      <Toaster />
     </HashRouter>
   );
 }
