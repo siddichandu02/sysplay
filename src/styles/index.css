@@ -167,8 +167,28 @@
   }
 }
 
+/* The ambient page light drifts so slowly it reads as living, not moving. */
+.ambient-drift {
+  animation: drift 38s ease-in-out infinite alternate;
+}
+
+.ambient-drift-slow {
+  animation: drift 54s ease-in-out -20s infinite alternate-reverse;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-4vw, -2vh, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4vw, 3vh, 0) scale(1.08);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .breathe {
+  .breathe,
+  .ambient-drift,
+  .ambient-drift-slow {
     animation: none;
   }
 }
