@@ -4,6 +4,7 @@
  */
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { HomePage } from './pages/HomePage';
+import { KitPage } from './pages/KitPage';
 import { Toaster } from './ui/Toaster';
 
 /** The application shell with all top-level routes. */
@@ -11,6 +12,7 @@ export function App() {
   return (
     <HashRouter>
       <Routes>
+        <Route path="/kit" element={<KitPage />} />
         <Route path="*" element={<HomePage />} />
       </Routes>
       <Toaster />
