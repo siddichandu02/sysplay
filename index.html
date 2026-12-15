@@ -9,6 +9,15 @@
     />
     <meta name="theme-color" content="#0A0B14" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Apply the saved theme before first paint (see src/ui/theme.ts).
+      try {
+        if (localStorage.getItem('sysplay.theme') === 'light') {
+          document.documentElement.dataset.theme = 'light';
+          document.querySelector('meta[name="theme-color"]').content = '#EEF1F8';
+        }
+      } catch {}
+    </script>
     <title>SysPlay: learn system design by playing with it</title>
   </head>
   <body>

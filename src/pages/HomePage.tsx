@@ -3,6 +3,7 @@
  * pokeable hero simulation replaces the illustration once the sim engine and
  * render layer exist.
  */
+import { ThemeToggle } from '../ui/ThemeToggle';
 import { HeroDiagram } from './home/HeroDiagram';
 
 /** Topic families, each with the accent color it uses across the site. */
@@ -28,8 +29,9 @@ export function HomePage() {
         className="pointer-events-none absolute -bottom-48 -right-32 h-[420px] w-[520px] rounded-full bg-networking/10 blur-[120px]"
       />
 
-      <header className="relative mx-auto flex max-w-6xl items-center px-6 pt-8">
+      <header className="relative mx-auto flex max-w-6xl items-center justify-between px-6 pt-8">
         <span className="font-display text-lg font-semibold tracking-tight">SysPlay</span>
+        <ThemeToggle />
       </header>
 
       <main className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pt-16 pb-24 md:grid-cols-[1.1fr_1fr] md:pt-28">

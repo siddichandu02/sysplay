@@ -169,3 +169,13 @@
     animation: none;
   }
 }
+
+/*
+ * Theme switches use a view transition: the new theme grows out of the toggle
+ * as a circle (see src/ui/theme.ts), so the default crossfade is turned off.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

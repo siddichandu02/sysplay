@@ -50,24 +50,24 @@ export function HeroDiagram() {
           </feMerge>
         </filter>
         <radialGradient id="node-fill" cx="50%" cy="35%" r="70%">
-          <stop offset="0%" stopColor="#1b1e33" />
-          <stop offset="100%" stopColor="#10121f" />
+          <stop offset="0%" stopColor="var(--sp-base-raised)" />
+          <stop offset="100%" stopColor="var(--sp-base)" />
         </radialGradient>
       </defs>
 
       {[ingress, ...egress].map((d) => (
-        <path key={d} d={d} fill="none" stroke="rgb(255 255 255 / 0.12)" strokeWidth="1.5" />
+        <path key={d} d={d} fill="none" stroke="var(--sp-line-strong)" strokeWidth="1.5" />
       ))}
 
       {!reduceMotion && (
         <g filter="url(#glow)">
-          <Packet path={ingress} color="#5CC8FF" delay={0} />
-          <Packet path={ingress} color="#5CC8FF" delay={HOP_SECONDS / 2} />
+          <Packet path={ingress} color="var(--sp-networking)" delay={0} />
+          <Packet path={ingress} color="var(--sp-networking)" delay={HOP_SECONDS / 2} />
           {egress.map((d, i) => (
             <Packet
               key={d}
               path={d}
-              color="#4BE3AC"
+              color="var(--sp-storage)"
               delay={HOP_SECONDS * (1 + i / SERVERS.length)}
               duration={HOP_SECONDS * SERVERS.length * 0.5}
             />
@@ -75,10 +75,10 @@ export function HeroDiagram() {
         </g>
       )}
 
-      <Node at={CLIENT} color="#5CC8FF" />
-      <Node at={BALANCER} color="#8B7CFF" />
+      <Node at={CLIENT} color="var(--sp-networking)" />
+      <Node at={BALANCER} color="var(--sp-messaging)" />
       {SERVERS.map((server) => (
-        <Node key={`${server.x}-${server.y}`} at={server} color="#4BE3AC" />
+        <Node key={`${server.x}-${server.y}`} at={server} color="var(--sp-storage)" />
       ))}
     </svg>
   );
