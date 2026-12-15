@@ -38,14 +38,16 @@ export function HomePage() {
             Learn system design by playing with it.
           </h1>
           <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-mist">
-            Every concept is a live simulation. Send traffic through a load balancer, kill a
-            server, partition a cluster, and watch what happens. The first lessons are being built
-            right now.
+            Every concept is a live simulation. Send traffic through a load balancer, kill a server,
+            partition a cluster, and watch what happens. The first lessons are being built right
+            now.
           </p>
           <ul className="mt-10 grid max-w-md gap-3" aria-label="Topics covered">
             {TOPIC_FAMILIES.map((topic) => (
               <li key={topic.name} className="flex items-baseline gap-3">
-                <span className={`size-2.5 shrink-0 translate-y-[-1px] rounded-full ${topic.color}`} />
+                <span
+                  className={`size-2.5 shrink-0 translate-y-[-1px] rounded-full ${topic.color}`}
+                />
                 <span className="font-medium">{topic.name}</span>
                 <span className="text-mist">{topic.example}</span>
               </li>

@@ -92,7 +92,14 @@ interface NodeProps {
 function Node({ at, color }: NodeProps) {
   return (
     <g className="breathe">
-      <circle cx={at.x} cy={at.y} r={NODE_RADIUS} fill="url(#node-fill)" stroke={color} strokeOpacity="0.55" />
+      <circle
+        cx={at.x}
+        cy={at.y}
+        r={NODE_RADIUS}
+        fill="url(#node-fill)"
+        stroke={color}
+        strokeOpacity="0.55"
+      />
       <circle cx={at.x} cy={at.y} r={4} fill={color} />
     </g>
   );
