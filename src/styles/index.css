@@ -202,3 +202,20 @@
   animation: none;
   mix-blend-mode: normal;
 }
+
+/*
+ * Sandbox stages and story pictures sit on a faint dot grid, like a
+ * whiteboard, so the system reads as something being worked on. It fades toward the
+ * edges so it never competes with the simulation.
+ */
+.dot-grid::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(circle, var(--sp-line-strong) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 78%);
+  pointer-events: none;
+}
