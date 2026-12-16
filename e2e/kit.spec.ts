@@ -16,10 +16,10 @@ test('theme toggle switches to light and is remembered', async ({ page }) => {
 test('sandbox controls respond to mouse and keyboard', async ({ page }) => {
   await page.goto('./#/kit');
 
-  await page.getByRole('button', { name: 'Play' }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByText('Simulation running', { exact: false })).toBeVisible();
 
-  const traffic = page.getByRole('slider', { name: 'Traffic' });
+  const traffic = page.getByRole('slider', { name: 'Traffic', exact: true });
   await traffic.focus();
   await page.keyboard.press('ArrowRight');
   await expect(traffic).toHaveAttribute('aria-valuetext', '250 rps');
@@ -38,4 +38,25 @@ test('actions report back with a toast', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Dismiss notification' }).click();
   await expect(notifications.getByRole('status')).toHaveCount(0);
+});
+
+test('live readouts draw and follow the time controls', async ({ page }) => {
+  await page.goto('./#/kit');
+  const readouts = page.getByRole('toolbar', { name: 'Readout time' });
+  await readouts.scrollIntoViewIfNeeded();
+
+  const canvas = page.getByTestId('readouts-canvas');
+  await expect(canvas).toBeVisible();
+  // The canvas is drawn at device pixel ratio, so its backing store is never smaller than its box.
+  const backing = Number(await canvas.getAttribute('width'));
+  const box = (await canvas.boundingBox())?.width ?? 0;
+  expect(backing).toBeGreaterThanOrEqual(Math.floor(box));
+
+  await readouts.getByRole('button', { name: 'Pause simulation' }).click();
+  await expect(readouts.getByRole('button', { name: 'Play simulation' })).toBeVisible();
+
+  const traffic = page.getByRole('slider', { name: 'Incoming traffic' });
+  await traffic.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(traffic).toHaveAttribute('aria-valuetext', '9 requests/s');
 });

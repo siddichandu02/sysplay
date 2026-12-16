@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { ACCENTS, accentVar, type Accent } from '../ui/accent';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
+import { LiveReadouts } from './kit/LiveReadouts';
 import { Slider } from '../ui/Slider';
 import { showToast } from '../ui/toast';
 import { Toggle } from '../ui/Toggle';
@@ -166,6 +167,17 @@ export function KitPage() {
           </Card>
         </div>
       </div>
+
+      <Card radius="panel" className="mt-6 p-6 sm:p-8">
+        <h2 className="text-title font-semibold">Live readouts</h2>
+        <p className="mt-1.5 max-w-[60ch] text-sm text-mist">
+          A gauge and a chart fed by a real cluster. Push the traffic past what three servers can
+          handle and watch the queues fill and the drops climb.
+        </p>
+        <div className="mt-6">
+          <LiveReadouts />
+        </div>
+      </Card>
     </main>
   );
 }
