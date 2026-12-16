@@ -11,7 +11,7 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 | `src/styles/`     | Global CSS and Tailwind theme tokens                                         |
 | `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls |
 | `src/sim/models/` | One pure state machine per concept (`miniCluster` drives the home page)      |
-| `src/render/`     | The fixed-step render loop and canvas hook; shared visual pieces come next   |
+| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts   |
 | `src/lessons/`    | One folder per lesson plus a single registry (planned)                       |
 | `src/ui/`         | Design system: motion tokens, theme, accents and base components             |
 | `e2e/`            | Playwright tests, run against the production build                           |
@@ -121,6 +121,36 @@ changes (`subscribeTheme`). Values that should glide rather than jump, like a se
 a queue filling, are eased toward the snapshot each frame with a frame-rate independent
 exponential. With reduced motion on, scenes skip the flying packets and breathing, and keep the
 calm state changes.
+
+### Drawing pieces
+
+Scenes are built from small drawing functions in `src/render/`, each taking the 2D context and a
+plain style object. A scene decides where things go and what state they show; the pieces decide
+how they look, so every lesson shares one visual language.
+
+| Module           | What it draws                                                                   |
+| ---------------- | ------------------------------------------------------------------------------- |
+| `geometry.ts`    | No drawing: points, the S-shaped `linkCurve`, easings, `easeToward`, `fitScene` |
+| `palette.ts`     | Reads the theme's colors into a `RenderPalette`; `usePalette` keeps it current  |
+| `node.ts`        | Breathing nodes, load glow, hover ring, and the crack on a dying node           |
+| `link.ts`        | Curved links that fade when the node they lead to dies                          |
+| `packet.ts`      | Glowing packets with a trail, served rings, dropped packets sinking away        |
+| `queue.ts`       | A tube that fills like liquid and warms as it gets full                         |
+| `gauge.ts`       | An arc dial with a lit tip, a readout and an optional target notch              |
+| `series.ts`      | No drawing: a rolling window of samples and `niceCeiling` for chart axes        |
+| `rateSampler.ts` | No drawing: turns a running total into smoothed per-second samples              |
+| `chart.ts`       | A live line chart that scrolls smoothly between samples, with a threshold line  |
+
+The chart deserves a note. Samples arrive every few ticks, but the chart has to move every frame.
+Each point is drawn one slot to the right of its resting place and slides left as the sampler's
+`scroll` goes from 0 to 1, with the newest segment clipped at the right edge. The bead at "now"
+glides from the previous value to the newest one and lands just as the next sample arrives, so
+nothing ever jumps; the price is that the chart shows data one sample late.
+
+Every piece takes an `animate` flag or a value the caller can hold still, which is how reduced
+motion works: no packets, no breathing, no sloshing, and a chart that steps a sample at a time.
+The kit page (`#/kit`) has a live gauge and chart fed by a real mini cluster, for checking changes
+to these pieces in both themes.
 
 The home page scene (`src/pages/home/`) puts an invisible `<button>` over each server, so the
 sim can be played with a keyboard, and a polite live region describes the cluster in one

@@ -37,6 +37,9 @@ npm run test:e2e
   input log and replay works. Add a test that replays a session and gets the same snapshot.
 - Use the motion tokens in `src/ui/motion.ts` for any animation instead of new numbers, and pass
   the reduced-motion preference through `motionFor`.
+- Canvas scenes draw with the pieces in `src/render/` (nodes, links, packets, queues, gauges,
+  charts) and colors from `usePalette`, rather than their own drawing code. If a scene needs
+  something new, add it there as a small function with a style object so other lessons can use it.
 - Use theme colors (`text-ink`, `bg-surface`, `border-line`, topic accents) rather than raw hex
   values, so both themes keep working. Check UI changes on `#/kit` in dark and light.
 
