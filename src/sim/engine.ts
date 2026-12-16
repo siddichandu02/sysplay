@@ -34,6 +34,12 @@ export interface SimContext<E> {
   readonly rng: Rng;
   /** Schedules `event` to fire `delayMs` from now (0 = later this tick). */
   schedule(delayMs: number, event: E): EventId;
+  /**
+   * Schedules `event` at an absolute time. A time already passed fires later
+   * this tick, which lets a model chain events at their exact times (say,
+   * Poisson arrivals) instead of rounding each one up to a tick.
+   */
+  scheduleAt(atMs: number, event: E): EventId;
   /** Cancels a scheduled event that has not fired yet. */
   cancel(id: EventId): void;
 }
@@ -116,6 +122,9 @@ export function createSimulation<S, E, I, V>(
     },
     schedule(delayMs, event) {
       return queue.push(tick * tickMs + Math.max(0, delayMs), event);
+    },
+    scheduleAt(atMs, event) {
+      return queue.push(atMs, event);
     },
     cancel(id) {
       queue.cancel(id);

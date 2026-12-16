@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { createMiniCluster, MINI_TICK_MS, type MiniCluster } from './miniCluster';
+import { replay } from '../engine';
+import {
+  createMiniCluster,
+  DEFAULT_MINI_CONFIG,
+  miniClusterModel,
+  MINI_TICK_MS,
+  type MiniCluster,
+} from './miniCluster';
 
 /** Runs the cluster for a stretch of simulated time. */
 function run(cluster: MiniCluster, seconds: number): void {
@@ -80,5 +87,30 @@ describe('createMiniCluster', () => {
     const copy = structuredClone(snapshot);
     run(cluster, 2);
     expect(snapshot).toEqual(copy);
+  });
+
+  it('replays a visitor session from its input log', () => {
+    const live = createMiniCluster();
+    run(live, 3);
+    live.setTraffic(11);
+    run(live, 2);
+    live.setServerUp(2, false);
+    run(live, 4);
+    live.setServerUp(2, true);
+    live.setTraffic(3);
+    run(live, 3);
+
+    const { sim } = live;
+    const copy = replay(miniClusterModel(DEFAULT_MINI_CONFIG), sim.seed, sim.inputs(), sim.tick);
+    expect(copy.snapshot()).toEqual(live.snapshot());
+  });
+
+  it('starts fresh after a reset', () => {
+    const cluster = createMiniCluster();
+    const fresh = cluster.snapshot();
+    cluster.setServerUp(0, false);
+    run(cluster, 4);
+    cluster.sim.reset();
+    expect(cluster.snapshot()).toEqual(fresh);
   });
 });

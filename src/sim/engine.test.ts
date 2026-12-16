@@ -103,6 +103,24 @@ describe('createSimulation', () => {
     expect(sim.snapshot()).toEqual(['first@10', 'chained@10', 'tick']);
   });
 
+  it('fires an absolute time that already passed later in the same tick', () => {
+    const model: SimModel<{ log: string[] }, string, never, string[]> = {
+      tickMs: 10,
+      init: (ctx) => {
+        ctx.scheduleAt(3, 'a');
+        return { log: [] };
+      },
+      onEvent(state, event, ctx) {
+        state.log.push(`${event}@${ctx.nowMs}`);
+        if (event === 'a') ctx.scheduleAt(7, 'b');
+      },
+      snapshot: (state) => [...state.log],
+    };
+    const sim = createSimulation(model, 1);
+    sim.step();
+    expect(sim.snapshot()).toEqual(['a@10', 'b@10']);
+  });
+
   it('stops a model that schedules events forever within one tick', () => {
     const model: SimModel<null, 'again', never, null> = {
       tickMs: 10,

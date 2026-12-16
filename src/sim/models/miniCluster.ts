@@ -4,12 +4,13 @@
  * works through its own queue at a fixed rate; a full queue or a dead server
  * drops the request.
  *
- * It is a plain state machine that advances in fixed ticks and draws all of
- * its randomness from a seeded generator, so a given seed and set of inputs
- * always plays out the same way. The renderer reads snapshots and smooths
- * between them; nothing here knows about the screen.
+ * It is a model for the sim engine: arrivals are scheduled events (a Poisson
+ * process at the current traffic rate), packets move and servers work once
+ * per tick, and the learner's actions arrive as inputs. So a given seed and
+ * set of inputs always plays out the same way. The renderer reads snapshots
+ * and smooths between them; nothing here knows about the screen.
  */
-import { createRng, type Rng } from '../random';
+import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const MINI_TICK_MS = 50;
@@ -102,8 +103,204 @@ interface ServerState {
   workMs: number;
 }
 
-/** The running mini cluster. */
+interface ClusterState {
+  servers: ServerState[];
+  packets: PacketState[];
+  traffic: number;
+  /** The pending arrival, so a traffic change can replace it. */
+  nextArrival: number | null;
+  nextId: number;
+  /** Round-robin pointer: the server to try first next time. */
+  nextServer: number;
+  served: number;
+  dropped: number;
+}
+
+/** A new request reaches the client at `atMs`. */
+interface ArrivalEvent {
+  type: 'arrive';
+  atMs: number;
+}
+
+/** What the visitor can do to the cluster. */
+export type MiniInput =
+  { type: 'traffic'; requestsPerSecond: number } | { type: 'server'; index: number; up: boolean };
+
+type Ctx = SimContext<ArrivalEvent>;
+
+/** Schedules the next arrival after `afterMs`; nothing at zero traffic. */
+function scheduleArrival(state: ClusterState, afterMs: number, ctx: Ctx): void {
+  const gapMs = ctx.rng.exponentialMs(state.traffic);
+  state.nextArrival = Number.isFinite(gapMs)
+    ? ctx.scheduleAt(afterMs + gapMs, { type: 'arrive', atMs: afterMs + gapMs })
+    : null;
+}
+
+function drop(state: ClusterState, packet: PacketState): void {
+  packet.stage = 'dropped';
+  packet.progress = 0;
+  state.dropped += 1;
+}
+
+/** Next server that is up, round robin; -1 if all are down. */
+function pickServer(state: ClusterState): number {
+  const { servers } = state;
+  for (let offset = 0; offset < servers.length; offset += 1) {
+    const index = (state.nextServer + offset) % servers.length;
+    if (servers[index]?.up) {
+      state.nextServer = (index + 1) % servers.length;
+      return index;
+    }
+  }
+  return -1;
+}
+
+/** Moves one packet along its current stage by one tick. */
+function move(state: ClusterState, config: MiniClusterConfig, packet: PacketState): void {
+  switch (packet.stage) {
+    case 'ingress': {
+      packet.progress += MINI_TICK_MS / config.ingressMs;
+      if (packet.progress < 1) return;
+      packet.server = pickServer(state);
+      if (packet.server < 0) {
+        drop(state, packet);
+        return;
+      }
+      packet.stage = 'egress';
+      packet.progress = 0;
+      return;
+    }
+    case 'egress': {
+      packet.progress += MINI_TICK_MS / config.egressMs;
+      if (packet.progress < 1) return;
+      const server = state.servers[packet.server];
+      if (!server?.up || server.queue.length >= config.queueLimit) {
+        drop(state, packet);
+        return;
+      }
+      server.queue.push(packet.id);
+      packet.stage = 'queued';
+      packet.progress = 0;
+      return;
+    }
+    case 'served':
+    case 'dropped':
+      packet.progress += MINI_TICK_MS / config.fadeMs;
+      return;
+    case 'queued':
+      return;
+  }
+}
+
+/** Each server works through the head of its queue for one tick. */
+function work(state: ClusterState, serviceMs: number): void {
+  const byId = new Map(state.packets.map((packet) => [packet.id, packet]));
+  for (const server of state.servers) {
+    if (!server.up || server.queue.length === 0) {
+      server.workMs = 0;
+      continue;
+    }
+    server.workMs += MINI_TICK_MS;
+    while (server.workMs >= serviceMs && server.queue.length > 0) {
+      server.workMs -= serviceMs;
+      const id = server.queue.shift();
+      const packet = id === undefined ? undefined : byId.get(id);
+      if (packet) {
+        packet.stage = 'served';
+        packet.progress = 0;
+        state.served += 1;
+      }
+    }
+  }
+}
+
+/** Takes a server down (its queue is lost) or brings it back. */
+function setServerUp(state: ClusterState, index: number, up: boolean): void {
+  const server = state.servers[index];
+  if (!server || server.up === up) return;
+  server.up = up;
+  if (up) return;
+  // A crash loses whatever was waiting on the server.
+  const lost = new Set(server.queue);
+  server.queue = [];
+  server.workMs = 0;
+  for (const packet of state.packets) {
+    if (lost.has(packet.id)) drop(state, packet);
+  }
+}
+
+/** The mini cluster as a sim engine model. */
+export function miniClusterModel(
+  config: MiniClusterConfig,
+): SimModel<ClusterState, ArrivalEvent, MiniInput, MiniSnapshot> {
+  const serviceMs = 1000 / config.capacityPerSecond;
+  return {
+    tickMs: MINI_TICK_MS,
+
+    init(ctx) {
+      const state: ClusterState = {
+        servers: Array.from({ length: config.serverCount }, () => ({
+          up: true,
+          queue: [],
+          workMs: 0,
+        })),
+        packets: [],
+        traffic: config.traffic,
+        nextArrival: null,
+        nextId: 1,
+        nextServer: 0,
+        served: 0,
+        dropped: 0,
+      };
+      scheduleArrival(state, ctx.nowMs, ctx);
+      return state;
+    },
+
+    onEvent(state, event, ctx) {
+      state.packets.push({ id: state.nextId, stage: 'ingress', server: -1, progress: 0 });
+      state.nextId += 1;
+      scheduleArrival(state, event.atMs, ctx);
+    },
+
+    onTick(state) {
+      for (const packet of state.packets) move(state, config, packet);
+      work(state, serviceMs);
+      state.packets = state.packets.filter(
+        (packet) => packet.progress < 1 || packet.stage === 'queued',
+      );
+    },
+
+    onInput(state, input, ctx) {
+      if (input.type === 'server') {
+        setServerUp(state, input.index, input.up);
+        return;
+      }
+      state.traffic = Math.max(0, input.requestsPerSecond);
+      if (state.nextArrival !== null) ctx.cancel(state.nextArrival);
+      scheduleArrival(state, ctx.nowMs, ctx);
+    },
+
+    snapshot(state, ctx) {
+      return {
+        timeMs: ctx.nowMs,
+        traffic: state.traffic,
+        served: state.served,
+        dropped: state.dropped,
+        packets: state.packets.map((packet) => ({ ...packet })),
+        servers: state.servers.map((server) => ({
+          up: server.up,
+          queued: server.queue.length,
+          load: server.queue.length / config.queueLimit,
+        })),
+      };
+    },
+  };
+}
+
+/** The running mini cluster: a simulation plus friendly names for its inputs. */
 export interface MiniCluster {
+  /** The underlying simulation, for time controls and replay. */
+  readonly sim: Simulation<MiniInput, MiniSnapshot>;
   /** Advances the simulation by one tick. */
   tick(): void;
   /** Current state, safe to keep (it is not mutated later). */
@@ -117,148 +314,12 @@ export interface MiniCluster {
 /** Creates a mini cluster. Pass only the settings you want to change. */
 export function createMiniCluster(overrides: Partial<MiniClusterConfig> = {}): MiniCluster {
   const config: MiniClusterConfig = { ...DEFAULT_MINI_CONFIG, ...overrides };
-  const rng: Rng = createRng(config.seed);
-  const serviceMs = 1000 / config.capacityPerSecond;
-
-  const servers: ServerState[] = Array.from({ length: config.serverCount }, () => ({
-    up: true,
-    queue: [],
-    workMs: 0,
-  }));
-  let packets: PacketState[] = [];
-  let timeMs = 0;
-  let traffic = config.traffic;
-  let nextArrivalMs = rng.exponentialMs(traffic);
-  let nextId = 1;
-  let nextServer = 0;
-  let served = 0;
-  let dropped = 0;
-
-  function drop(packet: PacketState): void {
-    packet.stage = 'dropped';
-    packet.progress = 0;
-    dropped += 1;
-  }
-
-  /** Next server that is up, round robin; -1 if all are down. */
-  function pickServer(): number {
-    for (let offset = 0; offset < servers.length; offset += 1) {
-      const index = (nextServer + offset) % servers.length;
-      if (servers[index]?.up) {
-        nextServer = (index + 1) % servers.length;
-        return index;
-      }
-    }
-    return -1;
-  }
-
-  function arrive(): void {
-    while (nextArrivalMs <= timeMs) {
-      packets.push({ id: nextId, stage: 'ingress', server: -1, progress: 0 });
-      nextId += 1;
-      nextArrivalMs += rng.exponentialMs(traffic);
-    }
-  }
-
-  function move(packet: PacketState, byId: Map<number, PacketState>): void {
-    byId.set(packet.id, packet);
-    switch (packet.stage) {
-      case 'ingress': {
-        packet.progress += MINI_TICK_MS / config.ingressMs;
-        if (packet.progress < 1) return;
-        packet.server = pickServer();
-        if (packet.server < 0) {
-          drop(packet);
-          return;
-        }
-        packet.stage = 'egress';
-        packet.progress = 0;
-        return;
-      }
-      case 'egress': {
-        packet.progress += MINI_TICK_MS / config.egressMs;
-        if (packet.progress < 1) return;
-        const server = servers[packet.server];
-        if (!server?.up || server.queue.length >= config.queueLimit) {
-          drop(packet);
-          return;
-        }
-        server.queue.push(packet.id);
-        packet.stage = 'queued';
-        packet.progress = 0;
-        return;
-      }
-      case 'served':
-      case 'dropped':
-        packet.progress += MINI_TICK_MS / config.fadeMs;
-        return;
-      case 'queued':
-        return;
-    }
-  }
-
-  function work(byId: Map<number, PacketState>): void {
-    for (const server of servers) {
-      if (!server.up || server.queue.length === 0) {
-        server.workMs = 0;
-        continue;
-      }
-      server.workMs += MINI_TICK_MS;
-      while (server.workMs >= serviceMs && server.queue.length > 0) {
-        server.workMs -= serviceMs;
-        const id = server.queue.shift();
-        const packet = id === undefined ? undefined : byId.get(id);
-        if (packet) {
-          packet.stage = 'served';
-          packet.progress = 0;
-          served += 1;
-        }
-      }
-    }
-  }
-
+  const sim = createSimulation(miniClusterModel(config), config.seed);
   return {
-    tick() {
-      timeMs += MINI_TICK_MS;
-      arrive();
-      const byId = new Map<number, PacketState>();
-      for (const packet of packets) move(packet, byId);
-      work(byId);
-      packets = packets.filter((packet) => packet.progress < 1 || packet.stage === 'queued');
-    },
-
-    snapshot() {
-      return {
-        timeMs,
-        traffic,
-        served,
-        dropped,
-        packets: packets.map((packet) => ({ ...packet })),
-        servers: servers.map((server) => ({
-          up: server.up,
-          queued: server.queue.length,
-          load: server.queue.length / config.queueLimit,
-        })),
-      };
-    },
-
-    setTraffic(requestsPerSecond) {
-      traffic = Math.max(0, requestsPerSecond);
-      nextArrivalMs = timeMs + rng.exponentialMs(traffic);
-    },
-
-    setServerUp(index, up) {
-      const server = servers[index];
-      if (!server || server.up === up) return;
-      server.up = up;
-      if (up) return;
-      // A crash loses whatever was waiting on the server.
-      const lost = new Set(server.queue);
-      server.queue = [];
-      server.workMs = 0;
-      for (const packet of packets) {
-        if (lost.has(packet.id)) drop(packet);
-      }
-    },
+    sim,
+    tick: () => sim.step(),
+    snapshot: () => sim.snapshot(),
+    setTraffic: (requestsPerSecond) => sim.send({ type: 'traffic', requestsPerSecond }),
+    setServerUp: (index, up) => sim.send({ type: 'server', index, up }),
   };
 }
