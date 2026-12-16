@@ -29,7 +29,10 @@ export interface EventQueue<E> {
   cancel(id: EventId): void;
   /** Number of events still pending (cancelled ones not counted). */
   readonly size: number;
-  /** Drops every pending event. */
+  /**
+   * Drops every pending event and restarts ids from 1, so a cleared queue
+   * behaves exactly like a new one (a reset sim must replay identically).
+   */
   clear(): void;
 }
 
@@ -128,6 +131,7 @@ export function createEventQueue<E>(): EventQueue<E> {
     clear() {
       heap.length = 0;
       pending.clear();
+      nextId = 1;
     },
   };
 }
