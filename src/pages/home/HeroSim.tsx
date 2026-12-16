@@ -11,6 +11,7 @@ import { useRef, useState } from 'react';
 import { useSimCanvas } from '../../render/useSimCanvas';
 import { DEFAULT_MINI_CONFIG, MINI_TICK_MS, type MiniSnapshot } from '../../sim/models/miniCluster';
 import { createMiniClusterRun } from '../../render/scenes/miniClusterRun';
+import { ServerHotspots } from '../../render/scenes/ServerHotspots';
 import { Button } from '../../ui/Button';
 import { describeCluster } from '../../render/scenes/describeCluster';
 import { motionFor } from '../../ui/motion';
@@ -64,7 +65,6 @@ export function HeroSim() {
     speed: run.controls.rate,
     draw: ({ ctx, width, height, alpha, frameMs }) => {
       const frame = run.frames;
-      if (!frame) return;
       updateVisuals(visuals.current, frame.current, frameMs);
       drawScene({
         ctx,
@@ -120,29 +120,13 @@ export function HeroSim() {
     <div className="grid gap-6">
       <div className="relative" style={{ aspectRatio: `${SCENE_WIDTH} / ${SCENE_HEIGHT}` }}>
         <canvas ref={canvasRef} className="absolute inset-0 size-full" aria-hidden="true" />
-        {SERVERS.map((point, index) => {
-          const isUp = up[index] ?? true;
-          const hover = (on: boolean) => {
-            visuals.current.hovered = on ? index : -1;
-          };
-          return (
-            <button
-              key={index}
-              type="button"
-              onClick={() => toggleServer(index)}
-              onPointerEnter={() => hover(true)}
-              onPointerLeave={() => hover(false)}
-              onFocus={() => hover(true)}
-              onBlur={() => hover(false)}
-              aria-label={isUp ? `Take server ${index + 1} down` : `Bring server ${index + 1} back`}
-              className="absolute size-12 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-full focus-visible:outline-offset-0"
-              style={{
-                left: `${(point.x / SCENE_WIDTH) * 100}%`,
-                top: `${(point.y / SCENE_HEIGHT) * 100}%`,
-              }}
-            />
-          );
-        })}
+        <ServerHotspots
+          up={up}
+          onToggle={toggleServer}
+          onHover={(index) => {
+            visuals.current.hovered = index;
+          }}
+        />
       </div>
 
       <p className="sr-only" aria-live="polite">

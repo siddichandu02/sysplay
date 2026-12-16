@@ -19,8 +19,11 @@ import { createTimeControls, type TimeControls } from '../../sim/timeControls';
 export interface MiniClusterRun {
   cluster: MiniCluster;
   controls: TimeControls;
-  /** The previous and current snapshots, or null before the first tick. */
-  frames: { previous: MiniSnapshot; current: MiniSnapshot } | null;
+  /**
+   * The previous and current snapshots. Before the first tick both are the
+   * starting state, so a canvas scrolled into view draws the system at once.
+   */
+  frames: { previous: MiniSnapshot; current: MiniSnapshot };
   /** One sim tick, keeping the previous snapshot for interpolation. */
   advance(): void;
 }
@@ -31,11 +34,15 @@ export function createMiniClusterRun(
   onReset?: () => void,
 ): MiniClusterRun {
   const cluster = createMiniCluster(config);
+  const still = () => {
+    const snapshot = cluster.snapshot();
+    return { previous: snapshot, current: snapshot };
+  };
   const run: MiniClusterRun = {
     cluster,
-    frames: null,
+    frames: still(),
     advance() {
-      const current = run.frames?.current ?? cluster.snapshot();
+      const { current } = run.frames;
       cluster.tick();
       run.frames = { previous: current, current: cluster.snapshot() };
     },
@@ -43,7 +50,7 @@ export function createMiniClusterRun(
       step: () => run.advance(),
       reset: () => {
         cluster.sim.reset();
-        run.frames = null;
+        run.frames = still();
         onReset?.();
       },
     }),
