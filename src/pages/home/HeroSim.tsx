@@ -7,7 +7,7 @@
  * the run, so the visitor can freeze a moment and look at it.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useSimCanvas } from '../../render/useSimCanvas';
 import {
   createMiniCluster,
@@ -23,16 +23,14 @@ import { createTimeControls, type TimeControls } from '../../sim/timeControls';
 import { Slider } from '../../ui/Slider';
 import { TimeControlCluster } from '../../ui/TimeControlCluster';
 import { useTimeState } from '../../render/useTimeControls';
-import { subscribeTheme } from '../../ui/theme';
+import { usePalette } from '../../render/usePalette';
 import {
   createVisuals,
   drawScene,
-  readPalette,
   SCENE_HEIGHT,
   SCENE_WIDTH,
   SERVERS,
   updateVisuals,
-  type ScenePalette,
 } from './heroScene';
 
 /** How often the numbers under the canvas refresh. Faster just flickers. */
@@ -88,7 +86,7 @@ export function HeroSim() {
   const [run] = useState(createHeroRun);
   const { cluster } = run;
   const visuals = useRef(createVisuals(SERVERS.length));
-  const palette = useRef<ScenePalette | null>(null);
+  const palette = usePalette();
   const statsClock = useRef({ sinceUpdateMs: 0, lastDropped: 0, lastDropAtMs: -Infinity });
 
   const [up, setUp] = useState(() => SERVERS.map(() => true));
@@ -97,21 +95,12 @@ export function HeroSim() {
 
   const { playing } = useTimeState(run.controls);
 
-  // Canvas colors come from CSS variables, so re-read them when the theme flips.
-  useEffect(() => {
-    palette.current = readPalette();
-    return subscribeTheme(() => {
-      palette.current = readPalette();
-    });
-  }, []);
-
   useSimCanvas(canvasRef, {
     tickMs: MINI_TICK_MS,
     tick: run.advance,
     speed: run.controls.rate,
     draw: ({ ctx, width, height, alpha, frameMs }) => {
       const frame = run.frames;
-      palette.current ??= readPalette();
       if (!frame) return;
       updateVisuals(visuals.current, frame.current, frameMs);
       drawScene({
@@ -122,8 +111,8 @@ export function HeroSim() {
         previous: frame.previous,
         current: frame.current,
         visuals: visuals.current,
-        palette: palette.current,
-        showPackets: !reduceMotion,
+        palette: palette(),
+        animate: !reduceMotion,
       });
       reportStats(frame.current, frameMs);
     },
