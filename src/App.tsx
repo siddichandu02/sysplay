@@ -5,6 +5,8 @@
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { HomePage } from './pages/HomePage';
 import { KitPage } from './pages/KitPage';
+import { LessonsPage } from './pages/LessonsPage';
+import { LessonPage } from './lessons/page/LessonPage';
 import { AppShell } from './shell/AppShell';
 import { Toaster } from './ui/Toaster';
 
@@ -15,6 +17,8 @@ export function App() {
       <AppShell>
         {(location) => (
           <Routes location={location}>
+            <Route path="/learn" element={<LessonsPage />} />
+            <Route path="/learn/:lessonId" element={<LessonPage />} />
             <Route path="/kit" element={<KitPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>

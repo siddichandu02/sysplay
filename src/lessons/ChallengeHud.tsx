@@ -1,0 +1,72 @@
+/**
+ * The running challenge, floating over the top of the sandbox: a progress
+ * ring, the challenge name and its live note. It slides in when a challenge
+ * starts, and when the goal is met the ring closes, a check draws in and a
+ * burst of sparks goes off in the lesson's color.
+ */
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Burst } from '../ui/Burst';
+import { motionFor } from '../ui/motion';
+import { ProgressRing } from '../ui/ProgressRing';
+import { useActiveChallenge } from './challengeContext';
+
+/** Shows the active challenge, if any. Renders nothing during free play. */
+export function ChallengeHud() {
+  const challenge = useActiveChallenge();
+  const reduceMotion = useReducedMotion();
+  const spring = motionFor('gentle', reduceMotion);
+
+  return (
+    <AnimatePresence>
+      {challenge && (
+        <motion.div
+          key={challenge.title}
+          initial={{ opacity: 0, y: reduceMotion ? 0 : -12, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: reduceMotion ? 0 : -8, scale: 0.98 }}
+          transition={spring}
+          className="mt-3 flex max-w-[min(100%,26rem)] items-center sm:mt-0 gap-3 rounded-full border border-line bg-raised/85 py-1.5 pr-2 pl-1.5 shadow-soft backdrop-blur-xl"
+        >
+          <span className="relative grid place-items-center">
+            <ProgressRing
+              progress={challenge.status.progress}
+              done={challenge.status.done}
+              accent={challenge.accent}
+            />
+            <Burst trigger={challenge.status.done ? 1 : 0} accent={challenge.accent} />
+          </span>
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block truncate text-sm font-semibold text-ink">{challenge.title}</span>
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={challenge.status.note}
+                initial={{ opacity: 0, y: reduceMotion ? 0 : 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: reduceMotion ? 0 : -6 }}
+                transition={spring}
+                className="block truncate text-xs text-mist"
+              >
+                {challenge.status.note}
+              </motion.span>
+            </AnimatePresence>
+          </span>
+          <button
+            type="button"
+            onClick={challenge.stop}
+            aria-label={challenge.status.done ? 'Close challenge' : 'Stop challenge'}
+            className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-mist transition-colors duration-200 hover:bg-surface-hover hover:text-ink"
+          >
+            <svg viewBox="0 0 16 16" className="size-3.5" aria-hidden="true">
+              <path
+                d="M4 4l8 8M12 4l-8 8"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

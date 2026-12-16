@@ -7,6 +7,7 @@ import {
   markChallengeDone,
   markStoryStep,
   parseProgress,
+  progressLabel,
   PROGRESS_STORAGE_KEY,
   recordQuizScore,
   subscribeProgress,
@@ -83,5 +84,14 @@ describe('progress store', () => {
     });
     markChallengeDone('a', 'calm');
     expect(lessonProgress('a').challenges).toEqual(['calm']);
+  });
+});
+
+describe('progressLabel', () => {
+  it('reads not started, in progress and finished', () => {
+    expect(progressLabel(EMPTY_PROGRESS)).toBe('Not started');
+    expect(progressLabel({ ...EMPTY_PROGRESS, storyStep: 1 })).toBe('In progress');
+    expect(progressLabel({ ...EMPTY_PROGRESS, challenges: ['x'] })).toBe('In progress');
+    expect(progressLabel({ ...EMPTY_PROGRESS, quizBest: 0 })).toBe('Finished');
   });
 });

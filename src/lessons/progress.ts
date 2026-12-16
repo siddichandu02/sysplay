@@ -134,3 +134,12 @@ export function subscribeProgress(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
+
+/** Short status for a lesson's card: not started, in progress, or finished (quiz taken). */
+export function progressLabel(
+  progress: LessonProgress,
+): 'Not started' | 'In progress' | 'Finished' {
+  if (progress.quizBest !== null) return 'Finished';
+  if (progress.storyStep > 0 || progress.challenges.length > 0) return 'In progress';
+  return 'Not started';
+}
