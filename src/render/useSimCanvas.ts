@@ -27,6 +27,11 @@ export interface SimCanvasOptions {
   tickMs: number;
   tick: () => void;
   draw: (frame: CanvasFrame) => void;
+  /**
+   * How fast simulated time runs, read every frame: 1 is real time, 0 holds
+   * the sim still while drawing carries on. Pass `controls.rate` here.
+   */
+  speed?: () => number;
 }
 
 /** Drives `canvasRef` with a fixed-step loop while it is visible. */
@@ -64,6 +69,7 @@ export function useSimCanvas(
     const loop = createFixedStepLoop({
       tickMs,
       tick: () => latest.current.tick(),
+      speed: () => latest.current.speed?.() ?? 1,
       draw: (alpha, frameMs) => {
         ctx.clearRect(0, 0, width, height);
         latest.current.draw({ ctx, width, height, alpha, frameMs });
