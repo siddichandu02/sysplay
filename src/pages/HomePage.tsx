@@ -2,6 +2,8 @@
  * Landing page: the tagline, the topic families, and a live system the
  * visitor can break right away. Playing comes before reading.
  */
+import { Link } from 'react-router-dom';
+import { LESSONS, lessonPath } from '../lessons/registry';
 import { Card } from '../ui/Card';
 import { HeroSim } from './home/HeroSim';
 
@@ -13,6 +15,9 @@ const TOPIC_FAMILIES = [
   { name: 'Consensus', example: 'Raft, replication', color: 'bg-consensus' },
   { name: 'Caching', example: 'LRU, TTLs, stampedes', color: 'bg-caching' },
 ] as const;
+
+/** Where "Start the first lesson" goes. */
+const FIRST_LESSON = LESSONS[0];
 
 /** The landing page shown at the root route. */
 export function HomePage() {
@@ -26,6 +31,14 @@ export function HomePage() {
           Every concept is a live simulation. The one on this page is real: take a server down, turn
           up the traffic, and watch the load balancer cope until it can't.
         </p>
+        {FIRST_LESSON && (
+          <Link
+            to={lessonPath(FIRST_LESSON.id)}
+            className="mt-8 inline-flex h-11 items-center rounded-full bg-networking px-5 text-[0.9375rem] font-medium text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_8px_24px_-12px_var(--sp-networking)] transition-shadow duration-200 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_10px_32px_-8px_var(--sp-networking)]"
+          >
+            Start the first lesson
+          </Link>
+        )}
         <ul className="mt-10 grid max-w-md gap-3" aria-label="Topics covered">
           {TOPIC_FAMILIES.map((topic) => (
             <li key={topic.name} className="flex items-baseline gap-3">
