@@ -1,7 +1,7 @@
 # Contributing
 
 Thanks for wanting to help. This guide covers the local setup, the checks every change has to
-pass, and (once the lesson framework lands) how to add a new lesson.
+pass, and how to add a new lesson.
 
 ## Setup
 
@@ -51,5 +51,52 @@ with one `h1`; the shell supplies the header, footer and transitions.
 
 ## Adding a new lesson
 
-The step-by-step guide will live here once the lesson framework is in place. In short: a lesson is
-one folder under `src/lessons/` with a typed definition, plus one line in the lesson registry.
+A lesson is one folder under `src/lessons/` plus one line in `src/lessons/registry.ts`.
+`src/lessons/first-system/` is the smallest complete example; copy it and change things.
+
+1. **Model the concept.** Write a model for the engine in `src/sim/models/` (see
+   `miniCluster.ts`) with unit tests, including a replay test. Skip this if an existing model
+   already does what you need.
+
+2. **Make the folder.** `src/lessons/my-lesson/` with an `index.ts` that exports the entry:
+
+   ```ts
+   import type { LessonEntry } from '../types';
+
+   export const myLesson: LessonEntry = {
+     id: 'my-lesson', // the URL and the progress key: never rename it later
+     title: 'My lesson',
+     summary: 'One sentence on what the learner sees and does.',
+     accent: 'caching', // networking, storage, messaging, consensus or caching
+     minutes: 10,
+     load: () => import('./content'),
+   };
+   ```
+
+3. **Decide the metrics.** In `challenges.ts`, define the numbers your sandbox reports (say
+   `p99Ms`, `hitRate`, `calmSeconds`) and write each challenge as a pure `check(metrics)` that
+   returns `{ progress, done, note }`. Anything that depends on time ("for 10 seconds") goes into
+   the metrics, not into the challenge. Unit test the checks.
+
+4. **Build the sandbox.** `Sandbox.tsx` default-exports a component taking
+   `SandboxProps<YourMetrics>`. Create the sim and its time controls once (`useState(() => ...)`),
+   draw with `useSimCanvas` and the pieces in `src/render/`, and render a `SandboxFrame` with your
+   canvas as `stage`, knobs as `panel`, a few `StatTile`s as `readouts`, and a one-sentence
+   `narration` for screen readers. Call `report(metrics)` every 250 ms or so. The frame handles
+   the time bar, shortcuts and the challenge HUD.
+
+5. **Draw the story.** `StoryScene.tsx` default-exports a `StoryScene`: an SVG that takes `step`
+   and `reduceMotion` and animates between steps with the motion tokens. Give the SVG a
+   `role="img"` and an `aria-label` per step.
+
+6. **Put it together.** `content.ts` default-exports `defineLesson<YourMetrics>({ story,
+StoryScene, Sandbox, challenges, recap, quiz })`. Keep story steps to two or three sentences,
+   the recap to one sentence per point, and the quiz to three to five questions, each with an
+   explanation.
+
+7. **Register it.** Import the entry in `src/lessons/registry.ts` and add it to `LESSONS` where
+   it belongs in the learning order.
+
+8. **Check it.** `npm run test` runs the registry test, which loads your lesson and checks its
+   shape. Open `#/learn/my-lesson` in both themes and at phone width, try every challenge, and add
+   an e2e test for anything the learner can break.

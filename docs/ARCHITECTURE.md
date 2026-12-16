@@ -4,18 +4,18 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 
 ## Folder map
 
-| Path              | What lives there                                                             |
-| ----------------- | ---------------------------------------------------------------------------- |
-| `src/pages/`      | Route-level pages                                                            |
-| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions |
-| `src/styles/`     | Global CSS and Tailwind theme tokens                                         |
-| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster` drives the home page)      |
-| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts   |
-| `src/lessons/`    | One folder per lesson plus a single registry (planned)                       |
-| `src/ui/`         | Design system: motion tokens, theme, accents and base components             |
-| `e2e/`            | Playwright tests, run against the production build                           |
-| `scripts/`        | Build and deploy helpers                                                     |
+| Path              | What lives there                                                               |
+| ----------------- | ------------------------------------------------------------------------------ |
+| `src/pages/`      | Route-level pages                                                              |
+| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions   |
+| `src/styles/`     | Global CSS and Tailwind theme tokens                                           |
+| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls   |
+| `src/sim/models/` | One pure state machine per concept (`miniCluster` drives the home page)        |
+| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts     |
+| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson |
+| `src/ui/`         | Design system: motion tokens, theme, accents and base components               |
+| `e2e/`            | Playwright tests, run against the production build                             |
+| `scripts/`        | Build and deploy helpers                                                       |
 
 ## Design system (`src/ui/`)
 
@@ -152,9 +152,56 @@ motion works: no packets, no breathing, no sloshing, and a chart that steps a sa
 The kit page (`#/kit`) has a live gauge and chart fed by a real mini cluster, for checking changes
 to these pieces in both themes.
 
-The home page scene (`src/pages/home/`) puts an invisible `<button>` over each server, so the
-sim can be played with a keyboard, and a polite live region describes the cluster in one
-sentence whenever it changes.
+The mini cluster scene (`src/render/scenes/`) is shared by the home hero and the first lesson.
+`ServerHotspots` puts an invisible `<button>` over each server, so the sim can be played with a
+keyboard, and `describeCluster` gives the one sentence a polite live region reads out when the
+cluster changes. `createMiniClusterRun` bundles the sim, its time controls and the two snapshots
+the renderer blends between.
+
+## Lessons (`src/lessons/`)
+
+Every lesson has the same four parts: a stepped **story**, a live **sandbox**, **challenges**, and
+a **recap and quiz**. The format is plain typed data in `types.ts`:
+
+- `LessonEntry` is what the registry holds: id, title, summary, accent, minutes, and a `load()`
+  that imports the rest. Vite splits each lesson's content into its own chunk, so the lessons
+  list never loads a simulation.
+- `LessonContent` is the rest: story steps and a `StoryScene` component that animates between
+  them, the `Sandbox` component, the challenges, the recap and the quiz. `defineLesson<M>()`
+  checks the sandbox and challenges against the same metrics type `M`.
+
+`registry.ts` is the only list of lessons. The lessons page, the routes and "next lesson" links
+read from it.
+
+### How a challenge runs
+
+```
+Sandbox ──report(metrics)──▶ LessonPage ──challenge.check(metrics)──▶ status
+   ▲                              │
+   └── SandboxFrame ◀── ChallengeContext (title, progress, note) ──┘
+```
+
+A sandbox reports a few numbers a few times a second (`report`). The page runs the active
+challenge's `check`, which is a pure function from metrics to `{ progress, done, note }`, and
+shares the result through `ChallengeContext`. `SandboxFrame` shows it as a floating HUD with a
+progress ring; when `done` turns true the ring closes, sparks burst, a toast appears and the
+result is saved. Starting a challenge remounts the sandbox, so every attempt starts from the same
+seeded run. Because `check` is pure, challenges are unit tested without any drawing.
+
+### Sandbox frame and time controls
+
+`SandboxFrame` is the shared layout: stage (canvas) on the left with the time bar and a
+shortcuts card under it, knobs and readouts on the right, stacked on phones. It wires the time
+shortcuts (Space play/pause, `.` step, `[` `]` speed, `R` reset; see `src/ui/timeShortcuts.ts`)
+while focus is inside the sandbox, or on the page itself since there is one sandbox per lesson.
+Shortcuts never fire while typing in a field, and Space on a button still presses the button.
+
+### Saved progress
+
+`progress.ts` keeps, per lesson, the furthest story step, finished challenge ids and the best
+quiz score in localStorage (`sysplay.progress`). Reads are defensive: anything malformed is
+dropped, and if storage refuses writes the progress still holds for the visit. Components read it
+through `useLessonProgress`.
 
 ## Boundaries
 
@@ -176,5 +223,7 @@ cache) and copies them back into `dist/assets` before upload.
 ## Testing
 
 - **Unit tests** (Vitest + Testing Library) sit next to the code as `*.test.ts(x)`.
+  `src/lessons/registry.test.ts` loads every lesson and checks it follows the format, so a new
+  lesson is covered as soon as it is registered.
 - **End-to-end tests** (Playwright) in `e2e/` run on the built site at 1280 px and 360 px wide.
   They also check that the page makes no requests to other hosts.
