@@ -9,7 +9,7 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 | `src/pages/`      | Route-level pages                                                            |
 | `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions |
 | `src/styles/`     | Global CSS and Tailwind theme tokens                                         |
-| `src/sim/`        | Deterministic simulation code: seeded RNG today, clock and event queue next  |
+| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls |
 | `src/sim/models/` | One pure state machine per concept (`miniCluster` drives the home page)      |
 | `src/render/`     | The fixed-step render loop and canvas hook; shared visual pieces come next   |
 | `src/lessons/`    | One folder per lesson plus a single registry (planned)                       |
@@ -54,12 +54,55 @@ footer around whatever page is open. Pages render only their own `<main>`.
 - **Focus**: after a navigation, focus moves to the new page's `h1` and the document title
   changes, so keyboard and screen reader users land on the new content.
 
-## Simulations and the render loop
+## Simulation engine (`src/sim/`)
 
-A simulation model is a plain object that advances in fixed ticks and hands out immutable
-snapshots. `src/sim/models/miniCluster.ts` is the first one: a client, a round-robin load
-balancer and three servers with queues. All randomness comes from `createRng(seed)` in
-`src/sim/random.ts`, so a seed plus the same inputs always replays the same run.
+Every simulation is a **model** run by one engine (`engine.ts`). The model says what its state
+is and how it reacts; the engine owns the rest:
+
+- **Clock**: time moves in fixed ticks of `model.tickMs`. `step()` advances one tick, `run(n)` and
+  `runFor(ms)` advance several.
+- **Event queue** (`eventQueue.ts`): a binary heap ordered by time, with ties broken by the order
+  events were scheduled, so two events at the same moment always fire the same way round. Models
+  schedule with `ctx.schedule(delayMs, event)` or `ctx.scheduleAt(atMs, event)` and can cancel.
+  `scheduleAt` lets a model chain events at exact times (Poisson arrivals, say) instead of rounding
+  each one up to a tick.
+- **Randomness**: the engine gives the model `ctx.rng`, a seeded generator (`random.ts`). Nothing
+  in `src/sim/` calls `Math.random`.
+- **Inputs**: learner actions ("kill server 2", "double traffic") go through `sim.send(input)`.
+  They apply between ticks and are logged with the tick they landed on.
+- **Replay**: `replay(model, seed, inputs, untilTick)` rebuilds a run from its seed and input log,
+  exactly. That is the basis for rewind, shareable scenarios and many of the tests.
+
+Each tick runs in a fixed order: the clock moves forward, every event due by the new time fires,
+then the model's `onTick` runs. A model that keeps scheduling events for "now" would hang the page,
+so the engine throws after `MAX_EVENTS_PER_TICK` events in one tick.
+
+A model looks like this:
+
+```ts
+const model: SimModel<State, Event, Input, Snapshot> = {
+  tickMs: 50,
+  init(ctx) {}, // build the state, schedule the first events
+  onEvent(state, event, ctx) {}, // a scheduled event fired
+  onTick(state, ctx) {}, // once per tick, after the events
+  onInput(state, input, ctx) {}, // the learner did something
+  snapshot(state, ctx) {}, // an immutable view for the renderer
+};
+const sim = createSimulation(model, seed);
+```
+
+`src/sim/models/miniCluster.ts` is the first model: a client, a round-robin load balancer and
+three servers with queues. Arrivals are scheduled events; packets move and servers work in
+`onTick`. `createMiniCluster()` wraps the simulation with friendly methods (`setTraffic`,
+`setServerUp`) and exposes `sim` for time controls and replay.
+
+**Time controls** (`timeControls.ts`) are a small store: play, pause, toggle, step (pauses, then
+moves one tick), speed (`SPEEDS`, from ¼× to 4×) and reset. The store doesn't know about the
+model; its owner passes `step` and `reset` callbacks. The render loop reads `controls.rate()` every
+frame (0 while paused), React components read it through `useTimeState`, and
+`TimeControlCluster` (`src/ui/`) is the play/step/speed pill any sandbox can drop in.
+
+## Render loop
 
 Drawing is separate. `createFixedStepLoop` (`src/render/fixedStepLoop.ts`) runs on
 `requestAnimationFrame`, calls `tick()` as many times as simulated time requires (at most
@@ -70,7 +113,8 @@ the sim ticks at 20.
 
 `useSimCanvas` (`src/render/useSimCanvas.ts`) wires that loop to a canvas: it sizes the backing
 store at the device pixel ratio (capped at 2), uses an sRGB 2D context, and stops the loop when
-the canvas scrolls off screen or the tab is hidden.
+the canvas scrolls off screen or the tab is hidden. Its `speed` option takes `controls.rate`, so
+pausing holds the sim still while drawing (and easing) carries on.
 
 Canvas colors come from the same CSS variables as the UI; a scene re-reads them when the theme
 changes (`subscribeTheme`). Values that should glide rather than jump, like a server fading out or

@@ -31,7 +31,10 @@ npm run test:e2e
 - Exported functions, components, hooks and types get a JSDoc comment.
 - Comments explain why, not what. Name magic numbers as constants.
 - The simulation code in `src/sim/` never imports React or touches the DOM, and never calls
-  `Math.random`: take a seed and use `createRng` so runs replay exactly.
+  `Math.random`: use the engine's `ctx.rng` so runs replay exactly.
+- New simulations are models for the engine (`createSimulation` in `src/sim/engine.ts`). Learner
+  actions go through `sim.send(input)` rather than mutating state directly, so they end up in the
+  input log and replay works. Add a test that replays a session and gets the same snapshot.
 - Use the motion tokens in `src/ui/motion.ts` for any animation instead of new numbers, and pass
   the reduced-motion preference through `motionFor`.
 - Use theme colors (`text-ink`, `bg-surface`, `border-line`, topic accents) rather than raw hex
