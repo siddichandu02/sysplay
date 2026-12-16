@@ -9,17 +9,11 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { useSimCanvas } from '../../render/useSimCanvas';
-import {
-  createMiniCluster,
-  DEFAULT_MINI_CONFIG,
-  MINI_TICK_MS,
-  type MiniCluster,
-  type MiniSnapshot,
-} from '../../sim/models/miniCluster';
+import { DEFAULT_MINI_CONFIG, MINI_TICK_MS, type MiniSnapshot } from '../../sim/models/miniCluster';
+import { createMiniClusterRun } from '../../render/scenes/miniClusterRun';
 import { Button } from '../../ui/Button';
-import { describeCluster } from './describeCluster';
+import { describeCluster } from '../../render/scenes/describeCluster';
 import { motionFor } from '../../ui/motion';
-import { createTimeControls, type TimeControls } from '../../sim/timeControls';
 import { Slider } from '../../ui/Slider';
 import { TimeControlCluster } from '../../ui/TimeControlCluster';
 import { useTimeState } from '../../render/useTimeControls';
@@ -31,7 +25,7 @@ import {
   SCENE_WIDTH,
   SERVERS,
   updateVisuals,
-} from './heroScene';
+} from '../../render/scenes/miniClusterScene';
 
 /** How often the numbers under the canvas refresh. Faster just flickers. */
 const STATS_INTERVAL_MS = 250;
@@ -48,42 +42,11 @@ interface HeroStats {
   dropping: boolean;
 }
 
-/** The cluster, its time controls, and the two latest snapshots to draw between. */
-interface HeroRun {
-  cluster: MiniCluster;
-  controls: TimeControls;
-  frames: { previous: MiniSnapshot; current: MiniSnapshot } | null;
-  /** One sim tick, keeping the previous snapshot for interpolation. */
-  advance(): void;
-}
-
-/** Sets up the hero's simulation. Lives outside React so the render loop can own it. */
-function createHeroRun(): HeroRun {
-  const cluster = createMiniCluster();
-  const run: HeroRun = {
-    cluster,
-    frames: null,
-    advance() {
-      const current = run.frames?.current ?? cluster.snapshot();
-      cluster.tick();
-      run.frames = { previous: current, current: cluster.snapshot() };
-    },
-    controls: createTimeControls({
-      step: () => run.advance(),
-      reset: () => {
-        cluster.sim.reset();
-        run.frames = null;
-      },
-    }),
-  };
-  return run;
-}
-
 /** The interactive hero simulation. */
 export function HeroSim() {
   const reduceMotion = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [run] = useState(createHeroRun);
+  const [run] = useState(() => createMiniClusterRun());
   const { cluster } = run;
   const visuals = useRef(createVisuals(SERVERS.length));
   const palette = usePalette();

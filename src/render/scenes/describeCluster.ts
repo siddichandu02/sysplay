@@ -1,5 +1,5 @@
 /**
- * Plain-language description of the home page cluster, read out by screen
+ * Plain-language description of the mini cluster, read out by screen
  * readers whenever the system changes in a way that matters.
  */
 

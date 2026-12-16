@@ -1,5 +1,5 @@
 /**
- * Drawing for the home page's live cluster. Lays the system out in a fixed
+ * Drawing for the mini cluster (the home hero and the first lesson). Lays the system out in a fixed
  * 360 x 260 design space, scaled to fit the canvas, and paints one frame from
  * two mini cluster snapshots blended by `alpha`. The pieces themselves
  * (nodes, links, packets, queues) come from `src/render/`; this file only
@@ -9,18 +9,12 @@
  * filling) lives in {@link SceneVisuals} and eases toward the sim's values a
  * little each frame.
  */
-import { easeToward, fitScene, linkCurve, type Point } from '../../render/geometry';
-import { drawLink } from '../../render/link';
-import { drawCrack, drawHoverRing, drawLoadGlow, drawNode, NODE_RADIUS } from '../../render/node';
-import {
-  blendProgress,
-  drawBurst,
-  drawFall,
-  drawTravelling,
-  packetsById,
-} from '../../render/packet';
-import type { RenderPalette } from '../../render/palette';
-import { drawQueue, levelColor, QUEUE_HEIGHT, WARM_LEVEL } from '../../render/queue';
+import { easeToward, fitScene, linkCurve, type Point } from '../geometry';
+import { drawLink } from '../link';
+import { drawCrack, drawHoverRing, drawLoadGlow, drawNode, NODE_RADIUS } from '../node';
+import { blendProgress, drawBurst, drawFall, drawTravelling, packetsById } from '../packet';
+import type { RenderPalette } from '../palette';
+import { drawQueue, levelColor, QUEUE_HEIGHT, WARM_LEVEL } from '../queue';
 import type { MiniSnapshot } from '../../sim/models/miniCluster';
 
 /** Size of the design space the layout is drawn in. */
