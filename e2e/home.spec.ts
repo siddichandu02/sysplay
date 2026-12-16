@@ -52,3 +52,26 @@ test('hero servers can be toggled from the keyboard', async ({ page }) => {
   await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'Bring server 1 back' })).toBeFocused();
 });
+
+test('the hero can be paused, stepped and sped up', async ({ page }) => {
+  await page.goto('./');
+  const hero = page.getByRole('region', { name: 'Live system' });
+  const served = hero.locator('dd').first();
+  await expect(served).not.toHaveText('0', { timeout: 5000 });
+
+  await hero.getByRole('button', { name: 'Pause simulation' }).click();
+  await expect(hero.getByText(/^Paused\./)).toBeAttached();
+  // The counters refresh a few times a second; let the last update land.
+  await page.waitForTimeout(500);
+  const frozen = await served.textContent();
+  await page.waitForTimeout(1200);
+  await expect(served).toHaveText(frozen ?? '');
+
+  await hero.getByRole('button', { name: 'Step forward one tick' }).click();
+  await hero.getByRole('button', { name: 'Speed: normal speed. Change speed' }).click();
+  await expect(
+    hero.getByRole('button', { name: 'Speed: 2 times speed. Change speed' }),
+  ).toBeVisible();
+  await hero.getByRole('button', { name: 'Play simulation' }).click();
+  await expect(hero.getByRole('button', { name: 'Pause simulation' })).toBeVisible();
+});

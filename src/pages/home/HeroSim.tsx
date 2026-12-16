@@ -3,7 +3,8 @@
  * visitor can take servers down (click or keyboard), change the traffic, and
  * watch the load balancer route around the gap. Each server has an invisible
  * button over it, so everything works with a keyboard and a screen reader
- * hears what changed.
+ * hears what changed. A small time-control pill pauses, steps or speeds up
+ * the run, so the visitor can freeze a moment and look at it.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
@@ -12,12 +13,16 @@ import {
   createMiniCluster,
   DEFAULT_MINI_CONFIG,
   MINI_TICK_MS,
+  type MiniCluster,
   type MiniSnapshot,
 } from '../../sim/models/miniCluster';
 import { Button } from '../../ui/Button';
 import { describeCluster } from './describeCluster';
 import { motionFor } from '../../ui/motion';
+import { createTimeControls, type TimeControls } from '../../sim/timeControls';
 import { Slider } from '../../ui/Slider';
+import { TimeControlCluster } from '../../ui/TimeControlCluster';
+import { useTimeState } from '../../render/useTimeControls';
 import { subscribeTheme } from '../../ui/theme';
 import {
   createVisuals,
@@ -45,12 +50,43 @@ interface HeroStats {
   dropping: boolean;
 }
 
+/** The cluster, its time controls, and the two latest snapshots to draw between. */
+interface HeroRun {
+  cluster: MiniCluster;
+  controls: TimeControls;
+  frames: { previous: MiniSnapshot; current: MiniSnapshot } | null;
+  /** One sim tick, keeping the previous snapshot for interpolation. */
+  advance(): void;
+}
+
+/** Sets up the hero's simulation. Lives outside React so the render loop can own it. */
+function createHeroRun(): HeroRun {
+  const cluster = createMiniCluster();
+  const run: HeroRun = {
+    cluster,
+    frames: null,
+    advance() {
+      const current = run.frames?.current ?? cluster.snapshot();
+      cluster.tick();
+      run.frames = { previous: current, current: cluster.snapshot() };
+    },
+    controls: createTimeControls({
+      step: () => run.advance(),
+      reset: () => {
+        cluster.sim.reset();
+        run.frames = null;
+      },
+    }),
+  };
+  return run;
+}
+
 /** The interactive hero simulation. */
 export function HeroSim() {
   const reduceMotion = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [cluster] = useState(() => createMiniCluster());
-  const frames = useRef<{ previous: MiniSnapshot; current: MiniSnapshot } | null>(null);
+  const [run] = useState(createHeroRun);
+  const { cluster } = run;
   const visuals = useRef(createVisuals(SERVERS.length));
   const palette = useRef<ScenePalette | null>(null);
   const statsClock = useRef({ sinceUpdateMs: 0, lastDropped: 0, lastDropAtMs: -Infinity });
@@ -58,6 +94,8 @@ export function HeroSim() {
   const [up, setUp] = useState(() => SERVERS.map(() => true));
   const [traffic, setTraffic] = useState(DEFAULT_MINI_CONFIG.traffic);
   const [stats, setStats] = useState<HeroStats>({ served: 0, dropped: 0, dropping: false });
+
+  const { playing } = useTimeState(run.controls);
 
   // Canvas colors come from CSS variables, so re-read them when the theme flips.
   useEffect(() => {
@@ -69,13 +107,10 @@ export function HeroSim() {
 
   useSimCanvas(canvasRef, {
     tickMs: MINI_TICK_MS,
-    tick: () => {
-      const current = frames.current?.current ?? cluster.snapshot();
-      cluster.tick();
-      frames.current = { previous: current, current: cluster.snapshot() };
-    },
+    tick: run.advance,
+    speed: run.controls.rate,
     draw: ({ ctx, width, height, alpha, frameMs }) => {
-      const frame = frames.current;
+      const frame = run.frames;
       palette.current ??= readPalette();
       if (!frame) return;
       updateVisuals(visuals.current, frame.current, frameMs);
@@ -159,12 +194,14 @@ export function HeroSim() {
       </div>
 
       <p className="sr-only" aria-live="polite">
+        {playing ? '' : 'Paused. '}
         {describeCluster(up, traffic, stats.dropping)}
       </p>
 
       <div className="grid gap-5">
-        <div className="flex min-h-9 items-center justify-between gap-4">
-          <p className="text-sm text-mist">
+        <div className="flex min-h-10 items-center gap-3">
+          <TimeControlCluster controls={run.controls} />
+          <p className="min-w-0 flex-1 text-sm text-mist">
             {anyDown ? 'The balancer skips dead servers.' : 'Tap a server to take it down.'}
           </p>
           <AnimatePresence initial={false}>
