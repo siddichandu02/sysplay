@@ -3,7 +3,9 @@
  * be used in a lesson sandbox. It is the place to check a change to the design
  * system in both themes, and what the e2e tests click through.
  */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useTimeState } from '../render/useTimeControls';
+import { createTimeControls } from '../sim/timeControls';
 import { ACCENTS, accentVar, type Accent } from '../ui/accent';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
@@ -11,7 +13,8 @@ import { LiveReadouts } from './kit/LiveReadouts';
 import { Slider } from '../ui/Slider';
 import { showToast } from '../ui/toast';
 import { Toggle } from '../ui/Toggle';
-import { Tooltip } from '../ui/Tooltip';
+import { TimeControlCluster } from '../ui/TimeControlCluster';
+import { useTimeShortcuts } from '../ui/timeShortcuts';
 
 const ACCENT_LABELS: Record<Accent, string> = {
   networking: 'Networking',
@@ -21,32 +24,29 @@ const ACCENT_LABELS: Record<Accent, string> = {
   caching: 'Caching',
 };
 
-/** Small play/step/reset glyphs for the time-control demo. */
-const icons = {
-  play: (
-    <svg viewBox="0 0 16 16" fill="currentColor">
-      <path d="M4.5 2.8v10.4a.6.6 0 0 0 .9.5l8.4-5.2a.6.6 0 0 0 0-1L5.4 2.3a.6.6 0 0 0-.9.5Z" />
-    </svg>
-  ),
-  pause: (
-    <svg viewBox="0 0 16 16" fill="currentColor">
-      <rect x="3.5" y="2.5" width="3" height="11" rx="1" />
-      <rect x="9.5" y="2.5" width="3" height="11" rx="1" />
-    </svg>
-  ),
-  step: (
-    <svg viewBox="0 0 16 16" fill="currentColor">
-      <path d="M3 3.2v9.6a.6.6 0 0 0 .9.5l7.2-4.8a.6.6 0 0 0 0-1L3.9 2.7a.6.6 0 0 0-.9.5Z" />
-      <rect x="11.5" y="2.5" width="2" height="11" rx="1" />
-    </svg>
-  ),
-};
+const START_TRAFFIC = 240;
+const START_SERVERS = 3;
 
 /** The design kit page at #/kit. */
 export function KitPage() {
-  const [playing, setPlaying] = useState(false);
-  const [traffic, setTraffic] = useState(240);
-  const [servers, setServers] = useState(3);
+  const [traffic, setTraffic] = useState(START_TRAFFIC);
+  const [servers, setServers] = useState(START_SERVERS);
+  // A real controls store with nothing to step, so the bar and its shortcuts can be tried here.
+  const [controls] = useState(() =>
+    createTimeControls(
+      {
+        step: () => undefined,
+        reset: () => {
+          setTraffic(START_TRAFFIC);
+          setServers(START_SERVERS);
+        },
+      },
+      { playing: false },
+    ),
+  );
+  const { playing } = useTimeState(controls);
+  const sandboxRef = useRef<HTMLDivElement>(null);
+  useTimeShortcuts(controls, sandboxRef);
   const [showPaths, setShowPaths] = useState(true);
   const [chaos, setChaos] = useState(false);
 
@@ -60,59 +60,49 @@ export function KitPage() {
 
       <div className="mt-12 grid gap-6 md:grid-cols-[1.25fr_1fr]">
         <Card radius="panel" className="p-6 sm:p-8">
-          <h2 className="text-title font-semibold">Sandbox controls</h2>
-          <p className="mt-1.5 text-sm text-mist">
-            {playing ? 'Simulation running' : 'Simulation paused'}, {traffic} requests per second
-            across {servers} servers.
-          </p>
+          <div ref={sandboxRef} className="contents">
+            <h2 className="text-title font-semibold">Sandbox controls</h2>
+            <p className="mt-1.5 text-sm text-mist">
+              {playing ? 'Simulation running' : 'Simulation paused'}, {traffic} requests per second
+              across {servers} servers.
+            </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2.5">
-            <Button
-              variant="primary"
-              accent="networking"
-              icon={playing ? icons.pause : icons.play}
-              onClick={() => setPlaying((value) => !value)}
-            >
-              {playing ? 'Pause' : 'Play'}
-            </Button>
-            <Tooltip content="Advance one tick">
-              <Button icon={icons.step} disabled={playing}>
-                Step
-              </Button>
-            </Tooltip>
-            <Button variant="ghost" onClick={() => setTraffic(240)}>
-              Reset
-            </Button>
-          </div>
+            <TimeControlCluster
+              controls={controls}
+              label="Kit sandbox time"
+              withReset
+              className="mt-6"
+            />
 
-          <div className="mt-8 grid gap-7">
-            <Slider
-              label="Traffic"
-              value={traffic}
-              min={0}
-              max={1000}
-              step={10}
-              onChange={setTraffic}
-              format={(value) => `${value} rps`}
-            />
-            <Slider
-              label="Servers"
-              value={servers}
-              min={1}
-              max={8}
-              onChange={setServers}
-              accent="storage"
-            />
-          </div>
+            <div className="mt-8 grid gap-7">
+              <Slider
+                label="Traffic"
+                value={traffic}
+                min={0}
+                max={1000}
+                step={10}
+                onChange={setTraffic}
+                format={(value) => `${value} rps`}
+              />
+              <Slider
+                label="Servers"
+                value={servers}
+                min={1}
+                max={8}
+                onChange={setServers}
+                accent="storage"
+              />
+            </div>
 
-          <div className="mt-8 flex flex-wrap gap-x-8 gap-y-4">
-            <Toggle label="Show request paths" checked={showPaths} onChange={setShowPaths} />
-            <Toggle
-              label="Random failures"
-              checked={chaos}
-              onChange={setChaos}
-              accent="consensus"
-            />
+            <div className="mt-8 flex flex-wrap gap-x-8 gap-y-4">
+              <Toggle label="Show request paths" checked={showPaths} onChange={setShowPaths} />
+              <Toggle
+                label="Random failures"
+                checked={chaos}
+                onChange={setChaos}
+                accent="consensus"
+              />
+            </div>
           </div>
         </Card>
 

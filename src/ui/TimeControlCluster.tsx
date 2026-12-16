@@ -2,14 +2,15 @@
  * TimeControlCluster: the small frosted pill that drives a simulation's
  * clock. Play and pause share one button whose icon morphs between the two
  * bars and a triangle; step moves exactly one tick (and pauses); the speed
- * chip cycles through the speeds, its number rolling to the next one.
+ * chip cycles through the speeds, its number rolling to the next one. With
+ * `withReset`, a reset button whose arrow winds back a full turn ends the row.
  *
  * It only talks to a `TimeControls` store, so any sandbox can drop it in.
  * Every part is a native button with a spoken label, and the cluster is a
  * labelled toolbar so screen readers announce it as one group.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTimeState } from '../render/useTimeControls';
 import { SPEEDS, type Speed, type TimeControls } from '../sim/timeControls';
 import { motionFor, PRESS_SCALE } from './motion';
@@ -20,6 +21,8 @@ export interface TimeControlClusterProps {
   controls: TimeControls;
   /** Names the toolbar for screen readers, e.g. "Simulation time". */
   label?: string;
+  /** Adds a reset button. Sandboxes want it; small demos can leave it out. */
+  withReset?: boolean;
   className?: string;
 }
 
@@ -55,9 +58,12 @@ function nextSpeed(speed: Speed): Speed {
 export function TimeControlCluster({
   controls,
   label = 'Simulation time',
+  withReset = false,
   className = '',
 }: TimeControlClusterProps) {
   const { playing, speed } = useTimeState(controls);
+  // Counts resets so the arrow winds back one more full turn each time.
+  const [resets, setResets] = useState(0);
   const reduceMotion = useReducedMotion();
   const morph = motionFor('snappy', reduceMotion);
   const paths = playing ? PAUSE_PATHS : PLAY_PATHS;
@@ -129,6 +135,35 @@ export function TimeControlCluster({
           </AnimatePresence>
         </motion.button>
       </Tooltip>
+
+      {withReset && (
+        <Tooltip content="Reset">
+          <RoundButton
+            label="Reset simulation"
+            onClick={() => {
+              setResets((count) => count + 1);
+              controls.reset();
+            }}
+          >
+            <motion.svg
+              viewBox="0 0 24 24"
+              className="size-[1.125rem]"
+              aria-hidden="true"
+              initial={false}
+              animate={{ rotate: reduceMotion ? 0 : resets * -360 }}
+              transition={motionFor('soft', reduceMotion)}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M5.5 9.5 A7 7 0 1 1 5 13.5" />
+              <path d="M4.5 5 L5.5 9.5 L10 8.5" />
+            </motion.svg>
+          </RoundButton>
+        </Tooltip>
+      )}
     </div>
   );
 }

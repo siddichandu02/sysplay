@@ -16,7 +16,8 @@ test('theme toggle switches to light and is remembered', async ({ page }) => {
 test('sandbox controls respond to mouse and keyboard', async ({ page }) => {
   await page.goto('./#/kit');
 
-  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  const time = page.getByRole('toolbar', { name: 'Kit sandbox time' });
+  await time.getByRole('button', { name: 'Play simulation' }).click();
   await expect(page.getByText('Simulation running', { exact: false })).toBeVisible();
 
   const traffic = page.getByRole('slider', { name: 'Traffic', exact: true });
@@ -28,6 +29,14 @@ test('sandbox controls respond to mouse and keyboard', async ({ page }) => {
   await paths.focus();
   await page.keyboard.press('Space');
   await expect(paths).toHaveAttribute('aria-checked', 'false');
+
+  // Shortcuts work while focus is inside the card: R resets, Space pauses.
+  await traffic.focus();
+  await page.keyboard.press('r');
+  await expect(traffic).toHaveAttribute('aria-valuetext', '240 rps');
+  await expect(page.getByText('Simulation paused', { exact: false })).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(page.getByText('Simulation running', { exact: false })).toBeVisible();
 });
 
 test('actions report back with a toast', async ({ page }) => {

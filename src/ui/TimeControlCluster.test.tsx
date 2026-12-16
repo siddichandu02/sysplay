@@ -50,3 +50,18 @@ describe('TimeControlCluster', () => {
     expect(screen.getByRole('button', { name: 'Play simulation' })).toBeInTheDocument();
   });
 });
+
+describe('TimeControlCluster reset', () => {
+  it('only shows reset when asked, and resets the run', async () => {
+    const target = { step: vi.fn(), reset: vi.fn() };
+    const controls = createTimeControls(target);
+    const { rerender } = render(<TimeControlCluster controls={controls} />);
+    expect(screen.queryByRole('button', { name: 'Reset simulation' })).toBeNull();
+
+    rerender(<TimeControlCluster controls={controls} withReset />);
+    controls.setSpeed(4);
+    await userEvent.click(screen.getByRole('button', { name: 'Reset simulation' }));
+    expect(target.reset).toHaveBeenCalledTimes(1);
+    expect(controls.getState()).toEqual({ playing: true, speed: 1 });
+  });
+});
