@@ -6,6 +6,11 @@ describe('routeFor', () => {
     expect(routeFor('/kit').label).toBe('Design kit');
   });
 
+  it('counts pages below a route as that route', () => {
+    expect(routeFor('/learn/first-system').label).toBe('Lessons');
+    expect(routeFor('/kitchen')).toBe(HOME_ROUTE);
+  });
+
   it('falls back to home for unknown paths', () => {
     expect(routeFor('/nowhere')).toBe(HOME_ROUTE);
   });

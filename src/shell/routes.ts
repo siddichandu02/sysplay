@@ -9,6 +9,8 @@ import type { Accent } from '../ui/accent';
 export interface SiteRoute {
   path: string;
   label: string;
+  /** Shorter label for the nav on phones, where space is tight. */
+  shortLabel?: string;
   /** Two accents for the soft light behind the page: the main pool and the fill. */
   light: readonly [Accent, Accent];
 }
@@ -23,10 +25,19 @@ export const HOME_ROUTE: SiteRoute = {
 /** Pages in nav order. */
 export const SITE_ROUTES: readonly SiteRoute[] = [
   HOME_ROUTE,
-  { path: '/kit', label: 'Design kit', light: ['storage', 'messaging'] },
+  { path: '/learn', label: 'Lessons', light: ['networking', 'messaging'] },
+  { path: '/kit', label: 'Design kit', shortLabel: 'Kit', light: ['storage', 'messaging'] },
 ];
 
-/** The route entry for a pathname, falling back to home for unknown paths. */
+/**
+ * The route entry for a pathname, falling back to home for unknown paths.
+ * Pages below a route count as that route (`/learn/caching` is Lessons), so
+ * the nav highlights the right item.
+ */
 export function routeFor(pathname: string): SiteRoute {
-  return SITE_ROUTES.find((route) => route.path === pathname) ?? HOME_ROUTE;
+  return (
+    SITE_ROUTES.find((route) => route.path === pathname) ??
+    SITE_ROUTES.find((route) => route.path !== '/' && pathname.startsWith(`${route.path}/`)) ??
+    HOME_ROUTE
+  );
 }

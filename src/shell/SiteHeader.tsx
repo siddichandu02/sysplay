@@ -40,7 +40,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-1.5 sm:gap-3">
           <nav aria-label="Main">
-            <ul className="flex items-center gap-1">
+            <ul className="flex items-center gap-0.5 sm:gap-1">
               {SITE_ROUTES.map((route) => {
                 const isActive = route.path === active;
                 return (
@@ -56,11 +56,19 @@ export function SiteHeader() {
                     <Link
                       to={route.path}
                       aria-current={isActive ? 'page' : undefined}
-                      className={`relative block rounded-full px-3.5 py-2 text-sm font-medium transition-colors duration-300 ${
+                      aria-label={route.shortLabel ? route.label : undefined}
+                      className={`relative block rounded-full px-3 py-2 text-sm whitespace-nowrap sm:px-3.5 font-medium transition-colors duration-300 ${
                         isActive ? 'text-ink' : 'text-mist hover:text-ink'
                       }`}
                     >
-                      {route.label}
+                      {route.shortLabel ? (
+                        <>
+                          <span className="sm:hidden">{route.shortLabel}</span>
+                          <span className="hidden sm:inline">{route.label}</span>
+                        </>
+                      ) : (
+                        route.label
+                      )}
                     </Link>
                   </li>
                 );

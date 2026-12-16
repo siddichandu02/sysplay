@@ -13,7 +13,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { durations, easings, motionFor } from '../ui/motion';
 import { AmbientLight } from './AmbientLight';
-import { routeFor } from './routes';
+import { HOME_ROUTE, routeFor } from './routes';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 
@@ -38,9 +38,12 @@ export function AppShell({ children }: AppShellProps) {
   // The first page load keeps the browser's normal focus; only later changes move it.
   const [firstKey] = useState(location.key);
 
+  // Pages below a route (a lesson) set their own title.
+  const ownsTitle = route.path === location.pathname || route === HOME_ROUTE;
   useEffect(() => {
+    if (!ownsTitle) return;
     document.title = route.path === '/' ? HOME_TITLE : `${route.label} | ${SITE_NAME}`;
-  }, [route]);
+  }, [route, ownsTitle]);
 
   return (
     <div className="relative flex min-h-dvh flex-col">
@@ -48,7 +51,7 @@ export function AppShell({ children }: AppShellProps) {
       <SiteHeader />
       <AnimatePresence mode="wait" initial={false} onExitComplete={() => window.scrollTo(0, 0)}>
         <motion.div
-          key={route.path}
+          key={location.pathname}
           className="flex-1"
           initial={{ opacity: 0, y: reduceMotion ? 0 : ENTER_RISE_PX }}
           animate={{ opacity: 1, y: 0, transition: motionFor('soft', reduceMotion) }}
