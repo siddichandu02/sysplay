@@ -162,19 +162,19 @@ export default function FirstSystemSandbox({ report }: SandboxProps<FirstSystemM
 
   function toggleServer(index: number) {
     const next = up.map((value, i) => (i === index ? !value : value));
-    run.cluster.setServerUp(index, next[index] ?? true);
+    run.model.setServerUp(index, next[index] ?? true);
     setUp(next);
     markChange();
   }
 
   function restoreAll() {
-    SERVERS.forEach((_, index) => run.cluster.setServerUp(index, true));
+    SERVERS.forEach((_, index) => run.model.setServerUp(index, true));
     setUp(SERVERS.map(() => true));
     markChange();
   }
 
   function changeTraffic(value: number) {
-    run.cluster.setTraffic(value);
+    run.model.setTraffic(value);
     setTraffic(value);
     markChange();
   }

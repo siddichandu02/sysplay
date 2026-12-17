@@ -48,7 +48,7 @@ export function HeroSim() {
   const reduceMotion = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [run] = useState(() => createMiniClusterRun());
-  const { cluster } = run;
+  const cluster = run.model;
   const visuals = useRef(createVisuals(SERVERS.length));
   const palette = usePalette();
   const statsClock = useRef({ sinceUpdateMs: 0, lastDropped: 0, lastDropAtMs: -Infinity });

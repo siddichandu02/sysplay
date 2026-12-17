@@ -46,12 +46,13 @@ export function packetsById<P extends StagedPacket>(packets: readonly P[]): Map<
   return new Map(packets.map((packet) => [packet.id, packet]));
 }
 
-/** A glowing dot with a short fading trail, eased along `curve`. */
+/** A glowing dot with a short fading trail, eased along `curve`. `size` scales the dot. */
 export function drawTravelling(
   ctx: CanvasRenderingContext2D,
   curve: Curve,
   progress: number,
   color: string,
+  size = 1,
 ): void {
   ctx.fillStyle = color;
   ctx.shadowColor = color;
@@ -63,7 +64,7 @@ export function drawTravelling(
     ctx.globalAlpha = strength * Math.min(1, progress / FADE_IN_SPAN);
     ctx.shadowBlur = dot === 0 ? HEAD_GLOW : 0;
     ctx.beginPath();
-    ctx.arc(point.x, point.y, PACKET_RADIUS * (0.55 + 0.45 * strength), 0, Math.PI * 2);
+    ctx.arc(point.x, point.y, PACKET_RADIUS * size * (0.55 + 0.45 * strength), 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
