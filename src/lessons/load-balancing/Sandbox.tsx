@@ -7,7 +7,8 @@
  */
 import { useReducedMotion } from 'framer-motion';
 import { useRef, useState } from 'react';
-import { chartScroll, createBalancerRun } from '../../render/scenes/balancerRun';
+import { chartScroll } from '../../render/chartClock';
+import { createBalancerRun } from '../../render/scenes/balancerRun';
 import {
   BALANCER_SCENE_HEIGHT,
   BALANCER_SCENE_WIDTH,
@@ -117,7 +118,7 @@ export default function LoadBalancingSandbox({ report }: SandboxProps<LoadBalanc
         visuals: visuals.current,
         palette: palette(),
         p99: run.p99,
-        scroll: chartScroll(current, alpha),
+        scroll: chartScroll(current.timeMs, LB_TICK_MS, alpha),
         targetMs: P99_TARGET_MS,
         animate: !reduceMotion,
       });
