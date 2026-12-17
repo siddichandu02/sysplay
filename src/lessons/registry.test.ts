@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { ACCENTS } from '../ui/accent';
 import { findLesson, LESSONS, lessonPath, nextLesson } from './registry';
 
+/** Generous, since a cold lesson import can be slow under a full parallel run. */
+const LOAD_TIMEOUT_MS = 30_000;
+
 describe('lesson registry', () => {
   it('has unique, url-safe ids', () => {
     const ids = LESSONS.map((lesson) => lesson.id);
@@ -24,7 +27,9 @@ describe('lesson registry', () => {
     });
   });
 
-  // Loads every lesson's content and checks it follows the format.
+  // Loads every lesson's content and checks it follows the format. The first
+  // import transforms the lesson's whole chunk, which can take a while when
+  // the rest of the suite is running alongside.
   it.each(LESSONS.map((lesson) => [lesson.id, lesson] as const))(
     '%s follows the lesson format',
     async (_, lesson) => {
@@ -42,5 +47,6 @@ describe('lesson registry', () => {
         expect(question.answer).toBeLessThan(question.choices.length);
       });
     },
+    LOAD_TIMEOUT_MS,
   );
 });
