@@ -38,7 +38,7 @@ import { describeCache } from './narration';
 import { createCacheTracker, type CacheReport } from './tracker';
 
 const TRAFFIC_MIN = 4;
-const TRAFFIC_MAX = 24;
+const TRAFFIC_MAX = 20;
 const MIN_SLOTS = 2;
 const TTL_MAX_SECONDS = 20;
 const TTL_STEP_SECONDS = 2;
@@ -150,13 +150,12 @@ export default function CachingSandbox({ report }: SandboxProps<CachingMetrics>)
   }
 
   function restartCache() {
-    const { timeMs, dropped, traffic } = run.frames.current;
-    tracker.markRestart(timeMs, dropped, traffic);
+    tracker.markRestart(run.frames.current);
     run.model.restart();
   }
 
   function shiftPopularity() {
-    tracker.markShift(run.frames.current.timeMs);
+    tracker.markShift(run.frames.current);
     run.model.shiftPopularity();
   }
 

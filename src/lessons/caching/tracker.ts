@@ -1,18 +1,19 @@
 /**
  * Turns the cache's snapshots into what the lesson page and the readouts
- * need: the challenge metrics (with their clocks for "since the scan",
- * "since the shift" and "since the restart") and the numbers the panel
- * shows. Kept apart from the sandbox component so the timing rules are plain
- * code with tests.
+ * need: the challenge metrics (what the latest scan did to the cache, which
+ * old favourites survive a popularity shift, what a restart cost the
+ * database) and the numbers the panel shows. Kept apart from the sandbox
+ * component so the rules are plain code with tests.
  */
-import { CACHE_WINDOW_MS, type CacheSnapshot } from '../../sim/models/cache';
-import { TREND_HIT_RATE, type CachingMetrics } from './challenges';
+import { SCAN_KEY_BASE, type CacheSnapshot } from '../../sim/models/cache';
+import type { CachingMetrics } from './challenges';
 
 /** How often metrics go out, in real milliseconds. */
 export const REPORT_INTERVAL_MS = 250;
 /**
- * After a scan stops sending keys, its last misses are still on their way to
- * the database. The scan only counts as over once they have had time to land.
+ * After a scan stops sending keys, its last misses are still on their way
+ * back from the database and can still take slots. The scan only counts as
+ * over once they have had time to land.
  */
 export const SCAN_SETTLE_MS = 3000;
 /** Share of a scan's progress bar spent sending keys; the rest is settling. */
@@ -33,65 +34,69 @@ export interface CacheReport {
   unsaved: number;
 }
 
-/** Keeps the clocks behind the metrics. Mutated only through its methods. */
+/** Keeps the clocks and records behind the metrics. Mutated only through its methods. */
 export interface CacheTracker {
   /** Notes a snapshot; returns a report when one is due, else null. */
   observe(snapshot: CacheSnapshot, frameMs: number): CacheReport | null;
-  /** The learner shifted what's popular at `nowMs`. */
-  markShift(nowMs: number): void;
-  /** The learner restarted the cache at `nowMs`, with `dropped` requests dropped so far. */
-  markRestart(nowMs: number, dropped: number, traffic: number): void;
+  /** Call just before shifting what's popular, with the snapshot from then. */
+  markShift(before: CacheSnapshot): void;
+  /** Call just before restarting the cache, with the snapshot from then. */
+  markRestart(before: CacheSnapshot): void;
   reset(): void;
 }
 
-interface ScanClock {
-  startedMs: number;
+interface ScanRecord {
   /** When it stopped sending keys, or null while it still is. */
   endedMs: number | null;
-  droppedAtStart: number;
-  minTraffic: number;
+  capacity: number;
+  sameSize: boolean;
+  peakSlots: number;
 }
 
-interface RestartClock {
+interface RestartRecord {
   atMs: number;
-  droppedAtRestart: number;
+  hitRate: number;
+  dropped: number;
+  duplicates: number;
   minTraffic: number;
 }
 
-/** Creates a tracker with every clock cleared. */
+const scanSlotsIn = (snapshot: CacheSnapshot) =>
+  snapshot.slots.filter((slot) => slot.key !== null && slot.key >= SCAN_KEY_BASE).length;
+
+/** Creates a tracker with nothing recorded. */
 export function createCacheTracker(): CacheTracker {
   let sinceReportMs = 0;
   let lastDropped = 0;
   let lastDropAtMs = -Infinity;
   let wasScanning = false;
-  let scan: ScanClock | null = null;
-  /** The hit rate hold counts from here: the shift (plus one window) or the last dip. */
-  let trendLowAtMs: number | null = null;
-  let restart: RestartClock | null = null;
+  let scan: ScanRecord | null = null;
+  /** Popular keys cached at the last shift, or null before any shift. */
+  let favourites: ReadonlySet<number> | null = null;
+  let restart: RestartRecord | null = null;
 
   function follow(snapshot: CacheSnapshot): void {
-    const { timeMs, dropped, traffic } = snapshot;
+    const { timeMs, dropped } = snapshot;
     if (dropped > lastDropped) lastDropAtMs = timeMs;
     lastDropped = dropped;
 
     if (snapshot.scanning && !wasScanning) {
-      scan = { startedMs: timeMs, endedMs: null, droppedAtStart: dropped, minTraffic: traffic };
+      scan = { endedMs: null, capacity: snapshot.capacity, sameSize: true, peakSlots: 0 };
     }
     if (!snapshot.scanning && wasScanning && scan) scan.endedMs = timeMs;
     wasScanning = snapshot.scanning;
     if (scan && scanPhase(scan, timeMs) !== 'over') {
-      scan.minTraffic = Math.min(scan.minTraffic, traffic);
+      scan.peakSlots = Math.max(scan.peakSlots, scanSlotsIn(snapshot));
+      if (snapshot.capacity !== scan.capacity) scan.sameSize = false;
     }
 
-    if (trendLowAtMs !== null && snapshot.hitRate < TREND_HIT_RATE) {
-      trendLowAtMs = Math.max(trendLowAtMs, timeMs);
-    }
-    if (restart) restart.minTraffic = Math.min(restart.minTraffic, traffic);
+    if (restart) restart.minTraffic = Math.min(restart.minTraffic, snapshot.traffic);
   }
 
   function metricsFor(snapshot: CacheSnapshot): CachingMetrics {
     const { timeMs } = snapshot;
-    const phase = scan ? scanPhase(scan, timeMs) : 'none';
+    const cached = new Set(snapshot.slots.map((slot) => slot.key));
+    const left = favourites ? [...favourites].filter((key) => cached.has(key)).length : 0;
     return {
       policy: snapshot.policy,
       ttlMs: snapshot.ttlMs,
@@ -99,15 +104,20 @@ export function createCacheTracker(): CacheTracker {
       traffic: snapshot.traffic,
       capacity: snapshot.capacity,
       hitRate: snapshot.hitRate,
-      scanPhase: phase,
+      scanPhase: scan ? scanPhase(scan, timeMs) : 'none',
       scanProgress: scan ? scanProgressAt(scan, snapshot) : 0,
-      scanDrops: scan ? snapshot.dropped - scan.droppedAtStart : 0,
-      scanMinTraffic: scan?.minTraffic ?? snapshot.traffic,
-      shifted: trendLowAtMs !== null,
-      trendHoldSeconds: trendLowAtMs === null ? 0 : Math.max(0, timeMs - trendLowAtMs) / 1000,
+      scanSlots: scanSlotsIn(snapshot),
+      scanPeakSlots: scan?.peakSlots ?? 0,
+      scanSameSize: scan?.sameSize ?? true,
+      scanCapacity: scan?.capacity ?? snapshot.capacity,
+      shifted: favourites !== null,
+      favouritesAtShift: favourites?.size ?? 0,
+      favouritesLeft: left,
       restarted: restart !== null,
+      restartHitRate: restart?.hitRate ?? 0,
       secondsSinceRestart: restart ? (timeMs - restart.atMs) / 1000 : 0,
-      dropsSinceRestart: restart ? snapshot.dropped - restart.droppedAtRestart : 0,
+      dropsSinceRestart: restart ? snapshot.dropped - restart.dropped : 0,
+      duplicatesSinceRestart: restart ? snapshot.duplicateFetches - restart.duplicates : 0,
       restartMinTraffic: restart?.minTraffic ?? snapshot.traffic,
     };
   }
@@ -128,13 +138,19 @@ export function createCacheTracker(): CacheTracker {
         unsaved: snapshot.slots.filter((slot) => slot.dirty).length,
       };
     },
-    markShift(nowMs) {
-      // The hit rate is measured over a window, so for a while it still
-      // shows reads from before the shift. The hold only counts after that.
-      trendLowAtMs = nowMs + CACHE_WINDOW_MS;
+    markShift(before) {
+      // "Popular" means among as many top keys as the cache has slots.
+      const popular = before.slots.filter((slot) => slot.rank >= 0 && slot.rank < before.capacity);
+      favourites = new Set(popular.map((slot) => slot.key as number));
     },
-    markRestart(nowMs, dropped, traffic) {
-      restart = { atMs: nowMs, droppedAtRestart: dropped, minTraffic: traffic };
+    markRestart(before) {
+      restart = {
+        atMs: before.timeMs,
+        hitRate: before.hitRate,
+        dropped: before.dropped,
+        duplicates: before.duplicateFetches,
+        minTraffic: before.traffic,
+      };
     },
     reset() {
       sinceReportMs = 0;
@@ -142,18 +158,18 @@ export function createCacheTracker(): CacheTracker {
       lastDropAtMs = -Infinity;
       wasScanning = false;
       scan = null;
-      trendLowAtMs = null;
+      favourites = null;
       restart = null;
     },
   };
 }
 
-function scanPhase(scan: ScanClock, nowMs: number): CachingMetrics['scanPhase'] {
+function scanPhase(scan: ScanRecord, nowMs: number): CachingMetrics['scanPhase'] {
   if (scan.endedMs === null) return 'running';
   return nowMs - scan.endedMs >= SCAN_SETTLE_MS ? 'over' : 'settling';
 }
 
-function scanProgressAt(scan: ScanClock, snapshot: CacheSnapshot): number {
+function scanProgressAt(scan: ScanRecord, snapshot: CacheSnapshot): number {
   if (scan.endedMs === null) return snapshot.scanProgress * SCAN_SENDING_SHARE;
   const settled = Math.min((snapshot.timeMs - scan.endedMs) / SCAN_SETTLE_MS, 1);
   return SCAN_SENDING_SHARE + (1 - SCAN_SENDING_SHARE) * settled;
