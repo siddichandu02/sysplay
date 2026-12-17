@@ -1,4 +1,15 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
+
+/**
+ * Runs a sandbox at 4x. Challenge tests wait on sim time, and the sim only
+ * advances at frame rate, so under parallel load real time alone is slow.
+ */
+async function fastForward(sandbox: Locator) {
+  const speed = sandbox.getByRole('button', { name: /^Speed: / });
+  await speed.click();
+  await speed.click();
+  await expect(sandbox.getByRole('button', { name: /^Speed: 4 times speed/ })).toBeVisible();
+}
 
 test('lessons list opens a lesson with all four parts', async ({ page }) => {
   await page.goto('./#/learn');
@@ -46,6 +57,7 @@ test('a challenge runs over the sandbox and is saved when met', async ({ page })
   await page.getByRole('button', { name: 'Start: Find the breaking point' }).click();
   const sandbox = page.getByRole('region', { name: 'First system sandbox' });
   await expect(sandbox.getByText('Find the breaking point')).toBeVisible();
+  await fastForward(sandbox);
 
   // Flood three servers; drops follow within a few seconds.
   const traffic = sandbox.getByRole('slider', { name: 'Traffic' });
@@ -112,4 +124,59 @@ test('load balancing sandbox switches strategy and slows a server', async ({ pag
   await expect(slow).toHaveAttribute('aria-pressed', 'true');
   await sandbox.getByRole('button', { name: 'Take big server down', exact: true }).first().click();
   await expect(sandbox.getByText(/Least connections is spreading/)).toBeAttached({ timeout: 5000 });
+});
+
+test('caching sandbox changes policy and runs a batch scan', async ({ page }) => {
+  await page.goto('./#/learn/caching');
+  const sandbox = page.getByRole('region', { name: 'Cache sandbox' });
+  await sandbox.scrollIntoViewIfNeeded();
+
+  const policy = sandbox.getByRole('radiogroup', { name: 'Eviction policy' });
+  await policy.getByRole('radio', { name: /Least recently used/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(policy.getByRole('radio', { name: /Least frequently used/ })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+
+  const ttl = sandbox.getByRole('slider', { name: 'Time to live' });
+  await ttl.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(ttl).toHaveAttribute('aria-valuetext', '2 s');
+
+  await sandbox.getByRole('button', { name: 'Run a batch scan' }).click();
+  // The sim pauses while its canvas is off-screen, which it is on phones down by the buttons.
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(sandbox.getByRole('button', { name: 'Scan running...' })).toBeDisabled();
+  await expect(sandbox.getByText(/least frequently used eviction/)).toBeAttached({
+    timeout: 5000,
+  });
+});
+
+test('coalescing gets the caching stampede challenge done', async ({ page }) => {
+  await page.goto('./#/learn/caching');
+  await page.getByRole('button', { name: 'Start: Stop the stampede' }).click();
+  const sandbox = page.getByRole('region', { name: 'Cache sandbox' });
+  await fastForward(sandbox);
+
+  const traffic = sandbox.getByRole('slider', { name: 'Traffic' });
+  await traffic.focus();
+  await page.keyboard.press('End');
+  await sandbox.getByRole('switch', { name: 'Coalesce misses for the same key' }).click();
+  // The challenge wants a warm cache to lose, and the sim runs at frame rate,
+  // so restart until it counts (on a fast machine, the first try).
+  await expect(async () => {
+    await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(2000);
+    await sandbox.getByRole('button', { name: 'Restart the cache' }).click();
+    await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+    await expect(
+      sandbox.getByText(/Cache restarted|every key fetched once|nothing wasted/),
+    ).toBeVisible({
+      timeout: 2000,
+    });
+  }).toPass({ timeout: 45_000 });
+  await expect(sandbox.getByText('Cold cache, heavy traffic, nothing wasted.')).toBeVisible({
+    timeout: 30_000,
+  });
 });
