@@ -6,11 +6,15 @@
  *   │ (challenge HUD)                        │ sliders,      │
  *   │                                        │ buttons       │
  *   │          canvas / scene                │               │
- *   │                                        │ readouts      │
+ *   │                                        │               │
  *   │ [time controls]          [shortcuts]   │               │
+ *   │ readouts                               │               │
  *   └────────────────────────────────────────┴───────────────┘
  *
- * On phones the panel stacks under the stage. The frame is a labelled,
+ * On wide screens the stage column sticks below the header while the panel
+ * scrolls past, so a long panel never leaves the learner tweaking knobs
+ * without seeing the result; the readouts sit under the scene for the same
+ * reason. On phones everything stacks: stage, panel, then readouts. The frame is a labelled,
  * focusable region that owns the time shortcuts (Space, period, [ ], R) and
  * a polite live region, so keyboard and screen reader users get the same
  * sandbox as everyone else.
@@ -41,6 +45,9 @@ export interface SandboxFrameProps {
   narration: string;
 }
 
+/** How far below the viewport top the stage sticks: clear of the sticky site header. */
+const STAGE_STICKY_TOP = 'lg:top-24';
+
 /** The lesson sandbox layout, time bar, shortcuts and challenge HUD. */
 export function SandboxFrame({
   label,
@@ -61,28 +68,32 @@ export function SandboxFrame({
       ref={root}
       aria-label={label}
       tabIndex={-1}
-      className="grid overflow-hidden rounded-panel border border-line bg-surface shadow-soft backdrop-blur-xl lg:grid-cols-[minmax(0,1.65fr)_minmax(17rem,1fr)]"
+      className="grid overflow-clip rounded-panel border border-line bg-surface shadow-soft backdrop-blur-xl lg:grid-cols-[minmax(0,1.65fr)_minmax(17rem,1fr)]"
       style={{ '--sandbox-accent': accentVar(accent) } as CSSProperties}
     >
       <div className="dot-grid relative isolate border-b border-line lg:border-r lg:border-b-0">
-        {/* On phones the HUD sits above the scene; from sm up it floats over its top-left corner. */}
-        <div className="pointer-events-none relative z-10 flex px-3 sm:absolute sm:top-4 sm:left-4 sm:px-0">
-          <div className="pointer-events-auto max-w-full">
-            <ChallengeHud />
+        <div className={`relative lg:sticky ${STAGE_STICKY_TOP}`}>
+          {/* On phones the HUD sits above the scene; from sm up it floats over its top-left corner. */}
+          <div className="pointer-events-none relative z-10 flex px-3 sm:absolute sm:top-4 sm:left-4 sm:px-0">
+            <div className="pointer-events-auto max-w-full">
+              <ChallengeHud />
+            </div>
           </div>
-        </div>
-        <div className="relative mx-auto w-full max-w-[52rem]" style={{ aspectRatio: aspect }}>
-          {stage}
-        </div>
-        <div className="flex items-center justify-between gap-3 px-3 pb-3 sm:px-4 sm:pb-4">
-          <TimeControlCluster controls={controls} withReset label={`${label} time`} />
-          <ShortcutHint />
+          <div className="relative mx-auto w-full max-w-[52rem]" style={{ aspectRatio: aspect }}>
+            {stage}
+          </div>
+          <div className="flex items-center justify-between gap-3 px-3 pb-3 sm:px-4 sm:pb-4">
+            <TimeControlCluster controls={controls} withReset label={`${label} time`} />
+            <ShortcutHint />
+          </div>
+          {readouts && <div className="hidden px-4 pt-2 pb-5 lg:block">{readouts}</div>}
         </div>
       </div>
 
       <div className="grid content-start gap-7 p-5 sm:p-7">
         {panel}
-        {readouts}
+        {/* Readouts render twice; only one is ever displayed, so screen readers hear one. */}
+        {readouts && <div className="lg:hidden">{readouts}</div>}
       </div>
 
       <p className="sr-only" aria-live="polite">
