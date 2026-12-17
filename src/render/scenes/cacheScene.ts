@@ -452,11 +452,8 @@ function drawPackets({ ctx, previous, current, alpha, palette, visuals }: CacheF
         break;
       case 'hit':
       case 'filled':
-        if (packet.slot >= 0) {
-          drawBurst(ctx, slotCenter(packet.slot), CHIP.height / 2, progress, palette.served);
-        } else {
-          drawBurst(ctx, DATABASE, DATABASE_RADIUS, progress, color);
-        }
+        // At a slot the chip's own glow shows the hit; a saved write rings the database.
+        if (packet.slot < 0) drawBurst(ctx, DATABASE, DATABASE_RADIUS, progress, color);
         break;
       case 'waiting':
         drawWaiting(ctx, packet.id, visuals.clockMs, color);
