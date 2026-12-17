@@ -83,11 +83,19 @@ describe('cache', () => {
   });
 
   it('a batch scan floods LRU but not LFU', () => {
-    const lru = after({ policy: 'lru' }, (cache) => cache.startScan());
-    const lfu = after({ policy: 'lfu' }, (cache) => cache.startScan());
-    expect(lru.drops).toBeGreaterThan(0);
-    expect(lfu.drops).toBe(0);
-    expect(lfu.lowest).toBeGreaterThan(lru.lowest + 0.1);
+    const peak = (policy: 'lru' | 'lfu') => {
+      const cache = createCache({ policy });
+      cache.sim.runFor(20_000);
+      cache.startScan();
+      let most = 0;
+      for (let t = 0; t < 12_000; t += 250) {
+        cache.sim.runFor(250);
+        most = Math.max(most, keys(cache).filter((key) => (key ?? 0) >= SCAN_KEY_BASE).length);
+      }
+      return most;
+    };
+    expect(peak('lru')).toBeGreaterThan(4);
+    expect(peak('lfu')).toBeLessThanOrEqual(3);
   });
 
   it('scan keys pass through without counting against the hit rate', () => {
@@ -101,23 +109,24 @@ describe('cache', () => {
   });
 
   it('LFU clings to old favourites after a shift, unless entries expire', () => {
-    const tail = (rates: number[]) => rates.slice(-8).reduce((sum, rate) => sum + rate, 0) / 8;
-    const lfu = after({ policy: 'lfu' }, (cache) => cache.shiftPopularity(), 24_000);
-    const lru = after({ policy: 'lru' }, (cache) => cache.shiftPopularity(), 24_000);
-    const lfuTtl = after(
-      { policy: 'lfu', ttlMs: 8000 },
-      (cache) => cache.shiftPopularity(),
-      24_000,
-    );
-    expect(tail(lfu.rates)).toBeLessThan(0.7);
-    expect(tail(lru.rates)).toBeGreaterThan(0.75);
-    expect(tail(lfuTtl.rates)).toBeGreaterThan(0.75);
+    const left = (overrides: Partial<CacheConfig>) => {
+      const cache = createCache(overrides);
+      cache.sim.runFor(20_000);
+      const favourites = keys(cache);
+      cache.shiftPopularity();
+      cache.sim.runFor(15_000);
+      return keys(cache).filter((key) => key !== null && favourites.includes(key)).length;
+    };
+    expect(left({ policy: 'lfu' })).toBeGreaterThan(4);
+    expect(left({ policy: 'lru' })).toBeLessThanOrEqual(2);
+    expect(left({ policy: 'lfu', ttlMs: 8000 })).toBeLessThanOrEqual(2);
   });
 
-  it('a restart under heavy traffic stampedes the database unless misses are coalesced', () => {
+  it('a restart under heavy traffic fetches hot keys over and over unless misses are coalesced', () => {
     const plain = after({ traffic: 20 }, (cache) => cache.restart(), 6000);
     const coalesced = after({ traffic: 20, coalesce: true }, (cache) => cache.restart(), 6000);
-    expect(plain.drops).toBeGreaterThan(3);
+    expect(plain.cache.snapshot().duplicateFetches).toBeGreaterThan(5);
+    expect(coalesced.cache.snapshot().duplicateFetches).toBe(0);
     expect(coalesced.drops).toBe(0);
   });
 

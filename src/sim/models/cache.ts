@@ -89,6 +89,8 @@ export interface CacheSlot {
   readonly dirty: boolean;
   /** Sim time of its last hit, or -Infinity. */
   readonly lastHitMs: number;
+  /** Sim time it was last read, written or filled, or -Infinity when empty. */
+  readonly lastUsedMs: number;
   /** True for the entry the policy would evict next. */
   readonly nextOut: boolean;
 }
@@ -125,6 +127,11 @@ export interface CacheSnapshot {
   readonly dropped: number;
   /** Write-back writes lost because the cache restarted before saving them. */
   readonly lostWrites: number;
+  /**
+   * Database reads started for a key that was already being fetched, since
+   * the start. That is the stampede: the same work done over and over.
+   */
+  readonly duplicateFetches: number;
   /** 99th percentile latency of recent requests, in ms. */
   readonly p99Ms: number;
 }
@@ -182,7 +189,7 @@ export const DEFAULT_CACHE_CONFIG: CacheConfig = {
   hitMs: 5,
   dbWorkMs: 250,
   dbWorkers: 2,
-  dbQueueLimit: 6,
+  dbQueueLimit: 8,
   scanKeys: 40,
   scanRate: 6,
   ingressMs: 450,
@@ -239,6 +246,7 @@ interface CacheState {
   served: number;
   dropped: number;
   lostWrites: number;
+  duplicateFetches: number;
   latencies: LatencyWindow;
   /** [sim time, hit] for regular clients' recent reads. */
   reads: [number, boolean][];
@@ -428,7 +436,8 @@ function arrive(state: CacheState, packet: PacketState, nowMs: number): void {
     packet.progress = 0;
     return;
   }
-  if (!leader) state.inFlight.set(packet.key, packet.id);
+  if (leader) state.duplicateFetches += 1;
+  else state.inFlight.set(packet.key, packet.id);
   packet.stage = 'fetch';
   packet.job = 'read';
   packet.progress = 0;
@@ -437,8 +446,10 @@ function arrive(state: CacheState, packet: PacketState, nowMs: number): void {
 /** A job reaches the database: queue it, or drop it if the queue is full. */
 function enqueueDb(state: CacheState, packet: PacketState, byId: Map<number, PacketState>): void {
   const { dbWorkers, dbQueueLimit, dbWorkMs } = state.config;
-  // Saving a dirty entry is never refused: losing it would lose data.
-  if (packet.job !== 'flush' && state.dbQueue.length >= dbWorkers + dbQueueLimit) {
+  // Saving a dirty entry is never refused (that would lose data), and a
+  // batch job waits its turn rather than give up, like a real one retrying.
+  const patient = packet.job === 'flush' || packet.kind === 'scan';
+  if (!patient && state.dbQueue.length >= dbWorkers + dbQueueLimit) {
     dropWithWaiters(state, packet, byId);
     return;
   }
@@ -597,6 +608,7 @@ export function cacheModel(
         served: 0,
         dropped: 0,
         lostWrites: 0,
+        duplicateFetches: 0,
         latencies: createLatencyWindow(CACHE_WINDOW_MS),
         reads: [],
         dbStarts: [],
@@ -711,6 +723,7 @@ export function cacheModel(
               : 1,
           dirty: entry?.dirty ?? false,
           lastHitMs: entry?.lastHitMs ?? -Infinity,
+          lastUsedMs: entry?.lastUsedMs ?? -Infinity,
           nextOut: index === victim,
         })),
         packets: state.packets.map(({ id, stage, kind, progress, slot }) => ({
@@ -729,6 +742,7 @@ export function cacheModel(
         served: state.served,
         dropped: state.dropped,
         lostWrites: state.lostWrites,
+        duplicateFetches: state.duplicateFetches,
         p99Ms: state.latencies.percentile(now, 99),
       };
     },
