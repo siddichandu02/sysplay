@@ -53,8 +53,8 @@ with one `h1`; the shell supplies the header, footer and transitions.
 
 A lesson is one folder under `src/lessons/` plus one line in `src/lessons/registry.ts`.
 `src/lessons/first-system/` is the smallest complete example; copy it and change things.
-`src/lessons/load-balancing/` is a fuller one, with its own model, a tracker that turns snapshots
-into metrics (`tracker.ts`, unit tested) and a p99 chart.
+`src/lessons/load-balancing/` and `src/lessons/caching/` are fuller ones, with their own models, a
+tracker that turns snapshots into metrics (`tracker.ts`, unit tested) and a live chart.
 
 1. **Model the concept.** Write a model for the engine in `src/sim/models/` (see
    `miniCluster.ts` or `loadBalancer.ts`) with unit tests, including a replay test. Skip this if an existing model
@@ -79,6 +79,12 @@ into metrics (`tracker.ts`, unit tested) and a p99 chart.
    `p99Ms`, `hitRate`, `calmSeconds`) and write each challenge as a pure `check(metrics)` that
    returns `{ progress, done, note }`. Anything that depends on time ("for 10 seconds") goes into
    the metrics, not into the challenge. Unit test the checks.
+
+   Then play each challenge on the real model in a test, over several seeds and warm-up times
+   (`src/lessons/caching/challenges.test.ts` has a small `play` helper): the right idea should
+   pass every time and the wrong one fail every time. If a threshold only works on the default
+   seed, the learner will hit the unlucky cases. Prefer checking the mechanism the learner can
+   see (which keys are cached, how often a key was fetched twice) over a noisy average.
 
 4. **Build the sandbox.** `Sandbox.tsx` default-exports a component taking
    `SandboxProps<YourMetrics>`. Create the run once with `createSimRun` (`useState(() => ...)`),

@@ -10,7 +10,7 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 | `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions   |
 | `src/styles/`     | Global CSS and Tailwind theme tokens                                           |
 | `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls   |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`)             |
+| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`)    |
 | `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts     |
 | `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson |
 | `src/ui/`         | Design system: motion tokens, theme, accents and base components               |
@@ -104,6 +104,16 @@ keeps its weight, which is exactly why weighted round robin struggles with it. E
 request's latency goes into a sliding window from `src/sim/stats.ts` (nearest-rank `percentile`,
 `createLatencyWindow`), and the snapshot carries p50 and p99 over the last few seconds.
 
+`src/sim/models/cache.ts` drives the caching lesson: 24 keys with Zipf-like popularity in front of
+a cache of a few slots and a database with two workers and a bounded queue. Reads hit or miss;
+misses fetch from the database and fill a slot, evicting by LRU or LFU (ties broken by recency).
+Entries can expire (TTL), writes are write-through or write-back (dirty entries are saved when
+they leave and lost on a restart), and misses for the same key can be coalesced behind one fetch.
+The learner can also start a batch scan (one-off keys that wait their turn at the database),
+shift which keys are popular, and restart the cache. Besides hit rate and database load, the
+snapshot counts what the challenges judge: duplicate fetches, lost writes, and which key sits in
+which slot, so a lesson can check the mechanism itself rather than a noisy average.
+
 **Time controls** (`timeControls.ts`) are a small store: play, pause, toggle, step (pauses, then
 moves one tick), speed (`SPEEDS`, from ¼× to 4×) and reset. The store doesn't know about the
 model; its owner passes `step` and `reset` callbacks. The render loop reads `controls.rate()` every
@@ -162,7 +172,9 @@ to these pieces in both themes.
 
 Every live scene starts from `createSimRun` (`src/render/simRun.ts`): it bundles a model, its time
 controls and the two snapshots the renderer blends between, with hooks for every tick (to sample a
-chart from sim time, so pausing and speeding up chart correctly) and for reset.
+chart from sim time, so pausing and speeding up chart correctly) and for reset. Charts sample on
+the shared clock in `chartClock.ts` (`isChartSampleTick`, `chartScroll`), so every strip chart
+moves at the same rhythm.
 
 Scenes live in `src/render/scenes/`. The mini cluster scene is shared by the home hero and the
 first lesson (`createMiniClusterRun`, `describeCluster`). The balancer scene draws the load
@@ -170,6 +182,12 @@ balancing lesson, with heavy requests as bigger dots, a turning dashed ring on a
 and a p99 strip along the bottom (`createBalancerRun` owns the p99 series). `ServerHotspots` puts
 an invisible `<button>` over each server of either layout, so the sim can be played with a
 keyboard.
+
+The cache scene draws the caching lesson around a tray of key chips: each chip is one cached key,
+tinted warmer the more popular it is, glowing on a hit, popping into its slot when filled and
+shrinking away when evicted. The entry the policy would evict next wears a dashed outline, a TTL
+drains a thin bar, and unsaved write-back entries carry a violet dot. Requests waiting on a
+coalesced fetch circle the tray's exit; a hit rate strip runs along the bottom (`createCacheRun`).
 
 ## Lessons (`src/lessons/`)
 
@@ -203,8 +221,11 @@ seeded run. Because `check` is pure, challenges are unit tested without any draw
 
 ### Sandbox frame and time controls
 
-`SandboxFrame` is the shared layout: stage (canvas) on the left with the time bar and a
-shortcuts card under it, knobs and readouts on the right, stacked on phones. It wires the time
+`SandboxFrame` is the shared layout: stage (canvas) on the left with the time bar, the shortcuts
+card and the readouts under it, knobs on the right. On wide screens the stage column sticks below
+the header while a long panel scrolls past, so the learner always sees what a knob did (the
+section uses `overflow: clip` rather than `hidden` so sticky still works). On phones it stacks:
+stage, knobs, then readouts. It wires the time
 shortcuts (Space play/pause, `.` step, `[` `]` speed, `R` reset; see `src/ui/timeShortcuts.ts`)
 while focus is inside the sandbox, or on the page itself since there is one sandbox per lesson.
 Shortcuts never fire while typing in a field, and Space on a button still presses the button.
