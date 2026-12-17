@@ -53,9 +53,11 @@ with one `h1`; the shell supplies the header, footer and transitions.
 
 A lesson is one folder under `src/lessons/` plus one line in `src/lessons/registry.ts`.
 `src/lessons/first-system/` is the smallest complete example; copy it and change things.
+`src/lessons/load-balancing/` is a fuller one, with its own model, a tracker that turns snapshots
+into metrics (`tracker.ts`, unit tested) and a p99 chart.
 
 1. **Model the concept.** Write a model for the engine in `src/sim/models/` (see
-   `miniCluster.ts`) with unit tests, including a replay test. Skip this if an existing model
+   `miniCluster.ts` or `loadBalancer.ts`) with unit tests, including a replay test. Skip this if an existing model
    already does what you need.
 
 2. **Make the folder.** `src/lessons/my-lesson/` with an `index.ts` that exports the entry:
@@ -79,7 +81,7 @@ A lesson is one folder under `src/lessons/` plus one line in `src/lessons/regist
    the metrics, not into the challenge. Unit test the checks.
 
 4. **Build the sandbox.** `Sandbox.tsx` default-exports a component taking
-   `SandboxProps<YourMetrics>`. Create the sim and its time controls once (`useState(() => ...)`),
+   `SandboxProps<YourMetrics>`. Create the run once with `createSimRun` (`useState(() => ...)`),
    draw with `useSimCanvas` and the pieces in `src/render/`, and render a `SandboxFrame` with your
    canvas as `stage`, knobs as `panel`, a few `StatTile`s as `readouts`, and a one-sentence
    `narration` for screen readers. Call `report(metrics)` every 250 ms or so. The frame handles

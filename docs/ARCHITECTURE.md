@@ -10,7 +10,7 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 | `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions   |
 | `src/styles/`     | Global CSS and Tailwind theme tokens                                           |
 | `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls   |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster` drives the home page)        |
+| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`)             |
 | `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts     |
 | `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson |
 | `src/ui/`         | Design system: motion tokens, theme, accents and base components               |
@@ -36,8 +36,9 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 - **Toasts** (`toast.ts`) are also a plain store: anything can call `showToast`, and the one
   `<Toaster />` in `App.tsx` renders them. `newVersion.ts` uses this to offer a reload when a
   stale lazy chunk fails to load after a deploy.
-- **Components**: `Button`, `Card`, `Slider`, `Toggle`, `Tooltip`, `ThemeToggle`. Controls are
-  built on native elements (`<button>`, `<input type="range">`, `role="switch"`), so keyboard and
+- **Components**: `Button`, `Card`, `Slider`, `Toggle`, `ChoiceGroup`, `Tooltip`, `ThemeToggle`,
+  `StatTile`. Controls are built on native elements (`<button>`, `<input type="range">`,
+  `role="switch"`, `role="radiogroup"` with arrow keys), so keyboard and
   screen reader support comes from the browser. `#/kit` shows all of them together.
 
 ## App shell (`src/shell/`)
@@ -96,6 +97,13 @@ three servers with queues. Arrivals are scheduled events; packets move and serve
 `onTick`. `createMiniCluster()` wraps the simulation with friendly methods (`setTraffic`,
 `setServerUp`) and exposes `sim` for time controls and replay.
 
+`src/sim/models/loadBalancer.ts` drives the load balancing lesson: four servers (the last one three
+times as fast), requests that are sometimes heavy, and three strategies (round robin, least
+connections, smooth weighted round robin). Servers can be killed or slowed down; a slowed server
+keeps its weight, which is exactly why weighted round robin struggles with it. Each finished
+request's latency goes into a sliding window from `src/sim/stats.ts` (nearest-rank `percentile`,
+`createLatencyWindow`), and the snapshot carries p50 and p99 over the last few seconds.
+
 **Time controls** (`timeControls.ts`) are a small store: play, pause, toggle, step (pauses, then
 moves one tick), speed (`SPEEDS`, from ¼× to 4×) and reset. The store doesn't know about the
 model; its owner passes `step` and `reset` callbacks. The render loop reads `controls.rate()` every
@@ -152,11 +160,16 @@ motion works: no packets, no breathing, no sloshing, and a chart that steps a sa
 The kit page (`#/kit`) has a live gauge and chart fed by a real mini cluster, for checking changes
 to these pieces in both themes.
 
-The mini cluster scene (`src/render/scenes/`) is shared by the home hero and the first lesson.
-`ServerHotspots` puts an invisible `<button>` over each server, so the sim can be played with a
-keyboard, and `describeCluster` gives the one sentence a polite live region reads out when the
-cluster changes. `createMiniClusterRun` bundles the sim, its time controls and the two snapshots
-the renderer blends between.
+Every live scene starts from `createSimRun` (`src/render/simRun.ts`): it bundles a model, its time
+controls and the two snapshots the renderer blends between, with hooks for every tick (to sample a
+chart from sim time, so pausing and speeding up chart correctly) and for reset.
+
+Scenes live in `src/render/scenes/`. The mini cluster scene is shared by the home hero and the
+first lesson (`createMiniClusterRun`, `describeCluster`). The balancer scene draws the load
+balancing lesson, with heavy requests as bigger dots, a turning dashed ring on a slowed server
+and a p99 strip along the bottom (`createBalancerRun` owns the p99 series). `ServerHotspots` puts
+an invisible `<button>` over each server of either layout, so the sim can be played with a
+keyboard.
 
 ## Lessons (`src/lessons/`)
 
