@@ -119,6 +119,8 @@ export interface CacheSnapshot {
   readonly dbLoad: number;
   /** True while a batch scan is still sending keys. */
   readonly scanning: boolean;
+  /** How far the current batch scan has got, 0 to 1 (0 when none is running). */
+  readonly scanProgress: number;
   readonly served: number;
   readonly dropped: number;
   /** Write-back writes lost because the cache restarted before saving them. */
@@ -723,6 +725,7 @@ export function cacheModel(
         dbCapacity: (live.dbWorkers * 1000) / live.dbWorkMs,
         dbLoad: Math.min(state.dbQueue.length / (live.dbWorkers + live.dbQueueLimit), 1),
         scanning: state.scanLeft > 0,
+        scanProgress: state.scanLeft > 0 ? 1 - state.scanLeft / live.scanKeys : 0,
         served: state.served,
         dropped: state.dropped,
         lostWrites: state.lostWrites,
