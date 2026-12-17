@@ -7,10 +7,11 @@
  * import it here and add it to the list. CONTRIBUTING.md walks through it.
  */
 import { firstSystem } from './first-system';
+import { loadBalancing } from './load-balancing';
 import type { LessonEntry } from './types';
 
 /** Every lesson, in the order a learner should take them. */
-export const LESSONS: readonly LessonEntry[] = [firstSystem];
+export const LESSONS: readonly LessonEntry[] = [firstSystem, loadBalancing];
 
 /** The lesson with this id, or undefined. */
 export function findLesson(id: string, lessons: readonly LessonEntry[] = LESSONS) {

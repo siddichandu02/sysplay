@@ -38,7 +38,9 @@ const BIG_SCALE = 1.4;
 export const BIG_SERVER = 3;
 
 /** The p99 strip along the bottom. */
-const CHART = { x: 24, y: 252, width: 352, height: 46 };
+const CHART = { x: 24, y: 252, width: 300, height: 46 };
+/** The target's label sits past the chart's right edge, so the line never runs through it. */
+const TARGET_LABEL_GAP = 8;
 const CHART_TITLE_GAP = 8;
 /** Headroom over the target, so the target line never sits on the top edge. */
 const CHART_TARGET_HEADROOM = 1.25;
@@ -328,7 +330,18 @@ function drawLatencyStrip({ ctx, p99, visuals, palette, scroll, targetMs }: Bala
     top: visuals.chartTop,
     scroll,
     palette,
-    threshold: { value: targetMs, label: `target ${formatLatency(targetMs)}` },
+    threshold: { value: targetMs, label: '' },
     format: formatLatency,
   });
+  const top = visuals.chartTop;
+  if (targetMs <= top) {
+    const y = CHART.y + CHART.height - (targetMs / top) * CHART.height;
+    ctx.font = SMALL_FONT;
+    ctx.fillStyle = palette.dropped;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('target', CHART.x + CHART.width + TARGET_LABEL_GAP, y - 6);
+    ctx.fillText(formatLatency(targetMs), CHART.x + CHART.width + TARGET_LABEL_GAP, y + 6);
+    ctx.textBaseline = 'alphabetic';
+  }
 }
