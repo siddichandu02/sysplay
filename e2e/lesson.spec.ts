@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('lessons list opens a lesson with all four parts', async ({ page }) => {
   await page.goto('./#/learn');
   await expect(page).toHaveTitle('Lessons | SysPlay');
-  await expect(page.getByText('Not started')).toBeVisible();
+  await expect(page.getByText('Not started').first()).toBeVisible();
   await page.getByRole('link', { name: /Your first system/ }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Your first system' })).toBeFocused();
@@ -51,9 +51,10 @@ test('a challenge runs over the sandbox and is saved when met', async ({ page })
   const traffic = sandbox.getByRole('slider', { name: 'Traffic' });
   await traffic.focus();
   await page.keyboard.press('End');
+  // The sim only runs at frame rate, so on a busy machine the first drop can take a while.
+  await expect(sandbox.getByText(/^Found it/)).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('region', { name: 'Notifications' })).toContainText(
     'Challenge complete',
-    { timeout: 15_000 },
   );
   await sandbox.getByRole('button', { name: 'Close challenge' }).click();
   await expect(
@@ -61,7 +62,7 @@ test('a challenge runs over the sandbox and is saved when met', async ({ page })
   ).toBeVisible();
 
   await page.goto('./#/learn');
-  await expect(page.getByText('In progress')).toBeVisible();
+  await expect(page.getByText('In progress')).toHaveCount(1);
 });
 
 test('quiz gives feedback and a score', async ({ page }) => {
@@ -91,4 +92,24 @@ test('unknown lesson shows a way back', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'No lesson here' })).toBeVisible();
   await page.getByRole('link', { name: 'See all lessons' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Lessons' })).toBeVisible();
+});
+
+test('load balancing sandbox switches strategy and slows a server', async ({ page }) => {
+  await page.goto('./#/learn/load-balancing');
+  const sandbox = page.getByRole('region', { name: 'Load balancer sandbox' });
+  await sandbox.scrollIntoViewIfNeeded();
+
+  const strategy = sandbox.getByRole('radiogroup', { name: 'Strategy' });
+  await strategy.getByRole('radio', { name: 'Round robin', exact: true }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(strategy.getByRole('radio', { name: 'Least connections' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+
+  const slow = sandbox.getByRole('button', { name: 'Slow server 2 down' });
+  await slow.click();
+  await expect(slow).toHaveAttribute('aria-pressed', 'true');
+  await sandbox.getByRole('button', { name: 'Take big server down', exact: true }).first().click();
+  await expect(sandbox.getByText(/Least connections is spreading/)).toBeAttached({ timeout: 5000 });
 });
