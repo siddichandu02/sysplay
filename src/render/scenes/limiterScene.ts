@@ -77,6 +77,8 @@ const COIN_RADIUS = 6.2;
 
 /** The decision timeline. */
 const TIMELINE = { x: 24, y: 232, width: 352, height: 56 };
+/** Room on the left of the timeline for its lane names; dots scroll in the rest. */
+const LANE_GUTTER = 62;
 const ALLOWED_LANE = TIMELINE.y + 16;
 const REJECTED_LANE = TIMELINE.y + 40;
 const TIMELINE_DOT = 2.6;
@@ -108,7 +110,9 @@ export interface LimiterVisuals {
   serverLoad: number;
   /** Where each held request is drawn, eased toward its place in line. */
   held: Map<number, Point>;
-  /** Sim time of the fixed window's last reset, for the fade. */
+  /** How lit each pip was when the fixed window last reset; they fade out together. */
+  fading: number[];
+  /** 1 at a reset, easing to 0. */
   resetFade: number;
   windowCount: number;
   clockMs: number;
@@ -121,6 +125,7 @@ export function createLimiterVisuals(tokens: number): LimiterVisuals {
     tokens,
     serverLoad: 0,
     held: new Map(),
+    fading: Array.from({ length: MAX_LIMIT }, () => 0),
     resetFade: 0,
     windowCount: 0,
     clockMs: 0,
@@ -156,6 +161,8 @@ export function updateLimiterVisuals(
 
   // A fixed window dropping its count is a reset: the old pips fade together.
   if (snapshot.algorithm === 'fixed-window' && snapshot.windowCount < visuals.windowCount) {
+    visuals.fading = visuals.pips.slice();
+    visuals.pips = visuals.pips.map(() => 0);
     visuals.resetFade = 1;
   }
   visuals.windowCount = snapshot.windowCount;
@@ -314,8 +321,11 @@ function drawPips({ ctx, palette, current, previous, alpha, visuals }: LimiterFr
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // A reset fades the old pips out while the new window's start lighting.
-    const level = Math.max(visuals.pips[index] ?? 0, index < limit ? visuals.resetFade : 0);
+    // A reset fades the old window's pips out together while the new window's light up.
+    const level = Math.max(
+      visuals.pips[index] ?? 0,
+      (visuals.fading[index] ?? 0) * visuals.resetFade,
+    );
     if (level > 0.01) {
       const time = current.slidingTimes[index];
       const share =
@@ -556,8 +566,10 @@ function drawLabels(
 /** Every decision of the last few seconds on two lanes, with the busiest second marked. */
 function drawTimeline({ ctx, palette, previous, current, alpha }: LimiterFrame): void {
   const nowMs = lerp(previous.timeMs, current.timeMs, alpha);
-  const { x, width } = TIMELINE;
-  const right = x + width;
+  const { x } = TIMELINE;
+  const right = x + TIMELINE.width;
+  const plotX = x + LANE_GUTTER;
+  const width = right - plotX;
   const xAt = (timeMs: number) => right - ((nowMs - timeMs) / DECISION_HISTORY_MS) * width;
 
   ctx.font = LABEL_FONT;
@@ -579,7 +591,7 @@ function drawTimeline({ ctx, palette, previous, current, alpha }: LimiterFrame):
   ctx.lineWidth = 1;
   for (const y of [ALLOWED_LANE, REJECTED_LANE]) {
     ctx.beginPath();
-    ctx.moveTo(x, y);
+    ctx.moveTo(plotX, y);
     ctx.lineTo(right, y);
     ctx.stroke();
   }
@@ -599,7 +611,7 @@ function drawTimeline({ ctx, palette, previous, current, alpha }: LimiterFrame):
   }
 
   if (span) {
-    const from = Math.max(xAt(span.fromMs), x);
+    const from = Math.max(xAt(span.fromMs), plotX);
     const to = Math.min(xAt(span.fromMs + LIMIT_WINDOW_MS), right);
     ctx.globalAlpha = over ? 0.2 : 0.1;
     ctx.fillStyle = over ? palette.dropped : palette.balancer;
@@ -610,9 +622,9 @@ function drawTimeline({ ctx, palette, previous, current, alpha }: LimiterFrame):
 
   for (const decision of current.decisions) {
     const dotX = xAt(decision.atMs);
-    if (dotX < x) continue;
+    if (dotX < plotX) continue;
     // Old decisions fade as they near the left edge.
-    ctx.globalAlpha = 0.25 + 0.75 * clamp01((dotX - x) / (width * 0.25));
+    ctx.globalAlpha = 0.25 + 0.75 * clamp01((dotX - plotX) / (width * 0.25));
     ctx.fillStyle = decision.allowed ? palette.served : palette.dropped;
     ctx.beginPath();
     ctx.arc(dotX, decision.allowed ? ALLOWED_LANE : REJECTED_LANE, TIMELINE_DOT, 0, Math.PI * 2);
@@ -623,8 +635,8 @@ function drawTimeline({ ctx, palette, previous, current, alpha }: LimiterFrame):
   ctx.font = SMALL_FONT;
   ctx.textAlign = 'left';
   ctx.fillStyle = palette.mist;
-  ctx.fillText('let through', x, ALLOWED_LANE - 6);
-  ctx.fillText('turned away', x, REJECTED_LANE - 6);
+  ctx.fillText('let through', x, ALLOWED_LANE + 3);
+  ctx.fillText('turned away', x, REJECTED_LANE + 3);
 }
 
 /**
