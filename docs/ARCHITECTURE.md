@@ -4,18 +4,18 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 
 ## Folder map
 
-| Path              | What lives there                                                                                                        |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`      | Route-level pages                                                                                                       |
-| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                            |
-| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                    |
-| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                            |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`) |
-| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                              |
-| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                          |
-| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                        |
-| `e2e/`            | Playwright tests, run against the production build                                                                      |
-| `scripts/`        | Build and deploy helpers                                                                                                |
+| Path              | What lives there                                                                                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`      | Route-level pages                                                                                                                  |
+| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                       |
+| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                               |
+| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                       |
+| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`) |
+| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                         |
+| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                     |
+| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                   |
+| `e2e/`            | Playwright tests, run against the production build                                                                                 |
+| `scripts/`        | Build and deploy helpers                                                                                                           |
 
 ## Design system (`src/ui/`)
 
@@ -145,6 +145,16 @@ does an insert at once, while `pathTo`, `placeKey`, `findOverfull` and `splitNod
 play the same insert a step at a time. Snapshots reuse the same `pages` and `levels` objects until
 something changes, which tells the scene when to lay the tree out again.
 
+`src/sim/models/lsmTree.ts` drives the LSM trees lesson: writes collect in memory (and in a log),
+full memory is flushed as a sorted table, and lookups check memory and then every table from newest
+to oldest until they find the key. Merging is size-tiered with two tiers, so a merge always takes
+neighbours by age and its result can take their place without changing which copy is newest. Keys
+come from a fixed set of 48, which keeps updates common and the size bounded. At `MAX_TABLES`
+writes stall until a merge makes room. A finished merge waits for the running lookup before it
+swaps tables, so a lookup's steps can be planned when it starts. Bloom filters are faked by
+`canSkip`, which hashes the table and key into a small chance of a wrong "maybe". `writeCost` counts
+values written to tables per value taken in; the log is left out of it.
+
 **Time controls** (`timeControls.ts`) are a small store: play, pause, toggle, step (pauses, then
 moves one tick), speed (`SPEEDS`, from ¼× to 4×) and reset. The store doesn't know about the
 model; its owner passes `step` and `reset` callbacks. The render loop reads `controls.rate()` every
@@ -241,6 +251,12 @@ identity and eased to where `layoutIndex` puts them, which is all the animation 
 rebuild needs: a new page opens around its bars wherever they are coming from, and a new signpost
 starts at the leaf bar it is a copy of. Along the bottom, the race puts one pip per page read on
 two lanes, with the index's trips to the table in a warmer color.
+
+The LSM scene draws the LSM trees lesson as layers of sediment: memory on top, then the tables on
+disk with the newest first. Every key has its own column through all the layers, so a lookup is a
+shaft down one column and its depth is its cost, and a merge is bars dropping straight down into
+one layer behind a sweeping line. Memory already carries the id its table will have on disk, so a
+flush is the same bars gliding to a new place. Copies that a newer layer hides are drawn faint.
 
 ## Lessons (`src/lessons/`)
 
