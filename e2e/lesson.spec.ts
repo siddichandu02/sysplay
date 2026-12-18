@@ -304,3 +304,44 @@ test('a wide query gets the make the index lose challenge done', async ({ page }
   );
   expect(overflow).toBe(0);
 });
+
+test('a crash without the log gets the make a crash hurt challenge done', async ({ page }) => {
+  test.slow();
+  await page.goto('./#/learn/lsm-trees');
+  await page.getByRole('button', { name: 'Start: Make a crash hurt' }).click();
+  const sandbox = page.getByRole('region', { name: 'LSM tree sandbox' });
+
+  await sandbox.getByRole('switch', { name: 'Write to the log' }).click();
+  // One write a second leaves time to crash before memory fills up and is flushed.
+  await sandbox.getByRole('slider', { name: 'Writes' }).focus();
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowRight');
+  // Memory may still be flushed right before the click; then wait for it to fill and crash again.
+  await expect(async () => {
+    await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+    await expect(sandbox.getByText(/Crash it now/)).toBeVisible({ timeout: 15_000 });
+    await sandbox.getByRole('button', { name: 'Crash the server' }).click();
+    await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+    await expect(sandbox.getByText(/values gone\. They were only in memory/)).toBeVisible();
+  }).toPass();
+});
+
+test('Bloom filters rule out a pile of tables', async ({ page }) => {
+  await page.goto('./#/learn/lsm-trees');
+  await page.getByRole('button', { name: 'Start: Nothing there' }).click();
+  const sandbox = page.getByRole('region', { name: 'LSM tree sandbox' });
+  await fastForward(sandbox);
+
+  const target = sandbox.getByRole('radiogroup', { name: 'Lookups ask for' });
+  await target.getByRole('radio', { name: /Any key/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(target.getByRole('radio', { name: /Not there/ })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await sandbox.getByRole('switch', { name: 'Merge tables' }).click();
+  await expect(sandbox.getByRole('slider', { name: 'Tables it takes to merge' })).toBeDisabled();
+  await sandbox.getByRole('switch', { name: 'Bloom filters' }).click();
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(sandbox.getByText(/tables ruled out with/)).toBeVisible({ timeout: 30_000 });
+});
