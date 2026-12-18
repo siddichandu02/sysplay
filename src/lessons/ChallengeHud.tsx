@@ -25,7 +25,7 @@ export function ChallengeHud() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: reduceMotion ? 0 : -8, scale: 0.98 }}
           transition={spring}
-          className="mt-3 flex max-w-[min(100%,26rem)] items-center sm:mt-0 gap-3 rounded-full border border-line bg-raised/85 py-1.5 pr-2 pl-1.5 shadow-soft backdrop-blur-xl"
+          className="mt-3 flex max-w-[min(100%,26rem)] items-center gap-3 rounded-[1.6rem] border border-line bg-raised/85 py-1.5 pr-2 pl-1.5 shadow-soft backdrop-blur-xl sm:mt-0"
         >
           <span className="relative grid place-items-center">
             <ProgressRing
@@ -44,7 +44,8 @@ export function ChallengeHud() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: reduceMotion ? 0 : -6 }}
                 transition={spring}
-                className="block truncate text-xs text-mist"
+                // Notes carry the hints, so long ones wrap rather than being cut short.
+                className="mt-0.5 block text-xs text-pretty text-mist"
               >
                 {challenge.status.note}
               </motion.span>

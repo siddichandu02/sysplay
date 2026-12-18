@@ -68,7 +68,7 @@ export function SandboxFrame({
       ref={root}
       aria-label={label}
       tabIndex={-1}
-      className="grid overflow-clip rounded-panel border border-line bg-surface shadow-soft backdrop-blur-xl lg:grid-cols-[minmax(0,1.65fr)_minmax(17rem,1fr)]"
+      className="grid grid-cols-1 overflow-clip rounded-panel border border-line bg-surface shadow-soft backdrop-blur-xl lg:grid-cols-[minmax(0,1.65fr)_minmax(17rem,1fr)]"
       style={{ '--sandbox-accent': accentVar(accent) } as CSSProperties}
     >
       <div className="dot-grid relative isolate border-b border-line lg:border-r lg:border-b-0">
