@@ -79,8 +79,19 @@ const CHART_MIN_TOP = 10;
 const AMBER_WAIT_MS = 2000;
 const RED_WAIT_MS = 5000;
 
+/** How much the shared node crack is stretched to span the panel. */
+const CRACK_SCALE = 4;
+/**
+ * Share of recent time a producer must have been paused to be shown as held
+ * back. A busy one pauses and resumes many times a second, so its label and
+ * color follow this steady number instead of flickering with every pause.
+ */
+const HELD_BACK_SHARE = 0.08;
+
 const SEAT_EASE_MS = 110;
 const FADE_EASE_MS = 220;
+/** The door moves slower than that, so quick pauses leave it resting half shut. */
+const DOOR_EASE_MS = 480;
 const CHART_EASE_MS = 400;
 const LABEL_FONT = '500 11px "Figtree Variable", system-ui, sans-serif';
 const SMALL_FONT = '500 9.5px "Figtree Variable", system-ui, sans-serif';
@@ -133,6 +144,10 @@ function consumerAt(index: number): Point {
   return { x: CONSUMER.x, y: CONSUMER.top + index * CONSUMER.gap };
 }
 
+/** Whether back-pressure is noticeably slowing the producer. */
+const isHeldBack = (snapshot: QueueSnapshot) =>
+  snapshot.policy === 'block' && snapshot.pausedShare >= HELD_BACK_SHARE;
+
 const isFull = (snapshot: QueueSnapshot) =>
   snapshot.policy !== 'keep' && snapshot.waiting >= snapshot.capacity;
 
@@ -145,7 +160,8 @@ export function updateQueueVisuals(
 ): void {
   visuals.clockMs += frameMs;
   const ease = (from: number, to: number) => easeToward(from, to, frameMs, FADE_EASE_MS);
-  visuals.shut = ease(visuals.shut, isFull(snapshot) || snapshot.blocked ? 1 : 0);
+  const shut = isFull(snapshot) || snapshot.blocked ? 1 : 0;
+  visuals.shut = easeToward(visuals.shut, shut, frameMs, DOOR_EASE_MS);
   visuals.broken = ease(visuals.broken, snapshot.restartInMs > 0 ? 1 : 0);
   visuals.bounded = ease(visuals.bounded, snapshot.policy === 'keep' ? 0 : 1);
   visuals.consumers = visuals.consumers.map((level, index) =>
@@ -216,10 +232,10 @@ export function drawQueueScene(frame: QueueFrame): void {
 
   drawNode(ctx, {
     at: PRODUCER,
-    color: current.blocked ? palette.warm : palette.request,
+    color: isHeldBack(current) ? palette.warm : palette.request,
     palette,
     clockMs: visuals.clockMs,
-    animate: animate && !current.blocked,
+    animate,
   });
   drawHeld(frame);
   drawLabels(frame);
@@ -259,8 +275,8 @@ function drawPanel(frame: QueueFrame): void {
     // The shared crack is sized for a node; stretch it to span the panel.
     ctx.save();
     ctx.translate(PANEL_MID, PANEL.y + PANEL.height / 2 + 4);
-    ctx.scale(4, 4);
-    drawCrack(ctx, { x: 0, y: 0 }, visuals.broken, palette.dropped);
+    ctx.scale(CRACK_SCALE, CRACK_SCALE);
+    drawCrack(ctx, { x: 0, y: 0 }, visuals.broken, palette.dropped, 1.8 / CRACK_SCALE);
     ctx.restore();
   }
 
@@ -275,7 +291,11 @@ export function caption(snapshot: QueueSnapshot): string {
   const { waiting, capacity, memoryLimit, policy, restartInMs } = snapshot;
   if (restartInMs > 0) return `out of memory, back in ${(restartInMs / 1000).toFixed(1)} s`;
   if (policy === 'keep') return `${waiting} waiting, memory for ${memoryLimit}`;
-  return isFull(snapshot) ? `full: ${waiting} of ${capacity}` : `${waiting} of ${capacity} waiting`;
+  if (isFull(snapshot)) return `full: ${waiting} of ${capacity}`;
+  // Under back-pressure, messages on their way have already claimed a place.
+  const onTheWay = snapshot.messages.filter((message) => message.stage === 'sending').length;
+  const coming = policy === 'block' && onTheWay > 0 ? `, ${onTheWay} on the way` : '';
+  return `${waiting} of ${capacity} waiting${coming}`;
 }
 
 /** Faint rings for the places a bounded queue has, so its size reads even when empty. */
@@ -452,9 +472,13 @@ function drawLabels({ ctx, palette, current }: QueueFrame): void {
   ctx.fillStyle = palette.mist;
   ctx.fillText('producer', PRODUCER.x, PRODUCER.y + NODE_RADIUS + 17);
   ctx.font = SMALL_FONT;
-  if (current.blocked) {
+  if (isHeldBack(current)) {
     ctx.fillStyle = palette.warm;
-    ctx.fillText(`paused, ${current.outbox} held`, PRODUCER.x + 2, PRODUCER.y + NODE_RADIUS + 30);
+    ctx.fillText(
+      `paused ${Math.round(current.pausedShare * 100)}%`,
+      PRODUCER.x,
+      PRODUCER.y + NODE_RADIUS + 30,
+    );
   } else {
     ctx.fillText(`sends ${current.traffic}/s`, PRODUCER.x, PRODUCER.y + NODE_RADIUS + 30);
   }

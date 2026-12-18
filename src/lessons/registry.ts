@@ -9,11 +9,18 @@
 import { caching } from './caching';
 import { firstSystem } from './first-system';
 import { loadBalancing } from './load-balancing';
+import { queues } from './queues';
 import { rateLimiting } from './rate-limiting';
 import type { LessonEntry } from './types';
 
 /** Every lesson, in the order a learner should take them. */
-export const LESSONS: readonly LessonEntry[] = [firstSystem, loadBalancing, caching, rateLimiting];
+export const LESSONS: readonly LessonEntry[] = [
+  firstSystem,
+  loadBalancing,
+  caching,
+  rateLimiting,
+  queues,
+];
 
 /** The lesson with this id, or undefined. */
 export function findLesson(id: string, lessons: readonly LessonEntry[] = LESSONS) {

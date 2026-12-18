@@ -133,18 +133,22 @@ const CRACK_PATH: readonly Point[] = [
   { x: 1, y: 13 },
 ];
 
-/** A hairline crack across a dying node; `amount` 0 to 1 draws it in. */
+/**
+ * A hairline crack across a dying node; `amount` 0 to 1 draws it in. Scenes
+ * that scale it up to crack something bigger pass a thinner `lineWidth`.
+ */
 export function drawCrack(
   ctx: CanvasRenderingContext2D,
   at: Point,
   amount: number,
   color: string,
+  lineWidth = 1.4,
 ): void {
   if (amount <= 0.02) return;
   const visible = Math.max(1, Math.round(amount * (CRACK_PATH.length - 1)));
   ctx.strokeStyle = color;
   ctx.globalAlpha = 0.85 * amount;
-  ctx.lineWidth = 1.4;
+  ctx.lineWidth = lineWidth;
   ctx.lineJoin = 'round';
   ctx.beginPath();
   CRACK_PATH.slice(0, visible + 1).forEach((point, step) => {
