@@ -53,8 +53,9 @@ with one `h1`; the shell supplies the header, footer and transitions.
 
 A lesson is one folder under `src/lessons/` plus one line in `src/lessons/registry.ts`.
 `src/lessons/first-system/` is the smallest complete example; copy it and change things.
-`src/lessons/load-balancing/` and `src/lessons/caching/` are fuller ones, with their own models, a
-tracker that turns snapshots into metrics (`tracker.ts`, unit tested) and a live chart.
+`src/lessons/load-balancing/`, `src/lessons/caching/` and `src/lessons/rate-limiting/` are fuller
+ones, with their own models, a tracker that turns snapshots into metrics (`tracker.ts`, unit
+tested) and a live chart or timeline.
 
 1. **Model the concept.** Write a model for the engine in `src/sim/models/` (see
    `miniCluster.ts` or `loadBalancer.ts`) with unit tests, including a replay test. Skip this if an existing model

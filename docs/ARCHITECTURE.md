@@ -4,18 +4,18 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 
 ## Folder map
 
-| Path              | What lives there                                                               |
-| ----------------- | ------------------------------------------------------------------------------ |
-| `src/pages/`      | Route-level pages                                                              |
-| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions   |
-| `src/styles/`     | Global CSS and Tailwind theme tokens                                           |
-| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls   |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`)    |
-| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts     |
-| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson |
-| `src/ui/`         | Design system: motion tokens, theme, accents and base components               |
-| `e2e/`            | Playwright tests, run against the production build                             |
-| `scripts/`        | Build and deploy helpers                                                       |
+| Path              | What lives there                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------ |
+| `src/pages/`      | Route-level pages                                                                          |
+| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions               |
+| `src/styles/`     | Global CSS and Tailwind theme tokens                                                       |
+| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls               |
+| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`) |
+| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                 |
+| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson             |
+| `src/ui/`         | Design system: motion tokens, theme, accents and base components                           |
+| `e2e/`            | Playwright tests, run against the production build                                         |
+| `scripts/`        | Build and deploy helpers                                                                   |
 
 ## Design system (`src/ui/`)
 
@@ -114,6 +114,17 @@ shift which keys are popular, and restart the cache. Besides hit rate and databa
 snapshot counts what the challenges judge: duplicate fetches, lost writes, and which key sits in
 which slot, so a lesson can check the mechanism itself rather than a noisy average.
 
+`src/sim/models/rateLimiter.ts` drives the rate limiting lesson: a limiter in front of a server
+with two workers and a two-place queue, so a burst handed to it all at once spills over. The
+limiter runs one of four algorithms at `limit` a second: a fixed window (a counter that resets on
+whole seconds), a sliding window (an exact log of the last second), a token bucket (tokens refill
+continuously up to `burst`) or a leaky bucket (a line of `burst` places that lets one request out
+every `1/limit` seconds). Requests reach the limiter on tick boundaries, which keeps every
+decision exact and replayable. The learner can send a burst, burst on both sides of the next
+window edge, or switch on spiky traffic. The snapshot keeps the last five seconds of decisions;
+`busiestSecond()` turns them into "the most let through in any one second", which is what the
+scene, the readouts and the challenges all judge.
+
 **Time controls** (`timeControls.ts`) are a small store: play, pause, toggle, step (pauses, then
 moves one tick), speed (`SPEEDS`, from ¼× to 4×) and reset. The store doesn't know about the
 model; its owner passes `step` and `reset` callbacks. The render loop reads `controls.rate()` every
@@ -189,6 +200,14 @@ shrinking away when evicted. The entry the policy would evict next wears a dashe
 drains a thin bar, and unsaved write-back entries carry a violet dot. Requests waiting on a
 coalesced fetch circle the tray's exit; a hit rate strip runs along the bottom (`createCacheRun`).
 
+The limiter scene draws the rate limiting lesson. The limiter's insides follow the algorithm:
+windows are a row of pips, one per request counted (a fixed window's fade out together on the
+second, a sliding window's each drain away a second after they lit); the token bucket fills with
+coins from a dripping tap; the leaky bucket holds the waiting requests, which ease down into
+their places and drip out of a hole. Instead of a chart, a timeline along the bottom puts every
+decision on an allowed or turned-away lane and shades the busiest second, red when it is over
+the limit. No series is needed, so `createLimiterRun` is a plain `SimRun`.
+
 ## Lessons (`src/lessons/`)
 
 Every lesson has the same four parts: a stepped **story**, a live **sandbox**, **challenges**, and
@@ -200,6 +219,8 @@ a **recap and quiz**. The format is plain typed data in `types.ts`:
 - `LessonContent` is the rest: story steps and a `StoryScene` component that animates between
   them, the `Sandbox` component, the challenges, the recap and the quiz. `defineLesson<M>()`
   checks the sandbox and challenges against the same metrics type `M`.
+- Story scenes are SVG with Framer Motion. `LoopingDot` is the shared request dot that loops
+  along a path of points.
 
 `registry.ts` is the only list of lessons. The lessons page, the routes and "next lesson" links
 read from it.
