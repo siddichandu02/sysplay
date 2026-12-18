@@ -345,3 +345,53 @@ test('Bloom filters rule out a pile of tables', async ({ page }) => {
   await sandbox.locator('canvas').scrollIntoViewIfNeeded();
   await expect(sandbox.getByText(/tables ruled out with/)).toBeVisible({ timeout: 30_000 });
 });
+
+test('reading from followers that have the write gets the find your own writes challenge done', async ({
+  page,
+}) => {
+  await page.goto('./#/learn/replication');
+  await page.getByRole('button', { name: 'Start: Find your own writes' }).click();
+  const sandbox = page.getByRole('region', { name: 'Replication sandbox' });
+  await fastForward(sandbox);
+
+  const reads = sandbox.getByRole('radiogroup', { name: 'Reads go to' });
+  await reads.getByRole('radio', { name: 'Any follower' }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(
+    reads.getByRole('radio', { name: 'Followers that have your write' }),
+  ).toHaveAttribute('aria-checked', 'true');
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(sandbox.getByText(/12 reads, all fresh/)).toBeVisible({ timeout: 30_000 });
+});
+
+test('waiting for a follower keeps saved writes through a leader crash', async ({ page }) => {
+  await page.goto('./#/learn/replication');
+  await page.getByRole('button', { name: 'Start: Keep the promise' }).click();
+  const sandbox = page.getByRole('region', { name: 'Replication sandbox' });
+  await fastForward(sandbox);
+
+  await sandbox
+    .getByRole('radiogroup', { name: 'A write is saved when' })
+    .getByRole('radio', { name: 'One follower has it' })
+    .click();
+  for (const slider of ['Writes', 'Time to reach a follower']) {
+    await sandbox.getByRole('slider', { name: slider }).focus();
+    await page.keyboard.press('End');
+  }
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  // Saves this slow mean the new settings are in effect and several writes are on their way.
+  // Only the readout will do: the delay slider shows "2.0 s" as soon as it is moved.
+  const saveTime = sandbox.getByRole('definition').first();
+  await expect(saveTime.getByText(/^(1\.[5-9]|2\.\d) s$/).first()).toBeAttached({
+    timeout: 30_000,
+  });
+  await sandbox.getByRole('button', { name: 'Crash the leader' }).click();
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(sandbox.getByText(/nobody had been told they were saved/)).toBeVisible({
+    timeout: 30_000,
+  });
+
+  const back = sandbox.getByRole('button', { name: 'Bring A back' });
+  await back.click();
+  await expect(sandbox.getByRole('button', { name: 'Bring it back' })).toBeAttached();
+});
