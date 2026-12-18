@@ -1,10 +1,14 @@
 import { expect, test, type Locator } from '@playwright/test';
 
+/** Challenge tests wait on a sim that slows down with the machine, so they get longer. */
+const CHALLENGE_TEST_TIMEOUT_MS = 90_000;
+
 /**
  * Runs a sandbox at 4x. Challenge tests wait on sim time, and the sim only
  * advances at frame rate, so under parallel load real time alone is slow.
  */
 async function fastForward(sandbox: Locator) {
+  test.setTimeout(CHALLENGE_TEST_TIMEOUT_MS);
   const speed = sandbox.getByRole('button', { name: /^Speed: / });
   await speed.click();
   await speed.click();
@@ -170,8 +174,9 @@ test('coalescing gets the caching stampede challenge done', async ({ page }) => 
     await page.waitForTimeout(2000);
     await sandbox.getByRole('button', { name: 'Restart the cache' }).click();
     await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+    // Notes crossfade, so the previous one or two can still be on the page.
     await expect(
-      sandbox.getByText(/Cache restarted|every key fetched once|nothing wasted/),
+      sandbox.getByText(/Cache restarted|every key fetched once|nothing wasted/).first(),
     ).toBeVisible({
       timeout: 2000,
     });
@@ -205,6 +210,44 @@ test('rate limiting sandbox switches algorithm and sends an edge burst', async (
   await expect(sandbox.getByText(/A token bucket limiter allows 10 requests/)).toBeAttached({
     timeout: 5000,
   });
+});
+
+test('queue sandbox blocks the producer when there is no room', async ({ page }) => {
+  await page.goto('./#/learn/queues');
+  const sandbox = page.getByRole('region', { name: 'Queue sandbox' });
+  await sandbox.scrollIntoViewIfNeeded();
+
+  const room = sandbox.getByRole('slider', { name: 'Room in the queue' });
+  await expect(room).toHaveAttribute('aria-valuetext', 'No limit');
+  const policy = sandbox.getByRole('radiogroup', { name: 'When the queue is full' });
+  await policy.getByRole('radio', { name: /Keep everything/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(policy.getByRole('radio', { name: /Block/ })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await expect(room).toHaveAttribute('aria-valuetext', '20 messages');
+
+  await sandbox.getByRole('button', { name: 'Send a rush' }).click();
+  // The sim pauses while its canvas is off-screen, which it is on phones down by the buttons.
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(sandbox.getByText(/The producer is paused until there is room/)).toBeAttached({
+    timeout: 15_000,
+  });
+});
+
+test('more consumers get the clear the rush challenge done', async ({ page }) => {
+  await page.goto('./#/learn/queues');
+  await page.getByRole('button', { name: 'Start: Clear the rush' }).click();
+  const sandbox = page.getByRole('region', { name: 'Queue sandbox' });
+  await fastForward(sandbox);
+
+  await sandbox.getByRole('slider', { name: 'Consumers' }).focus();
+  await page.keyboard.press('End');
+  await sandbox.getByRole('button', { name: 'Send a rush' }).click();
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(sandbox.getByText(/^All 30 finished in/)).toBeVisible({ timeout: 30_000 });
 });
 
 test('a sliding window gets the hold the line challenge done', async ({ page }) => {

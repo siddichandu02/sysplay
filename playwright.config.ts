@@ -6,6 +6,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 /** Port for the preview server used only by e2e runs. */
 const PREVIEW_PORT = 4173;
+/** Without a GPU every canvas is drawn on the CPU; more pages than this starve each other. */
+const LOCAL_WORKERS = 4;
 const BASE_URL = `http://localhost:${PREVIEW_PORT}/sysplay/`;
 
 export default defineConfig({
@@ -13,6 +15,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
+  workers: process.env.CI ? undefined : LOCAL_WORKERS,
   reporter: process.env.CI ? 'github' : 'list',
   use: {
     baseURL: BASE_URL,
