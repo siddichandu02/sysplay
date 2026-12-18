@@ -417,7 +417,9 @@ function crash(state: LsmState, ctx: Ctx): void {
   const held = state.memory.size;
   state.memory.clear();
   state.lookup = null;
-  // A half-written merge is thrown away. Its inputs are still there, so it starts over.
+  // A half-written merge is thrown away. Its inputs are still there, so it
+  // starts over, also when it was asked for by hand.
+  if (state.merge && !state.config.merging) state.mergeAllAsked = true;
   state.merge = null;
   state.burst = 0;
   state.lastCrash = state.config.logging

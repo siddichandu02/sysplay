@@ -171,6 +171,19 @@ describe('lsm tree crashes', () => {
   });
 });
 
+describe('lsm tree merges and crashes together', () => {
+  it('start a merge over when a crash cut it short', () => {
+    const store = createLsmTree({ merging: false, writesPerSecond: 0 });
+    const before = everyKey(store.snapshot());
+    store.mergeAll();
+    until(store, (s) => (s.merge?.progress ?? 0) > 0.5);
+    store.crash();
+    expect(store.snapshot().merge).toBeNull();
+    const after = until(store, (s) => s.tables.length === 1);
+    expect(everyKey(after)).toEqual(before);
+  });
+});
+
 describe('lsm tree runs', () => {
   it('stay within the key set however long they go', () => {
     const store = createLsmTree({ writesPerSecond: 12 });
