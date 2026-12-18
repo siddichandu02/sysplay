@@ -150,7 +150,8 @@ export function updateReplicaVisuals(
 
   const shown = new Set(snapshot.results.map(({ id }) => id));
   snapshot.results.forEach(({ id }, slot) => {
-    const pip = visuals.pips.get(id) ?? { slot, life: 0 };
+    // New ones come in from the right, so they never lie on top of the one before.
+    const pip = visuals.pips.get(id) ?? { slot: slot + 1, life: 0 };
     pip.slot = easeToward(pip.slot, slot, ms, SCROLL_EASE_MS);
     pip.life = fade(pip.life, 1);
     visuals.pips.set(id, pip);
@@ -229,8 +230,12 @@ export function drawReplicaScene(frame: ReplicaFrame): void {
 const tileX = ({ head, pitch }: ReplicaVisuals, pos: number) =>
   LOG.right - (head - pos - 0.5) * pitch;
 
-/** Fades things out as they scroll away under the server's node. */
-const edgeFade = (x: number, pitch: number) => clamp01((x - pitch / 2 - LOG.left) / 14);
+/**
+ * Fades things out as they scroll away under the server's node, and in at the
+ * right, where a burst of writes can briefly run ahead of the scrolling.
+ */
+const edgeFade = (x: number, pitch: number) =>
+  clamp01((x - pitch / 2 - LOG.left) / 14) * clamp01((LOG.right + 10 - x - pitch / 2) / 10);
 
 const rowY = (visuals: ReplicaVisuals, server: ServerId) => visuals.rows[server]?.y ?? ROWS[0];
 

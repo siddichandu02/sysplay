@@ -13,6 +13,7 @@ import { loadBalancing } from './load-balancing';
 import { lsmTrees } from './lsm-trees';
 import { queues } from './queues';
 import { rateLimiting } from './rate-limiting';
+import { replication } from './replication';
 import type { LessonEntry } from './types';
 
 /** Every lesson, in the order a learner should take them. */
@@ -24,6 +25,7 @@ export const LESSONS: readonly LessonEntry[] = [
   queues,
   databaseIndexes,
   lsmTrees,
+  replication,
 ];
 
 /** The lesson with this id, or undefined. */
