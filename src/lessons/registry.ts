@@ -10,6 +10,7 @@ import { caching } from './caching';
 import { databaseIndexes } from './database-indexes';
 import { firstSystem } from './first-system';
 import { loadBalancing } from './load-balancing';
+import { lsmTrees } from './lsm-trees';
 import { queues } from './queues';
 import { rateLimiting } from './rate-limiting';
 import type { LessonEntry } from './types';
@@ -22,6 +23,7 @@ export const LESSONS: readonly LessonEntry[] = [
   rateLimiting,
   queues,
   databaseIndexes,
+  lsmTrees,
 ];
 
 /** The lesson with this id, or undefined. */
