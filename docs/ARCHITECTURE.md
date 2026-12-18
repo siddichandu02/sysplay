@@ -4,18 +4,18 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 
 ## Folder map
 
-| Path              | What lives there                                                                                                                   |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`      | Route-level pages                                                                                                                  |
-| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                       |
-| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                               |
-| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                       |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`) |
-| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                         |
-| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                     |
-| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                   |
-| `e2e/`            | Playwright tests, run against the production build                                                                                 |
-| `scripts/`        | Build and deploy helpers                                                                                                           |
+| Path              | What lives there                                                                                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/pages/`      | Route-level pages                                                                                                                                |
+| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                     |
+| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                             |
+| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                     |
+| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`) |
+| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                       |
+| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                   |
+| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                 |
+| `e2e/`            | Playwright tests, run against the production build                                                                                               |
+| `scripts/`        | Build and deploy helpers                                                                                                                         |
 
 ## Design system (`src/ui/`)
 
@@ -155,6 +155,14 @@ swaps tables, so a lookup's steps can be planned when it starts. Bloom filters a
 `canSkip`, which hashes the table and key into a small chance of a wrong "maybe". `writeCost` counts
 values written to tables per value taken in; the log is left out of it.
 
+`src/sim/models/replicaSet.ts` drives the replication lesson: three servers with an append-only log
+each, one of them the leader. Copies are sent in log order and arrive after the delay of the link
+(double for server C), so a follower's log is always a prefix of the leader's. A write is saved
+once `waitFor` is met, and every save makes its writer read it back, every other time right away.
+A crash of the leader also cuts off the copies still on their way. After `detectMs` the follower
+with the longest log is promoted, and `matchLeader` cuts every other log back to what it shares
+with the new leader's. Only one server can be down at a time, so there is always one to promote.
+
 **Time controls** (`timeControls.ts`) are a small store: play, pause, toggle, step (pauses, then
 moves one tick), speed (`SPEEDS`, from ¼× to 4×) and reset. The store doesn't know about the
 model; its owner passes `step` and `reset` callbacks. The render loop reads `controls.rate()` every
@@ -257,6 +265,13 @@ disk with the newest first. Every key has its own column through all the layers,
 shaft down one column and its depth is its cost, and a merge is bars dropping straight down into
 one layer behind a sweeping line. Memory already carries the id its table will have on disk, so a
 flush is the same bars gliding to a new place. Copies that a newer layer hides are drawn faint.
+
+The replica scene draws the replication lesson as one row per server, with the logs lined up by
+position so that lag is a visible gap. Copies fall from the leader's row into the place they will
+take, and reads rise to the place their write should be in. A write's color says how safe it is:
+hollow until saved, amber with one copy, mint with two, red once a failover has lost it. The leader
+is always the top row, so a failover is two rows trading places. The room per position follows the
+settings rather than the current gap, or the picture would zoom with every write.
 
 ## Lessons (`src/lessons/`)
 
