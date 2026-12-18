@@ -8,6 +8,7 @@
 import { motion } from 'framer-motion';
 import { accentVar } from '../../ui/accent';
 import { motionFor } from '../../ui/motion';
+import { LoopingDot } from '../LoopingDot';
 import type { StoryScene } from '../types';
 
 const WIDTH = 320;
@@ -386,7 +387,7 @@ function Chip({ chip, at, reduceMotion }: { chip: StoryChip; at: Point; reduceMo
   );
 }
 
-/** A glowing dot looping along a trip. */
+/** A trip as a looping dot. */
 function TripDot({ trip, index, count }: { trip: Trip; index: number; count: number }) {
   const color =
     trip.color === 'write'
@@ -394,26 +395,12 @@ function TripDot({ trip, index, count }: { trip: Trip; index: number; count: num
       : trip.color === 'reply'
         ? accentVar('caching')
         : accentVar('networking');
-  const { path } = trip;
-  const first = path[0] as Point;
   return (
-    <motion.circle
-      r={3.5}
-      fill={color}
-      style={{ filter: `drop-shadow(0 0 5px ${color})` }}
-      initial={{ cx: first.x, cy: first.y, opacity: 0 }}
-      animate={{
-        cx: path.map((point) => point.x),
-        cy: path.map((point) => point.y),
-        opacity: [0, ...path.slice(1, -1).map(() => 1), 0],
-      }}
-      transition={{
-        duration: (TRIP_SECONDS * (path.length - 1)) / 3,
-        repeat: Infinity,
-        repeatDelay: 0.6,
-        delay: trip.delay ?? (index * TRIP_SECONDS) / count,
-        ease: 'easeInOut',
-      }}
+    <LoopingDot
+      path={trip.path}
+      color={color}
+      duration={(TRIP_SECONDS * (trip.path.length - 1)) / 3}
+      delay={trip.delay ?? (index * TRIP_SECONDS) / count}
     />
   );
 }
