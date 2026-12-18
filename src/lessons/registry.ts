@@ -7,6 +7,7 @@
  * import it here and add it to the list. CONTRIBUTING.md walks through it.
  */
 import { caching } from './caching';
+import { databaseIndexes } from './database-indexes';
 import { firstSystem } from './first-system';
 import { loadBalancing } from './load-balancing';
 import { queues } from './queues';
@@ -20,6 +21,7 @@ export const LESSONS: readonly LessonEntry[] = [
   caching,
   rateLimiting,
   queues,
+  databaseIndexes,
 ];
 
 /** The lesson with this id, or undefined. */
