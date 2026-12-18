@@ -4,18 +4,18 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 
 ## Folder map
 
-| Path              | What lives there                                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------------- |
-| `src/pages/`      | Route-level pages                                                                                       |
-| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                            |
-| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                    |
-| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                            |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`) |
-| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                              |
-| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                          |
-| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                        |
-| `e2e/`            | Playwright tests, run against the production build                                                      |
-| `scripts/`        | Build and deploy helpers                                                                                |
+| Path              | What lives there                                                                                                        |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`      | Route-level pages                                                                                                       |
+| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                            |
+| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                    |
+| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                            |
+| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`) |
+| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                              |
+| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                          |
+| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                        |
+| `e2e/`            | Playwright tests, run against the production build                                                                      |
+| `scripts/`        | Build and deploy helpers                                                                                                |
 
 ## Design system (`src/ui/`)
 
@@ -135,6 +135,16 @@ in each tick and work takes a whole number of ticks, so the longest wait in a bo
 exactly `capacity / drainRate` (Little's law); `expectedWaitMs()` and `longestWaitMs()` are the
 two sides of that sum.
 
+`src/sim/models/indexedTable.ts` drives the database indexes lesson: a table of three-row pages in
+arrival order, with a B-tree on one column. Each query is a race between a full scan (every page)
+and the index (one page per level, the leaves in range, then the table page of each match). Both
+pay the same time per read, so the whole plan is worked out when the race starts and progress is
+just elapsed time over `readMs`. Inserts and changed settings cut a race short, so the tree never
+changes under one. The tree itself is `src/sim/btree.ts`, plain code with no clock: `insertKey`
+does an insert at once, while `pathTo`, `placeKey`, `findOverfull` and `splitNode` let the model
+play the same insert a step at a time. Snapshots reuse the same `pages` and `levels` objects until
+something changes, which tells the scene when to lay the tree out again.
+
 **Time controls** (`timeControls.ts`) are a small store: play, pause, toggle, step (pauses, then
 moves one tick), speed (`SPEEDS`, from ¼× to 4×) and reset. The store doesn't know about the
 model; its owner passes `step` and `reset` callbacks. The render loop reads `controls.rate()` every
@@ -224,6 +234,13 @@ from blue to amber to red the longer they wait. A bounded queue shows its free p
 slides its door shut, and a paused producer stacks up the messages it is holding. Running out of
 memory cracks the panel and drops everyone in line. Below, the length of the line is charted
 (`createQueueRun`) under the live sum that turns it into a wait.
+
+The index scene draws the database indexes lesson. Every row is a bar as tall as its value, so the
+table is a jagged skyline and the leaves of the index a staircase. Pages and bars are tracked by
+identity and eased to where `layoutIndex` puts them, which is all the animation a split or a
+rebuild needs: a new page opens around its bars wherever they are coming from, and a new signpost
+starts at the leaf bar it is a copy of. Along the bottom, the race puts one pip per page read on
+two lanes, with the index's trips to the table in a warmer color.
 
 ## Lessons (`src/lessons/`)
 
