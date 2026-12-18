@@ -180,3 +180,49 @@ test('coalescing gets the caching stampede challenge done', async ({ page }) => 
     timeout: 30_000,
   });
 });
+
+test('rate limiting sandbox switches algorithm and sends an edge burst', async ({ page }) => {
+  await page.goto('./#/learn/rate-limiting');
+  const sandbox = page.getByRole('region', { name: 'Rate limiter sandbox' });
+  await sandbox.scrollIntoViewIfNeeded();
+
+  const bucket = sandbox.getByRole('slider', { name: 'Bucket size' });
+  await expect(bucket).toHaveAttribute('aria-valuetext', 'Windows have no bucket');
+
+  const algorithm = sandbox.getByRole('radiogroup', { name: 'Algorithm' });
+  await algorithm.getByRole('radio', { name: /Fixed window/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(algorithm.getByRole('radio', { name: /Token bucket/ })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await expect(bucket).toHaveAttribute('aria-valuetext', '10 tokens');
+
+  await sandbox.getByRole('button', { name: 'Burst at the window edge' }).click();
+  // The sim pauses while its canvas is off-screen, which it is on phones down by the buttons.
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(sandbox.getByText(/A token bucket limiter allows 10 requests/)).toBeAttached({
+    timeout: 5000,
+  });
+});
+
+test('a sliding window gets the hold the line challenge done', async ({ page }) => {
+  await page.goto('./#/learn/rate-limiting');
+  await page.getByRole('button', { name: 'Start: Hold the line' }).click();
+  const sandbox = page.getByRole('region', { name: 'Rate limiter sandbox' });
+  await fastForward(sandbox);
+
+  const algorithm = sandbox.getByRole('radiogroup', { name: 'Algorithm' });
+  await algorithm.getByRole('radio', { name: /Fixed window/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(algorithm.getByRole('radio', { name: /Sliding window/ })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await sandbox.getByRole('button', { name: 'Burst at the window edge' }).click();
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(sandbox.getByText('Never more than 10 in any second, edge or no edge.')).toBeVisible(
+    { timeout: 30_000 },
+  );
+});
