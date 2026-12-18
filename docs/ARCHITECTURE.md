@@ -4,18 +4,18 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 
 ## Folder map
 
-| Path              | What lives there                                                                           |
-| ----------------- | ------------------------------------------------------------------------------------------ |
-| `src/pages/`      | Route-level pages                                                                          |
-| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions               |
-| `src/styles/`     | Global CSS and Tailwind theme tokens                                                       |
-| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls               |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`) |
-| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                 |
-| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson             |
-| `src/ui/`         | Design system: motion tokens, theme, accents and base components                           |
-| `e2e/`            | Playwright tests, run against the production build                                         |
-| `scripts/`        | Build and deploy helpers                                                                   |
+| Path              | What lives there                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
+| `src/pages/`      | Route-level pages                                                                                       |
+| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                            |
+| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                    |
+| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                            |
+| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`) |
+| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                              |
+| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                          |
+| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                        |
+| `e2e/`            | Playwright tests, run against the production build                                                      |
+| `scripts/`        | Build and deploy helpers                                                                                |
 
 ## Design system (`src/ui/`)
 
@@ -125,6 +125,16 @@ window edge, or switch on spiky traffic. The snapshot keeps the last five second
 `busiestSecond()` turns them into "the most let through in any one second", which is what the
 scene, the readouts and the challenges all judge.
 
+`src/sim/models/workQueue.ts` drives the queues lesson: a producer, a line of messages and up to
+six consumers that each take a fixed time per message. The policy decides what happens when more
+comes in than goes out: keep everything (the line grows until the broker runs out of memory,
+loses it all and restarts), drop what does not fit, or block, which pauses the producer until
+there is room. Under back-pressure, messages on their way count against the room left, so nothing
+sent is ever refused, and a paused producer makes no new messages. Consumers move before arrivals
+in each tick and work takes a whole number of ticks, so the longest wait in a bounded queue is
+exactly `capacity / drainRate` (Little's law); `expectedWaitMs()` and `longestWaitMs()` are the
+two sides of that sum.
+
 **Time controls** (`timeControls.ts`) are a small store: play, pause, toggle, step (pauses, then
 moves one tick), speed (`SPEEDS`, from ¼× to 4×) and reset. The store doesn't know about the
 model; its owner passes `step` and `reset` callbacks. The render loop reads `controls.rate()` every
@@ -207,6 +217,13 @@ coins from a dripping tap; the leaky bucket holds the waiting requests, which ea
 their places and drip out of a hole. Instead of a chart, a timeline along the bottom puts every
 decision on an allowed or turned-away lane and shades the busiest second, red when it is over
 the limit. No series is needed, so `createLimiterRun` is a plain `SimRun`.
+
+The queue scene draws the queues lesson as a line you can see. Messages enter by the producer,
+ease into place and snake toward the exit, shuffling up as consumers take the next one, and warm
+from blue to amber to red the longer they wait. A bounded queue shows its free places; a full one
+slides its door shut, and a paused producer stacks up the messages it is holding. Running out of
+memory cracks the panel and drops everyone in line. Below, the length of the line is charted
+(`createQueueRun`) under the live sum that turns it into a wait.
 
 ## Lessons (`src/lessons/`)
 
