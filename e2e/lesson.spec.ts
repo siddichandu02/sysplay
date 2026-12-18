@@ -269,3 +269,38 @@ test('a sliding window gets the hold the line challenge done', async ({ page }) 
     { timeout: 30_000 },
   );
 });
+
+test('index sandbox adds rows until the table is full', async ({ page }) => {
+  await page.goto('./#/learn/database-indexes');
+  const sandbox = page.getByRole('region', { name: 'Index sandbox' });
+  await fastForward(sandbox);
+
+  const add = sandbox.getByRole('button', { name: 'Add 10 rows' });
+  for (let batch = 0; batch < 3; batch += 1) await add.click();
+  // The sim pauses while its canvas is off-screen, which it is on phones down by the buttons.
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(sandbox.getByText(/The table is full at 60 rows/)).toBeVisible();
+  await expect(add).toBeDisabled();
+  await expect(sandbox.getByText(/The table has 60 rows on 20 pages/)).toBeAttached({
+    timeout: 45_000,
+  });
+});
+
+test('a wide query gets the make the index lose challenge done', async ({ page }) => {
+  await page.goto('./#/learn/database-indexes');
+  await page.getByRole('button', { name: 'Start: Make the index lose' }).click();
+  const sandbox = page.getByRole('region', { name: 'Index sandbox' });
+  await fastForward(sandbox);
+
+  await sandbox.getByRole('slider', { name: 'Rows the query finds' }).focus();
+  await page.keyboard.press('End');
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(sandbox.getByText(/Fetching rows one by one added up/)).toBeVisible({
+    timeout: 30_000,
+  });
+  // A long note has to wrap; it must never make the page scroll sideways on a phone.
+  const overflow = await page.evaluate(
+    'document.documentElement.scrollWidth - document.documentElement.clientWidth',
+  );
+  expect(overflow).toBe(0);
+});
