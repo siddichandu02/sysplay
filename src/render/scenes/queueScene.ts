@@ -145,7 +145,7 @@ function consumerAt(index: number): Point {
 }
 
 /** Whether back-pressure is noticeably slowing the producer. */
-const isHeldBack = (snapshot: QueueSnapshot) =>
+export const isHeldBack = (snapshot: QueueSnapshot) =>
   snapshot.policy === 'block' && snapshot.pausedShare >= HELD_BACK_SHARE;
 
 const isFull = (snapshot: QueueSnapshot) =>

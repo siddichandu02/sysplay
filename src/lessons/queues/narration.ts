@@ -2,7 +2,7 @@
  * Plain-language description of the queue sandbox, read out politely to
  * screen readers as the system changes.
  */
-import { caption } from '../../render/scenes/queueScene';
+import { isHeldBack } from '../../render/scenes/queueScene';
 import type { QueuePolicy, QueueSnapshot } from '../../sim/models/workQueue';
 import type { QueueReport } from './tracker';
 
@@ -21,12 +21,13 @@ export function describeQueue(snapshot: QueueSnapshot, report: QueueReport): str
   if (restartInMs > 0) {
     return `${setup} The queue ran out of memory, lost everything in line and is restarting.`;
   }
-  const state = ` Right now: ${caption(snapshot)}.`;
+  // One steady sentence: whether the queue is exactly full flips with every message.
+  const state = ` ${snapshot.waiting} waiting right now.`;
   const wait =
     report.longestWaitMs >= 1000
       ? ` The longest recent wait was ${(report.longestWaitMs / 1000).toFixed(1)} seconds.`
       : '';
   const losing = report.losing ? ' Messages are being lost.' : '';
-  const paused = snapshot.blocked ? ' The producer is paused until there is room.' : '';
+  const paused = isHeldBack(snapshot) ? ' The producer is paused until there is room.' : '';
   return setup + state + wait + losing + paused;
 }
