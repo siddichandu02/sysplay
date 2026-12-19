@@ -29,7 +29,7 @@ import {
   drawTravellingOn,
   packetsById,
 } from '../packet';
-import type { RenderPalette } from '../palette';
+import { seriesColors, type RenderPalette } from '../palette';
 import {
   HOT_KEY,
   KEY_COUNT,
@@ -250,7 +250,7 @@ export function drawShardScene(frame: ShardFrame): void {
   ctx.save();
   ctx.translate(fit.offsetX, fit.offsetY);
   ctx.scale(fit.scale, fit.scale);
-  const colors = shardColors(frame.palette);
+  const colors = seriesColors(frame.palette);
   drawRing(frame, colors);
   drawKeys(frame, colors);
   drawCenter(frame);
@@ -261,21 +261,6 @@ export function drawShardScene(frame: ShardFrame): void {
   }
   drawRows(frame, colors);
   ctx.restore();
-}
-
-/**
- * One color per server. Red stays free for trouble, so the last two are
- * mixed from the others.
- */
-function shardColors(palette: RenderPalette): readonly string[] {
-  return [
-    palette.request,
-    palette.served,
-    palette.balancer,
-    palette.warm,
-    `color-mix(in oklab, ${palette.balancer} 45%, ${palette.dropped})`,
-    `color-mix(in oklab, ${palette.ink} 45%, ${palette.mist})`,
-  ];
 }
 
 const angleOf = (at: number) => (at - 0.25) * Math.PI * 2;

@@ -47,3 +47,18 @@ export function readPalette(root: Element = document.documentElement): RenderPal
   ]);
   return Object.fromEntries(entries) as unknown as RenderPalette;
 }
+
+/**
+ * Six colors for telling things of the same kind apart, such as servers or
+ * orders. Red stays free for trouble, so the last two are mixed from the others.
+ */
+export function seriesColors(palette: RenderPalette): readonly string[] {
+  return [
+    palette.request,
+    palette.served,
+    palette.balancer,
+    palette.warm,
+    `color-mix(in oklab, ${palette.balancer} 45%, ${palette.dropped})`,
+    `color-mix(in oklab, ${palette.ink} 45%, ${palette.mist})`,
+  ];
+}
