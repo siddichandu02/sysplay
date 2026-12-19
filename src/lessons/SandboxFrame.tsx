@@ -23,6 +23,7 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useTimeState } from '../render/useTimeControls';
 import type { TimeControls } from '../sim/timeControls';
 import { accentVar, type Accent } from '../ui/accent';
+import { AutoHeight } from '../ui/AutoHeight';
 import { ShortcutHint } from '../ui/ShortcutHint';
 import { TimeControlCluster } from '../ui/TimeControlCluster';
 import { useTimeShortcuts } from '../ui/timeShortcuts';
@@ -88,12 +89,10 @@ export function SandboxFrame({
     >
       <div className="dot-grid relative isolate border-b border-line lg:border-r lg:border-b-0">
         <div className={`relative lg:sticky ${STAGE_STICKY_TOP}`}>
-          {/* On phones the HUD sits above the scene; from sm up it floats over its top-left corner. */}
-          <div className="pointer-events-none relative z-10 flex px-3 sm:absolute sm:top-4 sm:left-4 sm:px-0">
-            <div className="pointer-events-auto max-w-full">
-              <ChallengeHud onClose={() => root.current?.focus({ preventScroll: true })} />
-            </div>
-          </div>
+          {/* In the flow, not floating: a long note must never cover the scene. */}
+          <AutoHeight className="relative z-10 px-3 sm:px-4">
+            <ChallengeHud onClose={() => root.current?.focus({ preventScroll: true })} />
+          </AutoHeight>
           <div className="relative mx-auto w-full max-w-[52rem]" style={{ aspectRatio: aspect }}>
             {stage}
           </div>

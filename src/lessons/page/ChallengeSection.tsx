@@ -2,7 +2,7 @@
  * The challenge list under the sandbox. Each challenge shows its goal and a
  * ring: empty, filling while it runs, or closed with a check once finished
  * (saved, so it stays checked on the next visit). Starting one scrolls back
- * up to the sandbox, where the running challenge floats over the scene.
+ * up to the sandbox, where the running challenge sits above the scene.
  */
 import { motion, useReducedMotion } from 'framer-motion';
 import { Button } from '../../ui/Button';

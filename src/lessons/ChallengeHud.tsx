@@ -1,5 +1,5 @@
 /**
- * The running challenge, floating over the top of the sandbox: a progress
+ * The running challenge, on a card above the sandbox's scene: a progress
  * ring, the challenge name and its live note. It slides in when a challenge
  * starts, and when the goal is met the ring closes, a check draws in and a
  * burst of sparks goes off in the lesson's color.
@@ -28,11 +28,13 @@ export function ChallengeHud({ onClose }: ChallengeHudProps) {
       {challenge && (
         <motion.div
           key={challenge.title}
+          role="group"
+          aria-label="Running challenge"
           initial={{ opacity: 0, y: reduceMotion ? 0 : -12, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: reduceMotion ? 0 : -8, scale: 0.98 }}
           transition={spring}
-          className="mt-3 flex max-w-[min(100%,26rem)] items-center gap-3 rounded-[1.6rem] border border-line bg-raised/85 py-1.5 pr-2 pl-1.5 shadow-soft backdrop-blur-xl sm:mt-0"
+          className="mt-3 flex w-fit max-w-[min(100%,30rem)] items-center gap-3 rounded-[1.6rem] border border-line bg-raised/85 py-1.5 pr-2 pl-1.5 shadow-soft backdrop-blur-xl sm:mt-4"
         >
           <span className="relative grid place-items-center">
             <ProgressRing
