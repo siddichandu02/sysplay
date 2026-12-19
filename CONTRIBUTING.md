@@ -92,7 +92,8 @@ A lesson is one folder under `src/lessons/` plus one line in `src/lessons/regist
    draw with `useSimCanvas` and the pieces in `src/render/`, and render a `SandboxFrame` with your
    canvas as `stage`, knobs as `panel`, a few `StatTile`s as `readouts`, and a one-sentence
    `narration` for screen readers. Call `report(metrics)` every 250 ms or so. The frame handles
-   the time bar, shortcuts and the challenge HUD.
+   the time bar, shortcuts and the challenge HUD, and slows the narration down to a listening
+   pace. Add the sandbox's name to `SANDBOXES` in `e2e/lesson.spec.ts` to get the keyboard checks.
 
 5. **Draw the story.** `StoryScene.tsx` default-exports a `StoryScene`: an SVG that takes `step`
    and `reduceMotion` and animates between steps with the motion tokens. Give the SVG a

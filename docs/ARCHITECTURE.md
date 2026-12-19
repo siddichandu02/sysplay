@@ -163,6 +163,9 @@ A crash of the leader also cuts off the copies still on their way. After `detect
 with the longest log is promoted, and `matchLeader` cuts every other log back to what it shares
 with the new leader's. Only one server can be down at a time, so there is always one to promote.
 
+`createSimRun` (`src/render/simRun.ts`) listens to `sim.onInput` and takes a fresh snapshot after
+every input, so a change made while paused shows at once.
+
 **Time controls** (`timeControls.ts`) are a small store: play, pause, toggle, step (pauses, then
 moves one tick), speed (`SPEEDS`, from ¼× to 4×) and reset. The store doesn't know about the
 model; its owner passes `step` and `reset` callbacks. The render loop reads `controls.rate()` every
@@ -300,8 +303,8 @@ Sandbox ──report(metrics)──▶ LessonPage ──challenge.check(metrics)
 
 A sandbox reports a few numbers a few times a second (`report`). The page runs the active
 challenge's `check`, which is a pure function from metrics to `{ progress, done, note }`, and
-shares the result through `ChallengeContext`. `SandboxFrame` shows it as a floating HUD with a
-progress ring; when `done` turns true the ring closes, sparks burst, a toast appears and the
+shares the result through `ChallengeContext`. `SandboxFrame` shows it on a card above the
+scene with a progress ring; when `done` turns true the ring closes, sparks burst, a toast appears and the
 result is saved. Starting a challenge remounts the sandbox, so every attempt starts from the same
 seeded run. Because `check` is pure, challenges are unit tested without any drawing.
 
@@ -315,6 +318,19 @@ stage, knobs, then readouts. It wires the time
 shortcuts (Space play/pause, `.` step, `[` `]` speed, `R` reset; see `src/ui/timeShortcuts.ts`)
 while focus is inside the sandbox, or on the page itself since there is one sandbox per lesson.
 Shortcuts never fire while typing in a field, and Space on a button still presses the button.
+
+### Accessibility
+
+The shared pieces carry most of it, so a new lesson gets it for free:
+
+- **Reading out:** the canvas is hidden from screen readers; `narration` and the challenge note go
+  to a live region instead. `useCalmText` slows it down: a new sentence is read soon, one whose
+  numbers merely moved waits 15 seconds.
+- **Focus:** starting a challenge focuses the sandbox, jumping to a part focuses its heading, and
+  the quiz moves on to each new question. `Button` uses `aria-disabled`, so a button that switches
+  itself off keeps its focus.
+- **Reduced motion:** scenes get `animate: false` and leave out everything that flies, while
+  counts, colors and charts keep up.
 
 ### Saved progress
 
