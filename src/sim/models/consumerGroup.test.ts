@@ -137,6 +137,18 @@ describe('a crash', () => {
     expect(done.crashStalledMs).toBeLessThan(4200 + HANDOVER_MS);
   });
 
+  it('is not waited for again when somebody else goes silent', () => {
+    const group = createConsumerGroup();
+    for (const trouble of [group.crash, group.freeze]) {
+      trouble();
+      runUntil(group, ({ phase }) => phase === 'silent');
+      group.tick();
+      const waitedFor = group.snapshot().consumers.filter(({ silence }) => silence > 0);
+      expect(waitedFor).toHaveLength(1);
+      runUntil(group, calm);
+    }
+  });
+
   it('happens without traffic too, and never takes the last consumer', () => {
     const group = createConsumerGroup({ messagesPerSecond: 0 });
     group.crash();

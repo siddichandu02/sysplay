@@ -547,7 +547,10 @@ function strikeNow(state: GroupState, id: number, ctx: Ctx): void {
 
 /** The timeout is over: the group goes on without this consumer. */
 function giveUp(state: GroupState, id: number, ctx: Ctx): void {
-  consumerOf(state, id).member = false;
+  const consumer = consumerOf(state, id);
+  consumer.member = false;
+  // Nobody waits for a crashed one any more. A frozen one is still to wake up.
+  if (consumer.state === 'down') consumer.silentSinceMs = null;
   for (const partition of state.partitions) {
     if (partition.owner === id) partition.lost = true;
   }
