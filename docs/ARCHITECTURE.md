@@ -4,18 +4,18 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 
 ## Folder map
 
-| Path              | What lives there                                                                                                                                 |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `src/pages/`      | Route-level pages                                                                                                                                |
-| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                     |
-| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                             |
-| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                     |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`) |
-| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                       |
-| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                   |
-| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                 |
-| `e2e/`            | Playwright tests, run against the production build                                                                                               |
-| `scripts/`        | Build and deploy helpers                                                                                                                         |
+| Path              | What lives there                                                                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`      | Route-level pages                                                                                                                                             |
+| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                                  |
+| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                                          |
+| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                                  |
+| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`) |
+| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                                    |
+| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                                |
+| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                              |
+| `e2e/`            | Playwright tests, run against the production build                                                                                                            |
+| `scripts/`        | Build and deploy helpers                                                                                                                                      |
 
 ## Design system (`src/ui/`)
 
@@ -163,6 +163,15 @@ A crash of the leader also cuts off the copies still on their way. After `detect
 with the longest log is promoted, and `matchLeader` cuts every other log back to what it shares
 with the new leader's. Only one server can be down at a time, so there is always one to promote.
 
+`src/sim/models/shardRing.ts` drives the sharding lesson: 120 keys, up to six servers, and a rule that
+gives every key a server (the remainder of its hash, or the next point on a hash ring). Hashes come
+from `src/sim/hash.ts` and depend only on names, so the layout is the same for every seed; the names
+were picked to give typical shares, not lucky ones. Each key has an `owner` (who holds it now) and a
+`target` (who should). A change only sets targets and counts the difference; `moveKeys` then copies
+keys over a few at a time, the old owner answers until its copy lands, and a server that was removed
+stays until its last key is gone. Load is worked out from the keys a server holds instead of being
+measured, so it doesn't jitter, and exactly the share above `SHARD_LIMIT` is turned away.
+
 `createSimRun` (`src/render/simRun.ts`) listens to `sim.onInput` and takes a fresh snapshot after
 every input, so a change made while paused shows at once.
 
@@ -275,6 +284,12 @@ take, and reads rise to the place their write should be in. A write's color says
 hollow until saved, amber with one copy, mint with two, red once a failover has lost it. The leader
 is always the top row, so a failover is two rows trading places. The room per position follows the
 settings rather than the current gap, or the picture would zoom with every write.
+
+The shard scene draws the sharding lesson as a ring of keys beside one load bar per server. A key's dot
+never moves, because its hash never changes; only its color does, when a new server gets it. Points
+that join the ring grow their stretch out of their marker, over the stretches that stay, and points
+that leave shrink back into it. Colors aren't the only clue: servers are named on the ring while they
+have few points, and always in their row.
 
 ## Lessons (`src/lessons/`)
 
