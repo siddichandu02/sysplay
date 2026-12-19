@@ -125,6 +125,13 @@ export default function KafkaSandbox({ report }: SandboxProps<TopicMetrics>) {
     setSettings((current) => ({ ...current, ...next }));
   }
 
+  function addPartition() {
+    run.model.addPartition();
+    // On phones the scene is off screen and asleep while the panel is in use,
+    // so the button can't wait for the next report to know it was the last one.
+    setLatest(run.frames.current);
+  }
+
   return (
     <SandboxFrame
       label="Kafka sandbox"
@@ -174,7 +181,7 @@ export default function KafkaSandbox({ report }: SandboxProps<TopicMetrics>) {
               <Button
                 size="sm"
                 disabled={shown.partitions.length >= MAX_PARTITIONS}
-                onClick={() => run.model.addPartition()}
+                onClick={addPartition}
               >
                 Add a partition
               </Button>
