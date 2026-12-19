@@ -38,6 +38,8 @@ export const HISTORY_ORDERS = 5;
 
 /** Time the handled-per-second readout looks back. */
 const RATE_WINDOW_MS = 3000;
+/** Shortest and longest gap between two orders, as a multiple of the usual one. */
+const ORDER_GAP_SPREAD = [0.5, 1.5] as const;
 /** Order numbers shown go from 1 to this and then start over, so they stay short. */
 const ORDER_NUMBERS = 99;
 
@@ -152,7 +154,7 @@ export const DEFAULT_TOPIC_CONFIG: TopicConfig = {
   routing: 'any',
   consumers: 2,
   messagesPerSecond: 4,
-  stepGapMs: [100, 300],
+  stepGapMs: [60, 200],
   sendMs: 450,
   handleMs: [200, 440],
   countMs: 50,
@@ -262,9 +264,11 @@ function pickPartition(state: TopicState, order: number, ctx: Ctx): number {
 }
 
 function scheduleOrder(state: TopicState, fromMs: number, ctx: Ctx): void {
-  const perSecond = state.config.messagesPerSecond / ORDER_STEPS.length;
+  const gapMs = (1000 * ORDER_STEPS.length) / state.config.messagesPerSecond;
+  // Orders already come as bursts of four. Gaps that vary less than real ones
+  // keep it clear whether a team is too small or just had a bad moment.
   // Chained from the exact time of the last one, or every gap rounds up to a tick.
-  const atMs = fromMs + ctx.rng.exponentialMs(perSecond);
+  const atMs = fromMs + gapMs * between(ctx, ORDER_GAP_SPREAD);
   state.arrival = Number.isFinite(atMs) ? ctx.scheduleAt(atMs, { type: 'order', atMs }) : null;
 }
 
