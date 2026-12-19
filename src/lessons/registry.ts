@@ -14,6 +14,7 @@ import { lsmTrees } from './lsm-trees';
 import { queues } from './queues';
 import { rateLimiting } from './rate-limiting';
 import { replication } from './replication';
+import { sharding } from './sharding';
 import type { LessonEntry } from './types';
 
 /** Every lesson, in the order a learner should take them. */
@@ -26,6 +27,7 @@ export const LESSONS: readonly LessonEntry[] = [
   databaseIndexes,
   lsmTrees,
   replication,
+  sharding,
 ];
 
 /** The lesson with this id, or undefined. */
