@@ -16,16 +16,19 @@
  * without seeing the result; the readouts sit under the scene for the same
  * reason. On phones everything stacks: stage, panel, then readouts. The frame is a labelled,
  * focusable region that owns the time shortcuts (Space, period, [ ], R) and
- * a polite live region, so keyboard and screen reader users get the same
+ * a calmed-down live region, so keyboard and screen reader users get the same
  * sandbox as everyone else.
  */
-import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useTimeState } from '../render/useTimeControls';
 import type { TimeControls } from '../sim/timeControls';
 import { accentVar, type Accent } from '../ui/accent';
 import { ShortcutHint } from '../ui/ShortcutHint';
 import { TimeControlCluster } from '../ui/TimeControlCluster';
 import { useTimeShortcuts } from '../ui/timeShortcuts';
+import { useActiveChallenge } from './challengeContext';
 import { ChallengeHud } from './ChallengeHud';
+import { useCalmText } from './useCalmText';
 
 /** Props for {@link SandboxFrame}. */
 export interface SandboxFrameProps {
@@ -62,6 +65,18 @@ export function SandboxFrame({
   const root = useRef<HTMLElement>(null);
   // One sandbox per lesson page, so it may also take shortcuts from the page itself.
   useTimeShortcuts(controls, root, { global: true });
+  const { playing } = useTimeState(controls);
+  const challenge = useActiveChallenge();
+  const spoken = useCalmText(
+    [playing ? '' : 'Paused.', challenge?.status.note ?? '', narration].filter(Boolean).join(' '),
+  );
+
+  // Starting a challenge remounts the sandbox further up the page. Bring the
+  // keyboard along, so the next Tab lands on the sandbox's own controls.
+  const challenged = useRef(challenge !== null);
+  useEffect(() => {
+    if (challenged.current) root.current?.focus({ preventScroll: true });
+  }, []);
 
   return (
     <section
@@ -76,7 +91,7 @@ export function SandboxFrame({
           {/* On phones the HUD sits above the scene; from sm up it floats over its top-left corner. */}
           <div className="pointer-events-none relative z-10 flex px-3 sm:absolute sm:top-4 sm:left-4 sm:px-0">
             <div className="pointer-events-auto max-w-full">
-              <ChallengeHud />
+              <ChallengeHud onClose={() => root.current?.focus({ preventScroll: true })} />
             </div>
           </div>
           <div className="relative mx-auto w-full max-w-[52rem]" style={{ aspectRatio: aspect }}>
@@ -97,7 +112,7 @@ export function SandboxFrame({
       </div>
 
       <p className="sr-only" aria-live="polite">
-        {narration}
+        {spoken}
       </p>
     </section>
   );

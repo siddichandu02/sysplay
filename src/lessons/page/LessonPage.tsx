@@ -21,7 +21,7 @@ import { useLessonProgress } from '../useProgress';
 import { ChallengeSection } from './ChallengeSection';
 import { ChapterRail, type Chapter } from './ChapterRail';
 import { QuizCard } from './QuizCard';
-import { scrollToChapter } from './scrollToChapter';
+import { chapterTitleId, scrollToChapter } from './scrollToChapter';
 import { StorySection } from './StorySection';
 import { useLessonContent } from './useLessonContent';
 
@@ -255,8 +255,12 @@ function Part({
   children: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28">
-      <h2 id={`${id}-title`} className="text-title font-semibold sm:text-headline">
+    <section id={id} aria-labelledby={chapterTitleId(id)} className="scroll-mt-28">
+      <h2
+        id={chapterTitleId(id)}
+        tabIndex={-1}
+        className="text-title font-semibold sm:text-headline"
+      >
         {title}
       </h2>
       <p className="mt-2 mb-7 text-mist">{lead}</p>

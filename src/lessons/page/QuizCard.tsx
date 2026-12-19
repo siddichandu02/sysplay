@@ -37,6 +37,8 @@ export function QuizCard({ lesson, questions, best, after }: QuizCardProps) {
   const reduceMotion = useReducedMotion();
   const spring = motionFor('gentle', reduceMotion);
   const [quiz, setQuiz] = useState(START);
+  // Set once the learner has answered, so the page doesn't steal focus as it loads.
+  const [started, setStarted] = useState(false);
   const question = questions[quiz.index];
   const finished = !question;
   const perfect = finished && quiz.correct === questions.length;
@@ -44,6 +46,7 @@ export function QuizCard({ lesson, questions, best, after }: QuizCardProps) {
   function pick(choice: number) {
     if (!question || quiz.picked !== null) return;
     const right = choice === question.answer;
+    setStarted(true);
     setQuiz({ ...quiz, picked: choice, correct: quiz.correct + (right ? 1 : 0) });
   }
 
@@ -67,7 +70,14 @@ export function QuizCard({ lesson, questions, best, after }: QuizCardProps) {
             <p className="text-sm text-mist tabular">
               Question {quiz.index + 1} of {questions.length}
             </p>
-            <h3 className="mt-2 text-lg leading-snug font-semibold">{question.prompt}</h3>
+            <h3
+              // The button just pressed is gone, so focus moves on to the new question.
+              ref={started && quiz.picked === null ? focusOnce : undefined}
+              tabIndex={-1}
+              className="mt-2 text-lg leading-snug font-semibold"
+            >
+              {question.prompt}
+            </h3>
             <ul className="mt-5 grid gap-2.5">
               {question.choices.map((choice, index) => (
                 <li key={choice}>
@@ -115,7 +125,9 @@ export function QuizCard({ lesson, questions, best, after }: QuizCardProps) {
             className="grid justify-items-start gap-4"
             role="status"
           >
-            <p className="text-sm text-mist">Your score</p>
+            <p ref={focusOnce} tabIndex={-1} className="text-sm text-mist">
+              Your score
+            </p>
             <p className="relative font-display text-display leading-none font-semibold">
               <NumberTicker value={quiz.correct} />
               <span className="text-mist"> / {questions.length}</span>
@@ -136,6 +148,11 @@ export function QuizCard({ lesson, questions, best, after }: QuizCardProps) {
       </AnimatePresence>
     </div>
   );
+}
+
+/** A ref that focuses its element as it appears, without scrolling the page. */
+function focusOnce(element: HTMLElement | null) {
+  element?.focus({ preventScroll: true });
 }
 
 type ChoiceState = 'open' | 'right' | 'wrong' | 'faded';

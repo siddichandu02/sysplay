@@ -7,8 +7,9 @@
  * - R: reset
  *
  * A sandbox listens while focus is inside it. The one main sandbox on a
- * lesson page also listens while nothing in particular has focus, so a
- * learner can press Space straight after the page loads. Keys typed into a
+ * lesson page also listens while nothing in particular has focus (the page
+ * itself, or a heading focus was moved to), so a learner can press Space
+ * straight after the page loads. Keys typed into a
  * field, or Space on a button or link (which the browser uses to press it),
  * are left alone.
  */
@@ -61,6 +62,19 @@ export function timeActionFor(event: ShortcutKey): TimeAction | null {
   return action;
 }
 
+/**
+ * Whether focus is on nothing the learner can operate: the page itself, or a
+ * heading or section that was only focused to say where they are.
+ */
+export function isPageFocus(target: EventTarget | null): boolean {
+  if (target === document.body || target === document.documentElement) return true;
+  return (
+    target instanceof HTMLElement &&
+    target.getAttribute('tabindex') === '-1' &&
+    !target.matches(`${PRESSABLE_SELECTOR}, input, textarea, select`)
+  );
+}
+
 /** Runs `action` on `controls`. */
 export function runTimeAction(controls: TimeControls, action: TimeAction): void {
   const run: Record<TimeAction, () => void> = {
@@ -90,8 +104,7 @@ export function useTimeShortcuts(
       if (event.defaultPrevented) return;
       const target = event.target instanceof Node ? event.target : null;
       const inside = target !== null && (scope.current?.contains(target) ?? false);
-      const onPage = target === document.body || target === document.documentElement;
-      if (!inside && !(global && onPage)) return;
+      if (!inside && !(global && isPageFocus(target))) return;
       const action = timeActionFor(event);
       // Holding a key repeats step and speed changes, but not play/pause or reset.
       if (!action || (event.repeat && (action === 'toggle' || action === 'reset'))) return;
