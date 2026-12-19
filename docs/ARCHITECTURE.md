@@ -4,18 +4,18 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 
 ## Folder map
 
-| Path              | What lives there                                                                                                                                              |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`      | Route-level pages                                                                                                                                             |
-| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                                  |
-| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                                          |
-| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                                  |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`) |
-| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                                    |
-| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                                |
-| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                              |
-| `e2e/`            | Playwright tests, run against the production build                                                                                                            |
-| `scripts/`        | Build and deploy helpers                                                                                                                                      |
+| Path              | What lives there                                                                                                                                                            |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`      | Route-level pages                                                                                                                                                           |
+| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                                                |
+| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                                                        |
+| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                                                |
+| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`, `kafkaTopic`) |
+| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                                                  |
+| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                                              |
+| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                                            |
+| `e2e/`            | Playwright tests, run against the production build                                                                                                                          |
+| `scripts/`        | Build and deploy helpers                                                                                                                                                    |
 
 ## Design system (`src/ui/`)
 
@@ -172,6 +172,15 @@ keys over a few at a time, the old owner answers until its copy lands, and a ser
 stays until its last key is gone. Load is worked out from the keys a server holds instead of being
 measured, so it doesn't jitter, and exactly the share above `SHARD_LIMIT` is turned away.
 
+`src/sim/models/kafkaTopic.ts` drives the Kafka lesson: up to six partitions, each an array that only
+grows, so an offset is simply an index. Every order sends four messages close together, and the
+producer puts each in a random partition or in the one its key hashes to. A group is its consumers
+plus one bookmark per partition. `assign` deals the partitions out in neighbouring runs, a consumer
+handles one message at a time, and its bookmark moves when the message is done, so a change of the
+team only makes the message under way start over. `handledSteps` remembers which steps of an order
+the shipping team has seen; a step that comes before an earlier one is a mix-up. Reading something
+again never counts as one. The reports team is a second group and shares nothing but the logs.
+
 `createSimRun` (`src/render/simRun.ts`) listens to `sim.onInput` and takes a fresh snapshot after
 every input, so a change made while paused shows at once.
 
@@ -290,6 +299,13 @@ never moves, because its hash never changes; only its color does, when a new ser
 that join the ring grow their stretch out of their marker, over the stretches that stay, and points
 that leave shrink back into it. Colors aren't the only clue: servers are named on the ring while they
 have few points, and always in their row.
+
+The topic scene draws the Kafka lesson as one column per partition that fills from the top. Nothing
+leaves a column when it is read; a bookmark moves up beside it, one side for each team. Consumers are
+bars under the columns, exactly as wide as the partitions they read, so a change of the team is bars
+splitting and merging, and an idle consumer visibly has no column. Tiles are colored by order and
+carry its number and step; in narrow columns four pips replace the word. Mix-ups are dashed as well
+as red.
 
 ## Lessons (`src/lessons/`)
 
