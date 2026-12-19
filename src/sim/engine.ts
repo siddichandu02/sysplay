@@ -89,6 +89,11 @@ export interface Simulation<I, V> {
   send(input: I): void;
   /** The current snapshot. */
   snapshot(): V;
+  /**
+   * Calls `listener` right after each input is applied, e.g. to redraw a
+   * paused sandbox. Returns an unsubscribe function.
+   */
+  onInput(listener: () => void): () => void;
   /** Every input applied since the start (or the last reset), oldest first. */
   inputs(): readonly RecordedInput<I>[];
   /** Starts over from the seed, optionally with a new one. Clears the input log. */
@@ -108,6 +113,7 @@ export function createSimulation<S, E, I, V>(
   let rng = createRng(seed);
   let tick = 0;
   let log: RecordedInput<I>[] = [];
+  const inputListeners = new Set<() => void>();
 
   const ctx: SimContext<E> = {
     get nowMs() {
@@ -168,6 +174,11 @@ export function createSimulation<S, E, I, V>(
     send(input) {
       log.push({ tick, input });
       model.onInput?.(state, input, ctx);
+      for (const listener of inputListeners) listener();
+    },
+    onInput(listener) {
+      inputListeners.add(listener);
+      return () => inputListeners.delete(listener);
     },
     snapshot() {
       return model.snapshot(state, ctx);

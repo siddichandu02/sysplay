@@ -15,7 +15,11 @@ export interface Steppable<V> {
   tick(): void;
   /** Current state, safe to keep. */
   snapshot(): V;
-  readonly sim: { reset(): void };
+  readonly sim: {
+    reset(): void;
+    /** Calls `listener` after every learner input. */
+    onInput(listener: () => void): void;
+  };
 }
 
 /** A running model plus what the renderer needs to interpolate it. */
@@ -25,6 +29,8 @@ export interface SimRun<M extends Steppable<V>, V> {
   /**
    * The previous and current snapshots. Before the first tick both are the
    * starting state, so a canvas scrolled into view draws the system at once.
+   * An input refreshes `current` straight away, so a change made while paused
+   * shows up without waiting for the next tick.
    */
   frames: { previous: V; current: V };
   /** One sim tick, keeping the previous snapshot for interpolation. */
@@ -66,5 +72,9 @@ export function createSimRun<M extends Steppable<V>, V>(
       },
     }),
   };
+  // `previous` stays, so whatever is moving holds its place between the ticks.
+  model.sim.onInput(() => {
+    run.frames = { previous: run.frames.previous, current: model.snapshot() };
+  });
   return run;
 }
