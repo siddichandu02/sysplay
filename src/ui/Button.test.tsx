@@ -13,15 +13,19 @@ it('is a real button that fires onClick', async () => {
   expect(onClick).toHaveBeenCalledOnce();
 });
 
-it('does nothing while disabled', async () => {
+it('does nothing while disabled, but keeps its focus', async () => {
   const onClick = vi.fn();
   render(
     <Button disabled onClick={onClick}>
       Reset
     </Button>,
   );
-  await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+  const button = screen.getByRole('button', { name: 'Reset' });
+  await userEvent.click(button);
+  await userEvent.keyboard('{Enter}');
   expect(onClick).not.toHaveBeenCalled();
+  expect(button).toHaveAttribute('aria-disabled', 'true');
+  expect(button).toHaveFocus();
 });
 
 it('keeps decorative icons out of the accessible name', () => {

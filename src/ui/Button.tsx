@@ -7,6 +7,10 @@
  *
  * Buttons lean slightly toward the cursor (magnetic hover) and sink when
  * pressed, both on springs from the motion tokens.
+ *
+ * A disabled button stays focusable (`aria-disabled`, not `disabled`). Many
+ * buttons switch themselves off when pressed, like "Crash the leader", and a
+ * natively disabled one would drop the keyboard user's focus on the floor.
  */
 import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
 import type { CSSProperties, ReactNode } from 'react';
@@ -56,7 +60,8 @@ export function Button({
   children,
   className = '',
   style,
-  disabled,
+  disabled = false,
+  onClick,
   ...rest
 }: ButtonProps) {
   const reduceMotion = useReducedMotion();
@@ -65,7 +70,12 @@ export function Button({
   return (
     <motion.button
       type="button"
-      disabled={disabled}
+      aria-disabled={disabled || undefined}
+      onClick={(event) => {
+        // Without the native attribute, a disabled submit button would still submit.
+        if (disabled) event.preventDefault();
+        else onClick?.(event);
+      }}
       {...magnet.handlers}
       whileTap={disabled ? undefined : { scale: PRESS_SCALE }}
       transition={motionFor('snappy', reduceMotion)}
@@ -77,7 +87,7 @@ export function Button({
           ...style,
         } as CSSProperties & typeof style
       }
-      className={`inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-medium tracking-[-0.005em] whitespace-nowrap transition-[background-color,border-color,box-shadow,color] duration-200 select-none disabled:cursor-not-allowed disabled:opacity-45 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full font-medium tracking-[-0.005em] whitespace-nowrap transition-[background-color,border-color,box-shadow,color] duration-200 select-none aria-disabled:cursor-not-allowed aria-disabled:opacity-45 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
       {...rest}
     >
       {icon && (
