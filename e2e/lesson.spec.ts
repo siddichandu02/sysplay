@@ -507,6 +507,73 @@ test('a second team can read the topic from its first message', async ({ page })
   await expect(hud(sandbox).getByText(/shipping never noticed/)).toBeVisible({ timeout: 30_000 });
 });
 
+test('the server buttons know their limit while the scene is off screen', async ({ page }) => {
+  await page.goto('./#/learn/sharding');
+  const sandbox = page.getByRole('region', { name: 'Sharding sandbox' });
+  const add = sandbox.getByRole('button', { name: 'Add a server' });
+  await add.scrollIntoViewIfNeeded();
+  // Asleep or paused, the scene sends no reports that could update the button.
+  await page.evaluate('document.activeElement?.blur()');
+  await page.keyboard.press('Space');
+  await expect(sandbox.getByRole('button', { name: 'Play simulation' })).toBeAttached();
+  for (let i = 0; i < 6 && (await add.isEnabled()); i += 1) await add.click();
+  await expect(add).toBeDisabled();
+});
+
+test('checking the list keeps every payment at one charge through crashes', async ({ page }) => {
+  await page.goto('./#/learn/kafka-delivery');
+  await page.getByRole('button', { name: 'Start: Every payment once' }).click();
+  const sandbox = page.getByRole('region', { name: 'Kafka delivery sandbox' });
+  const canvas = sandbox.locator('canvas');
+  await fastForward(sandbox);
+
+  /** Presses a button once the group is calm again, then looks at the scene so it goes on. */
+  const press = async (name: string) => {
+    await canvas.scrollIntoViewIfNeeded();
+    const button = sandbox.getByRole('button', { name, exact: true });
+    await expect(button).toBeEnabled({ timeout: 20_000 });
+    await button.click();
+    await expect(button).toBeDisabled();
+    await canvas.scrollIntoViewIfNeeded();
+  };
+
+  await press('Crash one');
+  await expect(hud(sandbox).getByText(/so it was charged again/)).toBeVisible({ timeout: 20_000 });
+
+  await sandbox.getByRole('switch', { name: 'Check the list of charges first' }).click();
+  for (let crash = 1; crash <= 3; crash += 1) {
+    await press('Start one');
+    await press('Crash one');
+    const note = crash < 3 ? `${crash} of 3 without harm` : 'charged exactly once';
+    await expect(hud(sandbox).getByText(new RegExp(note))).toBeVisible({ timeout: 20_000 });
+  }
+});
+
+test('a handover can leave most partitions running', async ({ page }) => {
+  await page.goto('./#/learn/kafka-delivery');
+  await page.getByRole('button', { name: 'Start: Keep reading' }).click();
+  const sandbox = page.getByRole('region', { name: 'Kafka delivery sandbox' });
+  const canvas = sandbox.locator('canvas');
+  await fastForward(sandbox);
+
+  await sandbox.getByRole('button', { name: 'Start one', exact: true }).click();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/All 6 stood still/)).toBeVisible({ timeout: 20_000 });
+
+  const style = sandbox.getByRole('radiogroup', { name: 'When partitions are handed out again' });
+  await style.getByRole('radio', { name: 'Stop everybody' }).focus();
+  await page.keyboard.press('ArrowDown');
+  for (const [at, name] of ['Stop one', 'Start one', 'Stop one'].entries()) {
+    await canvas.scrollIntoViewIfNeeded();
+    const button = sandbox.getByRole('button', { name, exact: true });
+    await expect(button).toBeEnabled({ timeout: 20_000 });
+    await button.click();
+    await canvas.scrollIntoViewIfNeeded();
+    const note = at < 2 ? `${at + 1} of 3 changes were smooth` : 'most partitions never noticed';
+    await expect(hud(sandbox).getByText(new RegExp(note))).toBeVisible({ timeout: 20_000 });
+  }
+});
+
 /** Every lesson and the name of its sandbox. Update when a lesson is added. */
 const SANDBOXES = [
   { path: 'first-system', sandbox: 'First system sandbox' },
@@ -519,6 +586,7 @@ const SANDBOXES = [
   { path: 'replication', sandbox: 'Replication sandbox' },
   { path: 'sharding', sandbox: 'Sharding sandbox' },
   { path: 'kafka-basics', sandbox: 'Kafka sandbox' },
+  { path: 'kafka-delivery', sandbox: 'Kafka delivery sandbox' },
 ] as const;
 
 for (const { path, sandbox: name } of SANDBOXES) {
