@@ -401,6 +401,55 @@ test('waiting for a follower keeps saved writes through a leader crash', async (
   await expect(sandbox.getByRole('button', { name: 'Bring it back' })).toBeAttached();
 });
 
+test('a ring makes room for a server without moving most keys', async ({ page }) => {
+  await page.goto('./#/learn/sharding');
+  await page.getByRole('button', { name: 'Start: Make room' }).click();
+  const sandbox = page.getByRole('region', { name: 'Sharding sandbox' });
+  await fastForward(sandbox);
+
+  const add = sandbox.getByRole('button', { name: 'Add a server' });
+  await add.click();
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/keys had to move/)).toBeVisible();
+
+  const points = sandbox.getByRole('slider', { name: 'Points per server' });
+  const rule = sandbox.getByRole('radiogroup', { name: 'Which server gets a key' });
+  await expect(points).toBeDisabled();
+  await rule.getByRole('radio', { name: 'Remainder' }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(rule.getByRole('radio', { name: 'Hash ring' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await expect(points).toBeEnabled();
+  await add.click();
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/all of them to the new server/)).toBeVisible({
+    timeout: 30_000,
+  });
+  // Six servers are all there are.
+  await expect(add).toBeDisabled();
+});
+
+test('a viral key is calmed by sharing it, not by more servers', async ({ page }) => {
+  await page.goto('./#/learn/sharding');
+  await page.getByRole('button', { name: 'Start: Gone viral' }).click();
+  const sandbox = page.getByRole('region', { name: 'Sharding sandbox' });
+  await fastForward(sandbox);
+
+  await sandbox.getByRole('switch', { name: 'One key goes viral' }).click();
+  await sandbox.getByRole('button', { name: 'Add a server' }).click();
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/only moves the problem/)).toBeVisible();
+
+  await sandbox.getByRole('slider', { name: 'Keep the viral key on' }).focus();
+  await page.keyboard.press('End');
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/4 servers share the viral key/)).toBeVisible({
+    timeout: 30_000,
+  });
+});
+
 /** Every lesson and the name of its sandbox. Update when a lesson is added. */
 const SANDBOXES = [
   { path: 'first-system', sandbox: 'First system sandbox' },
@@ -411,6 +460,7 @@ const SANDBOXES = [
   { path: 'database-indexes', sandbox: 'Index sandbox' },
   { path: 'lsm-trees', sandbox: 'LSM tree sandbox' },
   { path: 'replication', sandbox: 'Replication sandbox' },
+  { path: 'sharding', sandbox: 'Sharding sandbox' },
 ] as const;
 
 for (const { path, sandbox: name } of SANDBOXES) {
