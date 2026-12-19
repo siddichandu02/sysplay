@@ -9,9 +9,16 @@ import { Burst } from '../ui/Burst';
 import { motionFor } from '../ui/motion';
 import { ProgressRing } from '../ui/ProgressRing';
 import { useActiveChallenge } from './challengeContext';
+import { wordsOf } from './useCalmText';
+
+/** Props for {@link ChallengeHud}. */
+export interface ChallengeHudProps {
+  /** Runs after the learner stops the challenge, e.g. to give focus a new home. */
+  onClose?: () => void;
+}
 
 /** Shows the active challenge, if any. Renders nothing during free play. */
-export function ChallengeHud() {
+export function ChallengeHud({ onClose }: ChallengeHudProps) {
   const challenge = useActiveChallenge();
   const reduceMotion = useReducedMotion();
   const spring = motionFor('gentle', reduceMotion);
@@ -39,13 +46,15 @@ export function ChallengeHud() {
             <span className="block truncate text-sm font-semibold text-ink">{challenge.title}</span>
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
-                key={challenge.status.note}
+                // Keyed by its words: a number counting up changes in place, only a new
+                // sentence crossfades. Otherwise a running count would flicker.
+                key={wordsOf(challenge.status.note)}
                 initial={{ opacity: 0, y: reduceMotion ? 0 : 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: reduceMotion ? 0 : -6 }}
                 transition={spring}
                 // Notes carry the hints, so long ones wrap rather than being cut short.
-                className="mt-0.5 block text-xs text-pretty text-mist"
+                className="mt-0.5 block text-xs text-pretty text-mist tabular"
               >
                 {challenge.status.note}
               </motion.span>
@@ -53,7 +62,10 @@ export function ChallengeHud() {
           </span>
           <button
             type="button"
-            onClick={challenge.stop}
+            onClick={() => {
+              challenge.stop();
+              onClose?.();
+            }}
             aria-label={challenge.status.done ? 'Close challenge' : 'Stop challenge'}
             className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-mist transition-colors duration-200 hover:bg-surface-hover hover:text-ink"
           >
