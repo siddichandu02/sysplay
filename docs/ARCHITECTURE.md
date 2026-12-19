@@ -4,18 +4,18 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 
 ## Folder map
 
-| Path              | What lives there                                                                                                                                                            |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`      | Route-level pages                                                                                                                                                           |
-| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                                                |
-| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                                                        |
-| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                                                |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`, `kafkaTopic`) |
-| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                                                  |
-| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                                              |
-| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                                            |
-| `e2e/`            | Playwright tests, run against the production build                                                                                                                          |
-| `scripts/`        | Build and deploy helpers                                                                                                                                                    |
+| Path              | What lives there                                                                                                                                                                             |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`      | Route-level pages                                                                                                                                                                            |
+| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                                                                 |
+| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                                                                         |
+| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                                                                 |
+| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`, `kafkaTopic`, `consumerGroup`) |
+| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                                                                   |
+| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                                                               |
+| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                                                             |
+| `e2e/`            | Playwright tests, run against the production build                                                                                                                                           |
+| `scripts/`        | Build and deploy helpers                                                                                                                                                                     |
 
 ## Design system (`src/ui/`)
 
@@ -181,6 +181,17 @@ team only makes the message under way start over. `handledSteps` remembers which
 the shipping team has seen; a step that comes before an earlier one is a mix-up. Reading something
 again never counts as one. The reports team is a second group and shares nothing but the logs.
 
+`src/sim/models/consumerGroup.ts` drives the Kafka delivery lesson, which is about what `kafkaTopic`
+leaves out: saved offsets, crashes and handovers. A partition has a `position` (where its consumer is)
+and a `saved` offset, and whoever takes over after a crash starts at `saved`. A payment counts how
+often it was charged, so being charged twice or missed is a fact in the log and not a flag. A crash
+or freeze is asked for first and strikes at the worst moment, between the charge and the save, which
+makes it behave the same for every seed. It is noticed after `timeoutMs`; then `startHandover` pauses
+partitions (all of them, or only those `plan` gives to somebody else) and `finishHandover` deals them
+out. A partition is `lost` when its consumer was given up on: that consumer may still finish what it
+had in hand once it wakes up, but its save is refused. While anything is going on the group isn't
+`calm` and ignores further starts, stops, crashes and freezes.
+
 `createSimRun` (`src/render/simRun.ts`) listens to `sim.onInput` and takes a fresh snapshot after
 every input, so a change made while paused shows at once.
 
@@ -306,6 +317,12 @@ bars under the columns, exactly as wide as the partitions they read, so a change
 splitting and merging, and an idle consumer visibly has no column. Tiles are colored by order and
 carry its number and step; in narrow columns four pips replace the word. Mix-ups are dashed as well
 as red.
+
+The group scene draws the Kafka delivery lesson as a tape deck. Every partition is a tape running to
+the left under a read head that never moves, so what waits is always right of it. The bookmark is
+pinned to the tape, and the stretch between pin and head is tinted: behind the head a crash would
+repeat it, ahead of it a crash would skip it. A takeover winds the tape to the pin. Tapes and links
+wear the color of their consumer, and links swing over when a partition changes hands.
 
 ## Lessons (`src/lessons/`)
 

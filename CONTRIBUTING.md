@@ -55,7 +55,8 @@ A lesson is one folder under `src/lessons/` plus one line in `src/lessons/regist
 `src/lessons/first-system/` is the smallest complete example; copy it and change things.
 `src/lessons/load-balancing/`, `src/lessons/caching/`, `src/lessons/rate-limiting/`,
 `src/lessons/queues/`, `src/lessons/database-indexes/`, `src/lessons/lsm-trees/`,
-`src/lessons/replication/`, `src/lessons/sharding/` and `src/lessons/kafka-basics/` are fuller ones, with their own models and a tracker that turns snapshots into metrics (`tracker.ts`, unit tested).
+`src/lessons/replication/`, `src/lessons/sharding/`, `src/lessons/kafka-basics/` and
+`src/lessons/kafka-delivery/` are fuller ones, with their own models and a tracker that turns snapshots into metrics (`tracker.ts`, unit tested).
 
 1. **Model the concept.** Write a model for the engine in `src/sim/models/` (see
    `miniCluster.ts` or `loadBalancer.ts`) with unit tests, including a replay test. Skip this if an existing model
