@@ -9,6 +9,7 @@
 import { caching } from './caching';
 import { databaseIndexes } from './database-indexes';
 import { firstSystem } from './first-system';
+import { kafkaBasics } from './kafka-basics';
 import { loadBalancing } from './load-balancing';
 import { lsmTrees } from './lsm-trees';
 import { queues } from './queues';
@@ -28,6 +29,7 @@ export const LESSONS: readonly LessonEntry[] = [
   lsmTrees,
   replication,
   sharding,
+  kafkaBasics,
 ];
 
 /** The lesson with this id, or undefined. */
