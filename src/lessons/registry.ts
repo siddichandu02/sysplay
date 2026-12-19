@@ -10,6 +10,7 @@ import { caching } from './caching';
 import { databaseIndexes } from './database-indexes';
 import { firstSystem } from './first-system';
 import { kafkaBasics } from './kafka-basics';
+import { kafkaDelivery } from './kafka-delivery';
 import { loadBalancing } from './load-balancing';
 import { lsmTrees } from './lsm-trees';
 import { queues } from './queues';
@@ -30,6 +31,7 @@ export const LESSONS: readonly LessonEntry[] = [
   replication,
   sharding,
   kafkaBasics,
+  kafkaDelivery,
 ];
 
 /** The lesson with this id, or undefined. */
