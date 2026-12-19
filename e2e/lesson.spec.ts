@@ -395,3 +395,69 @@ test('waiting for a follower keeps saved writes through a leader crash', async (
   await back.click();
   await expect(sandbox.getByRole('button', { name: 'Bring it back' })).toBeAttached();
 });
+
+/** Every lesson and the name of its sandbox. Update when a lesson is added. */
+const SANDBOXES = [
+  { path: 'first-system', sandbox: 'First system sandbox' },
+  { path: 'load-balancing', sandbox: 'Load balancer sandbox' },
+  { path: 'caching', sandbox: 'Cache sandbox' },
+  { path: 'rate-limiting', sandbox: 'Rate limiter sandbox' },
+  { path: 'queues', sandbox: 'Queue sandbox' },
+  { path: 'database-indexes', sandbox: 'Index sandbox' },
+  { path: 'lsm-trees', sandbox: 'LSM tree sandbox' },
+  { path: 'replication', sandbox: 'Replication sandbox' },
+] as const;
+
+for (const { path, sandbox: name } of SANDBOXES) {
+  test(`starting a challenge in ${path} brings the keyboard to the sandbox`, async ({ page }) => {
+    await page.goto(`./#/learn/${path}`);
+    await page
+      .getByRole('button', { name: /^Start: / })
+      .first()
+      .press('Enter');
+    const sandbox = page.getByRole('region', { name });
+    await expect(sandbox).toBeFocused();
+    // The time shortcuts work straight away, and the next Tab is inside the sandbox.
+    await page.keyboard.press('Space');
+    await expect(sandbox.getByRole('button', { name: 'Play simulation' })).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(sandbox.getByRole('button', { name: 'Stop challenge' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(sandbox).toBeFocused();
+    const overflow = await page.evaluate(
+      'document.documentElement.scrollWidth - document.documentElement.clientWidth',
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
+
+test('a change made while paused shows at once and keeps the focus', async ({ page }) => {
+  await page.goto('./#/learn/replication');
+  const sandbox = page.getByRole('region', { name: 'Replication sandbox' });
+  await sandbox.scrollIntoViewIfNeeded();
+  await sandbox.getByRole('button', { name: 'Pause simulation' }).click();
+
+  const crash = sandbox.getByRole('button', { name: 'Crash a follower' });
+  await crash.press('Enter');
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  // Nothing has ticked, yet the sandbox knows the server is down.
+  await expect(sandbox.getByRole('button', { name: 'Bring C back' })).toBeAttached();
+  await expect(sandbox.getByText(/Server C is down/)).toBeAttached();
+  await expect(crash).toBeDisabled();
+  await expect(crash).toBeFocused();
+  await expect(sandbox.getByRole('button', { name: 'Play simulation' })).toBeAttached();
+});
+
+test('the quiz can be taken with the keyboard alone', async ({ page }) => {
+  await page.goto('./#/learn/first-system');
+  await page.getByRole('button', { name: 'About 9 requests/s', exact: true }).press('Enter');
+  await expect(page.getByRole('button', { name: 'Next question' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Question 2 of 3')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 3, name: /./ }).and(page.locator(':focus')),
+  ).toBeVisible();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'Next question' })).toBeFocused();
+});
