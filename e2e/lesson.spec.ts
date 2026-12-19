@@ -15,6 +15,9 @@ async function fastForward(sandbox: Locator) {
   await expect(sandbox.getByRole('button', { name: /^Speed: 4 times speed/ })).toBeVisible();
 }
 
+/** The running challenge's card. Its note is also read out, so the text alone matches twice. */
+const hud = (sandbox: Locator) => sandbox.getByRole('group', { name: 'Running challenge' });
+
 test('lessons list opens a lesson with all four parts', async ({ page }) => {
   await page.goto('./#/learn');
   await expect(page).toHaveTitle('Lessons | SysPlay');
@@ -60,7 +63,7 @@ test('a challenge runs over the sandbox and is saved when met', async ({ page })
   await page.goto('./#/learn/first-system');
   await page.getByRole('button', { name: 'Start: Find the breaking point' }).click();
   const sandbox = page.getByRole('region', { name: 'First system sandbox' });
-  await expect(sandbox.getByText('Find the breaking point')).toBeVisible();
+  await expect(hud(sandbox).getByText('Find the breaking point')).toBeVisible();
   await fastForward(sandbox);
 
   // Flood three servers; drops follow within a few seconds.
@@ -68,7 +71,7 @@ test('a challenge runs over the sandbox and is saved when met', async ({ page })
   await traffic.focus();
   await page.keyboard.press('End');
   // The sim only runs at frame rate, so on a busy machine the first drop can take a while.
-  await expect(sandbox.getByText(/^Found it/)).toBeVisible({ timeout: 30_000 });
+  await expect(hud(sandbox).getByText(/^Found it/)).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole('region', { name: 'Notifications' })).toContainText(
     'Challenge complete',
   );
@@ -176,12 +179,14 @@ test('coalescing gets the caching stampede challenge done', async ({ page }) => 
     await sandbox.locator('canvas').scrollIntoViewIfNeeded();
     // Notes crossfade, so the previous one or two can still be on the page.
     await expect(
-      sandbox.getByText(/Cache restarted|every key fetched once|nothing wasted/).first(),
+      hud(sandbox)
+        .getByText(/Cache restarted|every key fetched once|nothing wasted/)
+        .first(),
     ).toBeVisible({
       timeout: 2000,
     });
   }).toPass({ timeout: 45_000 });
-  await expect(sandbox.getByText('Cold cache, heavy traffic, nothing wasted.')).toBeVisible({
+  await expect(hud(sandbox).getByText('Cold cache, heavy traffic, nothing wasted.')).toBeVisible({
     timeout: 30_000,
   });
 });
@@ -247,7 +252,7 @@ test('more consumers get the clear the rush challenge done', async ({ page }) =>
   await page.keyboard.press('End');
   await sandbox.getByRole('button', { name: 'Send a rush' }).click();
   await sandbox.locator('canvas').scrollIntoViewIfNeeded();
-  await expect(sandbox.getByText(/^All 30 finished in/)).toBeVisible({ timeout: 30_000 });
+  await expect(hud(sandbox).getByText(/^All 30 finished in/)).toBeVisible({ timeout: 30_000 });
 });
 
 test('a sliding window gets the hold the line challenge done', async ({ page }) => {
@@ -265,9 +270,9 @@ test('a sliding window gets the hold the line challenge done', async ({ page }) 
   );
   await sandbox.getByRole('button', { name: 'Burst at the window edge' }).click();
   await sandbox.locator('canvas').scrollIntoViewIfNeeded();
-  await expect(sandbox.getByText('Never more than 10 in any second, edge or no edge.')).toBeVisible(
-    { timeout: 30_000 },
-  );
+  await expect(
+    hud(sandbox).getByText('Never more than 10 in any second, edge or no edge.'),
+  ).toBeVisible({ timeout: 30_000 });
 });
 
 test('index sandbox adds rows until the table is full', async ({ page }) => {
@@ -295,7 +300,7 @@ test('a wide query gets the make the index lose challenge done', async ({ page }
   await sandbox.getByRole('slider', { name: 'Rows the query finds' }).focus();
   await page.keyboard.press('End');
   await sandbox.locator('canvas').scrollIntoViewIfNeeded();
-  await expect(sandbox.getByText(/Fetching rows one by one added up/)).toBeVisible({
+  await expect(hud(sandbox).getByText(/Fetching rows one by one added up/)).toBeVisible({
     timeout: 30_000,
   });
   // A long note has to wrap; it must never make the page scroll sideways on a phone.
@@ -319,10 +324,10 @@ test('a crash without the log gets the make a crash hurt challenge done', async 
   // Memory may still be flushed right before the click; then wait for it to fill and crash again.
   await expect(async () => {
     await sandbox.locator('canvas').scrollIntoViewIfNeeded();
-    await expect(sandbox.getByText(/Crash it now/)).toBeVisible({ timeout: 15_000 });
+    await expect(hud(sandbox).getByText(/Crash it now/)).toBeVisible({ timeout: 15_000 });
     await sandbox.getByRole('button', { name: 'Crash the server' }).click();
     await sandbox.locator('canvas').scrollIntoViewIfNeeded();
-    await expect(sandbox.getByText(/values gone\. They were only in memory/)).toBeVisible();
+    await expect(hud(sandbox).getByText(/values gone\. They were only in memory/)).toBeVisible();
   }).toPass();
 });
 
@@ -343,7 +348,7 @@ test('Bloom filters rule out a pile of tables', async ({ page }) => {
   await expect(sandbox.getByRole('slider', { name: 'Tables it takes to merge' })).toBeDisabled();
   await sandbox.getByRole('switch', { name: 'Bloom filters' }).click();
   await sandbox.locator('canvas').scrollIntoViewIfNeeded();
-  await expect(sandbox.getByText(/tables ruled out with/)).toBeVisible({ timeout: 30_000 });
+  await expect(hud(sandbox).getByText(/tables ruled out with/)).toBeVisible({ timeout: 30_000 });
 });
 
 test('reading from followers that have the write gets the find your own writes challenge done', async ({
@@ -361,7 +366,7 @@ test('reading from followers that have the write gets the find your own writes c
     reads.getByRole('radio', { name: 'Followers that have your write' }),
   ).toHaveAttribute('aria-checked', 'true');
   await sandbox.locator('canvas').scrollIntoViewIfNeeded();
-  await expect(sandbox.getByText(/12 reads, all fresh/)).toBeVisible({ timeout: 30_000 });
+  await expect(hud(sandbox).getByText(/12 reads, all fresh/)).toBeVisible({ timeout: 30_000 });
 });
 
 test('waiting for a follower keeps saved writes through a leader crash', async ({ page }) => {
@@ -387,7 +392,7 @@ test('waiting for a follower keeps saved writes through a leader crash', async (
   });
   await sandbox.getByRole('button', { name: 'Crash the leader' }).click();
   await sandbox.locator('canvas').scrollIntoViewIfNeeded();
-  await expect(sandbox.getByText(/nobody had been told they were saved/)).toBeVisible({
+  await expect(hud(sandbox).getByText(/nobody had been told they were saved/)).toBeVisible({
     timeout: 30_000,
   });
 
@@ -417,6 +422,8 @@ for (const { path, sandbox: name } of SANDBOXES) {
       .press('Enter');
     const sandbox = page.getByRole('region', { name });
     await expect(sandbox).toBeFocused();
+    // The page scrolls up to it too. A cut off scroll would leave the sim asleep off screen.
+    await expect(sandbox.locator('canvas')).toBeInViewport({ ratio: 0.5 });
     // The time shortcuts work straight away, and the next Tab is inside the sandbox.
     await page.keyboard.press('Space');
     await expect(sandbox.getByRole('button', { name: 'Play simulation' })).toBeVisible();
