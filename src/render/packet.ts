@@ -54,12 +54,23 @@ export function drawTravelling(
   color: string,
   size = 1,
 ): void {
+  drawTravellingOn(ctx, (t) => bezierPoint(curve, t), progress, color, size);
+}
+
+/** Like {@link drawTravelling}, for a path that isn't a bezier: `pointAt` maps 0..1 to a place. */
+export function drawTravellingOn(
+  ctx: CanvasRenderingContext2D,
+  pointAt: (t: number) => Point,
+  progress: number,
+  color: string,
+  size = 1,
+): void {
   ctx.fillStyle = color;
   ctx.shadowColor = color;
   for (let dot = TRAIL_DOTS; dot >= 0; dot -= 1) {
     const t = progress - dot * TRAIL_GAP;
     if (t < 0) continue;
-    const point = bezierPoint(curve, travelEase(t));
+    const point = pointAt(travelEase(t));
     const strength = 1 - dot / (TRAIL_DOTS + 1);
     ctx.globalAlpha = strength * Math.min(1, progress / FADE_IN_SPAN);
     ctx.shadowBlur = dot === 0 ? HEAD_GLOW : 0;
