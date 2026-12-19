@@ -450,6 +450,63 @@ test('a viral key is calmed by sharing it, not by more servers', async ({ page }
   });
 });
 
+test('a key puts orders back in order', async ({ page }) => {
+  await page.goto('./#/learn/kafka-basics');
+  await page.getByRole('button', { name: 'Start: First things first' }).click();
+  const sandbox = page.getByRole('region', { name: 'Kafka sandbox' });
+  await fastForward(sandbox);
+  await expect(hud(sandbox).getByText(/What has to stay together/)).toBeVisible();
+
+  const route = sandbox.getByRole('radiogroup', { name: 'Where a message goes' });
+  await route.getByRole('radio', { name: 'Any partition' }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(route.getByRole('radio', { name: 'By order number' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/Every order was placed, paid, packed/)).toBeVisible({
+    timeout: 30_000,
+  });
+});
+
+test('a rush needs partitions as well as consumers', async ({ page }) => {
+  await page.goto('./#/learn/kafka-basics');
+  await page.getByRole('button', { name: 'Start: Rush hour' }).click();
+  const sandbox = page.getByRole('region', { name: 'Kafka sandbox' });
+  await fastForward(sandbox);
+
+  await sandbox.getByRole('slider', { name: 'Shipping team' }).focus();
+  await page.keyboard.press('End');
+  await sandbox.getByRole('slider', { name: 'Messages' }).focus();
+  for (let i = 0; i < 8; i += 1) await page.keyboard.press('ArrowRight');
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/3 consumers with nothing to do/)).toBeVisible();
+
+  const add = sandbox.getByRole('button', { name: 'Add a partition' });
+  for (let i = 0; i < 3; i += 1) await add.click();
+  await expect(add).toBeDisabled();
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/6 consumers busy on 6 partitions/)).toBeVisible({
+    timeout: 45_000,
+  });
+});
+
+test('a second team can read the topic from its first message', async ({ page }) => {
+  await page.goto('./#/learn/kafka-basics');
+  await page.getByRole('button', { name: 'Start: Nothing missed' }).click();
+  const sandbox = page.getByRole('region', { name: 'Kafka sandbox' });
+  await fastForward(sandbox);
+
+  const reports = sandbox.getByRole('radiogroup', { name: 'A second team, reports' });
+  await reports.getByRole('radio', { name: 'Start at the end' }).click();
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/They are still in the topic/)).toBeVisible();
+  await reports.getByRole('radio', { name: 'Start at the beginning' }).click();
+  await sandbox.locator('canvas').scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/shipping never noticed/)).toBeVisible({ timeout: 30_000 });
+});
+
 /** Every lesson and the name of its sandbox. Update when a lesson is added. */
 const SANDBOXES = [
   { path: 'first-system', sandbox: 'First system sandbox' },
@@ -461,6 +518,7 @@ const SANDBOXES = [
   { path: 'lsm-trees', sandbox: 'LSM tree sandbox' },
   { path: 'replication', sandbox: 'Replication sandbox' },
   { path: 'sharding', sandbox: 'Sharding sandbox' },
+  { path: 'kafka-basics', sandbox: 'Kafka sandbox' },
 ] as const;
 
 for (const { path, sandbox: name } of SANDBOXES) {
