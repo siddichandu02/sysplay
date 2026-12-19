@@ -126,6 +126,14 @@ export default function ReplicationSandbox({ report }: SandboxProps<ReplicaMetri
     setSettings((current) => ({ ...current, ...next }));
   }
 
+  /** Changes the servers, and lets the buttons know at once. */
+  function act(input: () => void) {
+    input();
+    // On phones the scene is off screen and asleep while the panel is in use,
+    // so the buttons can't wait for the next report.
+    setLatest(run.frames.current);
+  }
+
   const { down, leader, leaderless } = shown;
   const leaderReads = shown.results.filter(({ byLeader }) => byLeader).length;
   // The far follower is the one to lose: it shows what waiting for everyone means.
@@ -144,16 +152,24 @@ export default function ReplicationSandbox({ report }: SandboxProps<ReplicaMetri
           <div className="grid gap-2.5">
             <p className="text-sm font-medium text-ink">Make something happen</p>
             <div className="flex flex-wrap gap-2">
-              <Button size="sm" disabled={down !== null} onClick={() => run.model.crash(leader)}>
+              <Button
+                size="sm"
+                disabled={down !== null}
+                onClick={() => act(() => run.model.crash(leader))}
+              >
                 Crash the leader
               </Button>
-              <Button size="sm" disabled={down !== null} onClick={() => run.model.crash(follower)}>
+              <Button
+                size="sm"
+                disabled={down !== null}
+                onClick={() => act(() => run.model.crash(follower))}
+              >
                 Crash a follower
               </Button>
               <Button
                 size="sm"
                 disabled={down === null || leaderless}
-                onClick={() => run.model.restart()}
+                onClick={() => act(() => run.model.restart())}
               >
                 {down === null ? 'Bring it back' : `Bring ${SERVER_NAMES[down]} back`}
               </Button>

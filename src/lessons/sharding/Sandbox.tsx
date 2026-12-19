@@ -121,6 +121,14 @@ export default function ShardingSandbox({ report }: SandboxProps<ShardMetrics>) 
     setSettings((current) => ({ ...current, ...next }));
   }
 
+  /** Changes the servers, and lets the buttons know at once. */
+  function act(input: () => void) {
+    input();
+    // On phones the scene is off screen and asleep while the panel is in use,
+    // so the buttons can't wait for the next report.
+    setLatest(run.frames.current);
+  }
+
   return (
     <SandboxFrame
       label="Sharding sandbox"
@@ -137,14 +145,14 @@ export default function ShardingSandbox({ report }: SandboxProps<ShardMetrics>) 
               <Button
                 size="sm"
                 disabled={shown.activeCount >= MAX_SHARDS}
-                onClick={() => run.model.addServer()}
+                onClick={() => act(() => run.model.addServer())}
               >
                 Add a server
               </Button>
               <Button
                 size="sm"
                 disabled={shown.activeCount <= MIN_SHARDS}
-                onClick={() => run.model.removeServer()}
+                onClick={() => act(() => run.model.removeServer())}
               >
                 Remove a server
               </Button>
