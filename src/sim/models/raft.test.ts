@@ -8,6 +8,7 @@ import {
   RAFT_SERVERS,
   type RaftCluster,
   type RaftSnapshot,
+  SETTLE_MS,
 } from './raft';
 
 const SEEDS = [1, 7, 11, 23, 42, 99];
@@ -110,6 +111,29 @@ describe('losing the leader', () => {
     until(cluster, ({ formerLeader }) => formerLeader === null);
     cluster.sim.runFor(5000);
     expect(cluster.snapshot()).toMatchObject({ leader, term, needless: 0 });
+  });
+});
+
+describe('quick replacements', () => {
+  // A seed whose first two elections go through without a split vote.
+  const quick = { seed: 23, waitMs: 1500, spreadMs: 2000 };
+
+  it('count once the new leader has settled', () => {
+    const cluster = createRaftCluster(quick);
+    until(cluster, hasLeader);
+    cluster.crashLeader();
+    expect(until(cluster, hasLeader)).toMatchObject({ settling: true, quickInRow: 0 });
+    cluster.sim.runFor(SETTLE_MS + 50);
+    expect(cluster.snapshot()).toMatchObject({ settling: false, quickInRow: 1 });
+  });
+
+  it('do not count when the new leader goes before that', () => {
+    const cluster = createRaftCluster(quick);
+    until(cluster, hasLeader);
+    cluster.crashLeader();
+    until(cluster, hasLeader);
+    cluster.crashLeader();
+    expect(cluster.snapshot()).toMatchObject({ settling: false, quickInRow: 0 });
   });
 });
 

@@ -35,6 +35,8 @@ export const MAX_SPREAD_MS = 4000;
 export const HEARTBEAT_RANGE_MS = [500, 3000] as const;
 /** Replacing a lost leader within this time counts as quick. */
 export const QUICK_MS = 4000;
+/** A new leader has to hold on this long before its election counts as a good one. */
+export const SETTLE_MS = 3000;
 
 export type RaftRole = 'follower' | 'candidate' | 'leader';
 /** `frozen` stands still and forgets nothing, not even that it was the leader. */
@@ -111,8 +113,13 @@ export interface RaftSnapshot {
   readonly lastOutage: OutageReport | null;
   /** Elections that were started although the leader was fine. */
   readonly needless: number;
-  /** Lost leaders replaced within {@link QUICK_MS} in a row, without a needless election. */
+  /**
+   * Lost leaders replaced within {@link QUICK_MS} in a row, without a needless
+   * election. Each one counts once the new leader has settled.
+   */
   readonly quickInRow: number;
+  /** The last one was quick, and the new leader still has to settle. */
+  readonly settling: boolean;
 }
 
 /** Tunable numbers. Every field has a default chosen to teach well. */
@@ -183,12 +190,15 @@ interface RaftState {
   splits: number;
   needless: number;
   quickInRow: number;
+  /** The event that counts a quick replacement, unless something comes first. */
+  settling: EventId | null;
 }
 
 type RaftEvent =
   | { type: 'timeout'; server: number; atMs: number }
   | { type: 'beat'; server: number; atMs: number }
-  | { type: 'deliver'; message: number; atMs: number };
+  | { type: 'deliver'; message: number; atMs: number }
+  | { type: 'settled'; atMs: number };
 
 /** What the learner can do. */
 export type RaftInput =
@@ -322,7 +332,12 @@ function win(state: RaftState, server: Server, atMs: number, ctx: Ctx): void {
     const { sinceMs, splits, stuck, lost } = outage;
     const ms = atMs - sinceMs;
     state.lastOutage = { ms, splits, stuck, running: runningOf(state).length };
-    if (lost) state.quickInRow = ms <= QUICK_MS ? state.quickInRow + 1 : 0;
+    if (lost && ms <= QUICK_MS) {
+      const settledMs = atMs + SETTLE_MS;
+      state.settling = ctx.scheduleAt(settledMs, { type: 'settled', atMs: settledMs });
+    } else if (lost) {
+      state.quickInRow = 0;
+    }
   }
   beat(state, server, atMs, ctx);
 }
@@ -362,9 +377,14 @@ function deliver(state: RaftState, message: Message, atMs: number, ctx: Ctx): vo
 }
 
 /** Keeps the record of time without a leader in step with the servers. */
-function checkOutage(state: RaftState, atMs: number, lost = false): void {
-  if (leaderOf(state)) state.outage = null;
-  else state.outage ??= { sinceMs: atMs, lost, splits: 0, stuck: false, failed: null };
+function checkOutage(state: RaftState, atMs: number, ctx: Ctx, lost = false): void {
+  if (leaderOf(state)) {
+    state.outage = null;
+    return;
+  }
+  state.outage ??= { sinceMs: atMs, lost, splits: 0, stuck: false, failed: null };
+  if (state.settling !== null) ctx.cancel(state.settling);
+  state.settling = null;
 }
 
 /** Stops a server for now: `down` loses what it was doing, `frozen` doesn't. */
@@ -380,7 +400,7 @@ function stop(state: RaftState, server: Server, how: 'down' | 'frozen', ctx: Ctx
     server.role = 'follower';
     server.votes = new Set();
   }
-  checkOutage(state, ctx.nowMs, wasLeader);
+  checkOutage(state, ctx.nowMs, ctx, wasLeader);
 }
 
 /** Starts a server again. Its term and its vote were on disk, so it still has them. */
@@ -416,9 +436,10 @@ const model = (config: RaftConfig): SimModel<RaftState, RaftEvent, RaftInput, Ra
       splits: 0,
       needless: 0,
       quickInRow: 0,
+      settling: null,
     };
     for (const server of state.servers) startTimer(state, server, 0, ctx);
-    checkOutage(state, 0);
+    checkOutage(state, 0, ctx);
     return state;
   },
 
@@ -437,8 +458,12 @@ const model = (config: RaftConfig): SimModel<RaftState, RaftEvent, RaftInput, Ra
         if (message) deliver(state, message, atMs, ctx);
         break;
       }
+      case 'settled':
+        state.settling = null;
+        state.quickInRow += 1;
+        break;
     }
-    checkOutage(state, atMs);
+    checkOutage(state, atMs, ctx);
   },
 
   onInput(state, input, ctx) {
@@ -477,7 +502,7 @@ const model = (config: RaftConfig): SimModel<RaftState, RaftEvent, RaftInput, Ra
       case 'bring-back': {
         const server = state.servers.find(({ state: now }) => now !== 'up');
         if (server) bringBack(state, server, ctx);
-        checkOutage(state, ctx.nowMs);
+        checkOutage(state, ctx.nowMs, ctx);
         return;
       }
     }
@@ -521,6 +546,7 @@ const model = (config: RaftConfig): SimModel<RaftState, RaftEvent, RaftInput, Ra
       lastOutage: state.lastOutage,
       needless: state.needless,
       quickInRow: state.quickInRow,
+      settling: state.settling !== null,
     };
   },
 });
