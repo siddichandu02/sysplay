@@ -4,18 +4,18 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 
 ## Folder map
 
-| Path              | What lives there                                                                                                                                                                                     |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`      | Route-level pages                                                                                                                                                                                    |
-| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                                                                         |
-| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                                                                                 |
-| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                                                                         |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`, `kafkaTopic`, `consumerGroup`, `raft`) |
-| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                                                                           |
-| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                                                                       |
-| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                                                                     |
-| `e2e/`            | Playwright tests, run against the production build                                                                                                                                                   |
-| `scripts/`        | Build and deploy helpers                                                                                                                                                                             |
+| Path              | What lives there                                                                                                                                                                                                |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`      | Route-level pages                                                                                                                                                                                               |
+| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                                                                                    |
+| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                                                                                            |
+| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                                                                                    |
+| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`, `kafkaTopic`, `consumerGroup`, `raft`, `raftLog`) |
+| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                                                                                      |
+| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                                                                                  |
+| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                                                                                |
+| `e2e/`            | Playwright tests, run against the production build                                                                                                                                                              |
+| `scripts/`        | Build and deploy helpers                                                                                                                                                                                        |
 
 ## Design system (`src/ui/`)
 
@@ -200,8 +200,20 @@ crashed or frozen sends one last round of heartbeats first: that makes the other
 can to notice, and one crash comparable to the next. A crash keeps the term and the vote, as if they were
 on disk. An `Outage` collects what happened without a leader (split votes, too few servers) and
 becomes `lastOutage` when somebody wins. A quick replacement only counts once the new leader has held on
-for `SETTLE_MS`, or timers shorter than a heartbeat could win by luck. There is no log yet, so a vote
-never depends on how much a candidate has seen.
+for `SETTLE_MS`, or timers shorter than a heartbeat could win by luck. There is no log, so a vote
+never depends on how much a candidate has seen; that is in `raftLog.ts`.
+
+`src/sim/models/raftLog.ts` drives the Raft log lesson. It is a model of its own rather than more of
+`raft.ts`, so each stays readable: elections follow the same rules here, but with fixed timers and
+without the bookkeeping about split votes. New writes travel with the heartbeat, at most `BATCH` per
+message. A leader tracks a `Peer` per follower (`next` to send, `match` it surely has), and a follower
+whose log doesn't fit answers `mismatch` with the place to try again, skipping a whole term at once.
+A leader only counts copies of writes from its own term; older ones are confirmed along with them. A
+cut is a set of servers on the smaller side: messages across it are marked `lost`, also those that were
+already on their way. Clients write to every running leader, so both sides of a cut fill up.
+`confirmed` is the list of writes some client was told are safe, and a test plays random crashes and
+cuts to prove that none of them ever changes. `checkAbsence` judges how clients fared while servers
+were missing, for the challenge about it.
 
 `createSimRun` (`src/render/simRun.ts`) listens to `sim.onInput` and takes a fresh snapshot after
 every input, so a change made while paused shows at once.
@@ -340,6 +352,12 @@ the segment in front of it and fills it with the color of whoever it votes for, 
 segments of one color. Timers are rings around the servers; the leader has none and is filled instead.
 `raftLink` bends every link around the ballots. The lesson's accent is coral, but red still means trouble in
 the scene, so no server wears it.
+
+The Raft log scene lines up five logs by position. Writes wear the color and number of their term, are
+hollow while they wait and solid once their server knows they are confirmed. One line runs through all
+rows at that point: it bends while the news travels and tears when the network is cut, when
+`logRowYs` moves the smaller side to the bottom. `logPitchFor` zooms out to keep everything in view that
+still waits on a running server. Thrown away writes turn red and sink slowly behind their replacements.
 
 ## Lessons (`src/lessons/`)
 
