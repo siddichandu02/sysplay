@@ -7,6 +7,7 @@
  * import it here and add it to the list. CONTRIBUTING.md walks through it.
  */
 import { caching } from './caching';
+import { capPartitions } from './cap-partitions';
 import { databaseIndexes } from './database-indexes';
 import { firstSystem } from './first-system';
 import { kafkaBasics } from './kafka-basics';
@@ -36,6 +37,7 @@ export const LESSONS: readonly LessonEntry[] = [
   kafkaDelivery,
   raftElection,
   raftLog,
+  capPartitions,
 ];
 
 /** The lesson with this id, or undefined. */
