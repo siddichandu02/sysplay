@@ -707,6 +707,51 @@ test('fixed shares keep the ticket offices open and right', async ({ page }) => 
   });
 });
 
+test('a crashed travel desk blocks walk-ins with locks, but not with a saga', async ({ page }) => {
+  await page.goto('./#/learn/distributed-transactions');
+  await page.getByRole('button', { name: 'Start: Not their problem' }).click();
+  const sandbox = page.getByRole('region', { name: 'Travel desk sandbox' });
+  const canvas = sandbox.locator('canvas');
+  await fastForward(sandbox);
+  const crash = sandbox.getByRole('button', { name: 'Crash the desk' });
+  const restart = sandbox.getByRole('button', { name: 'Bring it back' });
+
+  await crash.click();
+  await expect(crash).toBeDisabled();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/walk-ins wait\. Bring it back/)).toBeVisible({
+    timeout: 30_000,
+  });
+  await restart.click();
+  await expect(restart).toBeDisabled();
+
+  await sandbox.getByRole('radio', { name: 'Saga' }).click();
+  await crash.click();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/No walk-in noticed a thing/)).toBeVisible({
+    timeout: 30_000,
+  });
+});
+
+test('a saga that starts with the risky step has nothing to undo', async ({ page }) => {
+  await page.goto('./#/learn/distributed-transactions');
+  await page.getByRole('button', { name: 'Start: Nothing to undo' }).click();
+  const sandbox = page.getByRole('region', { name: 'Travel desk sandbox' });
+  const canvas = sandbox.locator('canvas');
+  await fastForward(sandbox);
+
+  await sandbox.getByRole('radio', { name: 'Saga' }).click();
+  await sandbox.getByRole('slider', { name: 'Trips that find no car' }).focus();
+  await page.keyboard.press('End');
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/2 bookings had to be undone/)).toBeVisible({
+    timeout: 30_000,
+  });
+  await sandbox.getByRole('radio', { name: 'Car first' }).click();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/nothing to take back/)).toBeVisible({ timeout: 40_000 });
+});
+
 /** Every lesson and the name of its sandbox. Update when a lesson is added. */
 const SANDBOXES = [
   { path: 'first-system', sandbox: 'First system sandbox' },
@@ -723,6 +768,7 @@ const SANDBOXES = [
   { path: 'raft-election', sandbox: 'Raft election sandbox' },
   { path: 'raft-log', sandbox: 'Raft log sandbox' },
   { path: 'cap-partitions', sandbox: 'Ticket office sandbox' },
+  { path: 'distributed-transactions', sandbox: 'Travel desk sandbox' },
 ] as const;
 
 for (const { path, sandbox: name } of SANDBOXES) {
