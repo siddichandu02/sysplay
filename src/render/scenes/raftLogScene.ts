@@ -56,6 +56,8 @@ const FAR_BEHIND = 4;
 
 const SCROLL_EASE_MS = 260;
 const FADE_EASE_MS = 180;
+/** Thrown away writes go slowly: it's the moment to look at after a cut. */
+const FAREWELL_EASE_MS = 520;
 const LINE_EASE_MS = 130;
 const TIMER_EASE_MS = 80;
 /** Rows move apart and the zoom changes slowly enough to follow. */
@@ -217,7 +219,7 @@ export function updateLogVisuals(
     row.timerShown = fade(row.timerShown, timer === null ? 0 : 1);
     if (timer !== null) row.timer = easeToward(row.timer, timer, ms, TIMER_EASE_MS);
     row.line = easeToward(row.line, server.confirmed, ms, LINE_EASE_MS);
-    updateTiles(row, server, snapshot.viewStart, visuals.first, fade);
+    updateTiles(row, server, snapshot.viewStart, visuals.first, ms);
   }
 
   const status = logStatus(snapshot);
@@ -231,8 +233,10 @@ function updateTiles(
   server: LogServerView,
   viewStart: number,
   first: boolean,
-  fade: (from: number, to: number) => number,
+  ms: number,
 ): void {
+  const fade = (from: number, to: number) => easeToward(from, to, ms, FADE_EASE_MS);
+  const leave = (from: number, to: number) => easeToward(from, to, ms, FAREWELL_EASE_MS);
   const present = new Set<number>();
   server.entries.forEach(({ id, term }, at) => {
     present.add(id);
@@ -260,9 +264,9 @@ function updateTiles(
       continue;
     }
     tile.thrown = fade(tile.thrown, 1);
-    tile.lift = fade(tile.lift, -SINK);
+    tile.lift = leave(tile.lift, -SINK);
     // Holds on until it has turned red, so it's clear what is going.
-    if (tile.thrown > 0.7) tile.life = fade(tile.life, 0);
+    if (tile.thrown > 0.9) tile.life = leave(tile.life, 0);
     if (tile.life < 0.02) row.tiles.delete(id);
   }
 }
