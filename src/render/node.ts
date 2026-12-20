@@ -36,6 +36,8 @@ export interface NodeStyle {
   phase?: number;
   /** False for reduced motion: no breathing. */
   animate?: boolean;
+  /** False to leave out the glowing core, e.g. to write a name there. */
+  core?: boolean;
 }
 
 /** Radius of a node at this moment of its breath. */
@@ -72,11 +74,13 @@ export function drawNode(ctx: CanvasRenderingContext2D, style: NodeStyle): void 
   ctx.globalAlpha = opacity * 0.6;
   ctx.stroke();
 
-  ctx.globalAlpha = opacity;
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(at.x, at.y, CORE_RADIUS * (0.6 + 0.4 * life), 0, Math.PI * 2);
-  ctx.fill();
+  if (style.core ?? true) {
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(at.x, at.y, CORE_RADIUS * (0.6 + 0.4 * life), 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.globalAlpha = 1;
 }
 
