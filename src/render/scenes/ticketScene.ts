@@ -194,7 +194,11 @@ export function ticketStatus({
 }: Pick<TicketSnapshot, 'phase' | 'rule' | 'differing'>): readonly [string, string] | null {
   if (phase === 'whole') return null;
   const seats = `${differing} ${differing === 1 ? 'seat differs' : 'seats differ'}`;
-  if (phase === 'merging') return ['comparing the plans', seats];
+  if (phase === 'merging') {
+    return differing > 0
+      ? ['comparing the plans', seats]
+      : ['the plans agree again', 'first come, first served'];
+  }
   if (rule === 'sell') return ['the plans drift apart', seats];
   if (rule === 'share') return ['each sells its half', 'the other half stays closed'];
   return ['the line is cut', 'nobody gets a ticket'];
@@ -425,7 +429,7 @@ function drawSeats({ ctx, visuals, palette }: TicketFrame, office: Office): void
     const filled = Math.max(...seat.by);
     ctx.lineWidth = 1;
     if (filled < 0.98) {
-      ctx.globalAlpha = (1 - filled) * shown * 0.75;
+      ctx.globalAlpha = (1 - filled) * (1 - Math.max(...seat.ghost)) * shown * 0.75;
       ctx.strokeStyle = palette.mist;
       ctx.beginPath();
       ctx.arc(spot.x, spot.y, 3.6, 0, Math.PI * 2);

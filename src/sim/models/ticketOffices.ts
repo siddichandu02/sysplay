@@ -27,6 +27,8 @@ export const TICKET_MESSAGE_MS = 450;
 export const COPY_MS = 600;
 /** Time between two seats while the plans are compared after a cut. */
 export const COMPARE_MS = 260;
+/** How long both offices look at the result before they open again, so learners can too. */
+export const AGREED_MS = 2200;
 /** Customers walk up, then to their seat or back home. */
 export const ARRIVE_MS = 500;
 export const LEAVE_MS = 700;
@@ -35,7 +37,7 @@ export const LEAVE_MS = 700;
 export const SEAT_RINGS = [4, 8, 12, 14, 18] as const;
 export const SEAT_COUNT = SEAT_RINGS.reduce((sum, seats) => sum + seats, 0);
 /** Customers pick among this many of the best free seats in their part of the theatre. */
-const WISHES = 5;
+const WISHES = 4;
 /** With fewer free seats than this in either part, the next show goes on sale. */
 const NEXT_SHOW_FREE = 13;
 /** Seats sold before the simulation starts, so there is something to see. */
@@ -212,7 +214,8 @@ type TicketEvent =
   | { type: 'deliver'; message: number; atMs: number }
   | { type: 'timeout'; customer: number; atMs: number }
   | { type: 'copied'; copy: number; atMs: number }
-  | { type: 'compare'; atMs: number };
+  | { type: 'compare'; atMs: number }
+  | { type: 'reopen'; atMs: number };
 
 /** What the learner can do. */
 export type TicketInput =
@@ -420,15 +423,17 @@ function reconnect(state: TicketState, nowMs: number, ctx: Ctx): void {
   state.toCompare = SHARES.map((_, seat) => seat)
     .filter((seat) => differs(state, seat))
     .sort((a, b) => firstSaleMs(state, a) - firstSaleMs(state, b));
-  compareNext(state, nowMs, ctx);
+  if (state.toCompare.length === 0) finishMerge(state, nowMs, ctx);
+  else compareNext(state, nowMs, ctx);
 }
 
-/** Compares one seat after the other, then goes back to normal. */
+/** Compares one seat after the other. The offices open again a moment after the last one. */
 function compareNext(state: TicketState, atMs: number, ctx: Ctx): void {
   const seat = state.toCompare.shift();
   if (seat === undefined) {
     if (state.copies.some(({ lost }) => !lost)) return;
-    finishMerge(state, atMs, ctx);
+    const reopenMs = atMs + AGREED_MS;
+    ctx.scheduleAt(reopenMs, { type: 'reopen', atMs: reopenMs });
     return;
   }
   const [west, east] = state.offices.map(({ sold }) => sold[seat] ?? null);
@@ -530,7 +535,11 @@ const model = (
         return;
       }
       case 'compare':
-        if (state.phase === 'merging') compareNext(state, event.atMs, ctx);
+        // After the last seat, its copy has to arrive first (see `copied`).
+        if (state.toCompare.length > 0) compareNext(state, event.atMs, ctx);
+        return;
+      case 'reopen':
+        finishMerge(state, event.atMs, ctx);
         return;
     }
   },

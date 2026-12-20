@@ -130,7 +130,9 @@ describe('a cut line', () => {
       expect(record).toMatchObject({ soldAlone: 0, refused: 0 });
       expect(views[0].waiting + views[1].waiting).toBeGreaterThan(2);
       offices.reconnect();
-      offices.sim.runFor(3000);
+      // A sale that was being copied when the line broke takes a short merge first.
+      until(offices, ({ phase }) => phase === 'whole');
+      offices.sim.runFor(2000);
       expect(offices.snapshot()).toMatchObject({ refused: 0, twice: 0 });
       expect(offices.snapshot().sold).toBeGreaterThan(3);
     }
