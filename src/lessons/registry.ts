@@ -14,6 +14,7 @@ import { kafkaDelivery } from './kafka-delivery';
 import { loadBalancing } from './load-balancing';
 import { lsmTrees } from './lsm-trees';
 import { queues } from './queues';
+import { raftElection } from './raft-election';
 import { rateLimiting } from './rate-limiting';
 import { replication } from './replication';
 import { sharding } from './sharding';
@@ -32,6 +33,7 @@ export const LESSONS: readonly LessonEntry[] = [
   sharding,
   kafkaBasics,
   kafkaDelivery,
+  raftElection,
 ];
 
 /** The lesson with this id, or undefined. */

@@ -164,7 +164,7 @@ export function raftStatus(snapshot: RaftSnapshot): readonly [string, string] | 
   }
   if (failed === 'too-soon') return ['too hasty', 'timers end before votes are back'];
   if (servers.some(({ role, state }) => role === 'candidate' && state === 'up')) {
-    return ['election', `${MAJORITY} votes win`];
+    return ['election', 'every server has one vote'];
   }
   return ['no leader', 'the first timer to end decides'];
 }
