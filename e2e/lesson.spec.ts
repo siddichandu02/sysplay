@@ -627,6 +627,48 @@ test('a leader that slept through an election steps down', async ({ page }) => {
   await expect(sandbox.getByText(/still thinks it leads/)).toHaveCount(0, { timeout: 20_000 });
 });
 
+test('a cut off leader collects writes, and loses them when the network is back', async ({
+  page,
+}) => {
+  await page.goto('./#/learn/raft-log');
+  await page.getByRole('button', { name: 'Start: Talking to itself' }).click();
+  const sandbox = page.getByRole('region', { name: 'Raft log sandbox' });
+  const canvas = sandbox.locator('canvas');
+  await fastForward(sandbox);
+
+  const cut = sandbox.getByRole('button', { name: 'Cut off the leader and one more' });
+  const reconnect = sandbox.getByRole('button', { name: 'Reconnect' });
+  await cut.click();
+  await expect(cut).toBeDisabled();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/Reconnect the network/)).toBeVisible({ timeout: 30_000 });
+  await expect(sandbox.getByText(/still leads an older term/)).toBeAttached({ timeout: 20_000 });
+  await reconnect.click();
+  await expect(reconnect).toBeDisabled();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/writes thrown away, and no client/)).toBeVisible({
+    timeout: 30_000,
+  });
+});
+
+test('clients do not notice two missing followers', async ({ page }) => {
+  await page.goto('./#/learn/raft-log');
+  await page.getByRole('button', { name: 'Start: Nobody notices' }).click();
+  const sandbox = page.getByRole('region', { name: 'Raft log sandbox' });
+  const canvas = sandbox.locator('canvas');
+  await fastForward(sandbox);
+
+  const crash = sandbox.getByRole('button', { name: 'Crash a follower' });
+  await crash.click();
+  await crash.click();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/Now bring both back/)).toBeVisible({ timeout: 30_000 });
+  await sandbox.getByRole('button', { name: 'Bring D back' }).click();
+  await sandbox.getByRole('button', { name: 'Bring E back' }).click();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/the other two caught up/)).toBeVisible({ timeout: 30_000 });
+});
+
 /** Every lesson and the name of its sandbox. Update when a lesson is added. */
 const SANDBOXES = [
   { path: 'first-system', sandbox: 'First system sandbox' },
@@ -641,6 +683,7 @@ const SANDBOXES = [
   { path: 'kafka-basics', sandbox: 'Kafka sandbox' },
   { path: 'kafka-delivery', sandbox: 'Kafka delivery sandbox' },
   { path: 'raft-election', sandbox: 'Raft election sandbox' },
+  { path: 'raft-log', sandbox: 'Raft log sandbox' },
 ] as const;
 
 for (const { path, sandbox: name } of SANDBOXES) {

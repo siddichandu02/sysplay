@@ -92,7 +92,7 @@ describe('a server that was away', () => {
       length = now;
       return snapshot.inStep;
     });
-    expect(steps).toBeGreaterThan(3);
+    expect(steps).toBeGreaterThan(1);
     expect(cluster.snapshot().servers.every(({ term }) => term === 1)).toBe(true);
   });
 

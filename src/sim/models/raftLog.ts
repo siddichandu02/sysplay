@@ -31,7 +31,7 @@ export const LOG_BEAT_MS = 1000;
 const WAIT_MS = 2500;
 const SPREAD_MS = 3000;
 /** Most writes one message carries. A server that missed more catches up in steps. */
-export const BATCH = 5;
+export const BATCH = 8;
 /** Fewest and most writes per second on each side. */
 export const WRITE_RANGE = [0.5, 3] as const;
 /** Positions at the end of the logs that snapshots show. */
