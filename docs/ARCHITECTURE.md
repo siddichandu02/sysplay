@@ -4,18 +4,18 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 
 ## Folder map
 
-| Path              | What lives there                                                                                                                                                                                                |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`      | Route-level pages                                                                                                                                                                                               |
-| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                                                                                    |
-| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                                                                                            |
-| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                                                                                    |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`, `kafkaTopic`, `consumerGroup`, `raft`, `raftLog`) |
-| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                                                                                      |
-| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                                                                                  |
-| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                                                                                |
-| `e2e/`            | Playwright tests, run against the production build                                                                                                                                                              |
-| `scripts/`        | Build and deploy helpers                                                                                                                                                                                        |
+| Path              | What lives there                                                                                                                                                                                                                 |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`      | Route-level pages                                                                                                                                                                                                                |
+| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                                                                                                     |
+| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                                                                                                             |
+| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                                                                                                     |
+| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`, `kafkaTopic`, `consumerGroup`, `raft`, `raftLog`, `ticketOffices`) |
+| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                                                                                                       |
+| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                                                                                                   |
+| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                                                                                                 |
+| `e2e/`            | Playwright tests, run against the production build                                                                                                                                                                               |
+| `scripts/`        | Build and deploy helpers                                                                                                                                                                                                         |
 
 ## Design system (`src/ui/`)
 
@@ -215,6 +215,15 @@ already on their way. Clients write to every running leader, so both sides of a 
 cuts to prove that none of them ever changes. `checkAbsence` judges how clients fared while servers
 were missing, for the challenge about it.
 
+`src/sim/models/ticketOffices.ts` drives the CAP lesson: two offices, each with its own copy of one seat
+plan. A sale needs a yes from the other office, and only then is it copied over. A cut marks every
+message and copy on its way as `lost`. The office never learns about the cut; its customer's timeout fires, and
+`decideAlone` applies the rule (`refuse`, `sell` or `share`). After a cut the phase is `merging`: seats
+that differ are compared one by one, the earlier sale wins, and the result stays up for `AGREED_MS` before the offices
+open again. `record` holds what the latest cut did to the customers, and the challenges only read that.
+Customers want one of the few best seats, so both offices go for the same ones and doubles don't depend on
+luck. While the line works, `wishFor` avoids seats the other office is busy with, which leaves out ties.
+
 `createSimRun` (`src/render/simRun.ts`) listens to `sim.onInput` and takes a fresh snapshot after
 every input, so a change made while paused shows at once.
 
@@ -358,6 +367,11 @@ hollow while they wait and solid once their server knows they are confirmed. One
 rows at that point: it bends while the news travels and tears when the network is cut, when
 `logRowYs` moves the smaller side to the bottom. `logPitchFor` zooms out to keep everything in view that
 still waits on a running server. Thrown away writes turn red and sink slowly behind their replacements.
+
+The ticket scene draws one round theatre in which each half is the whole plan of one office, mirrored in
+the middle. Plans that agree look symmetric, so a difference shows without any label. `seatSpot` keeps the
+two halves mirrored however far the tear has opened, and every copy flies straight across. West sells
+round seats and East square ones, so they differ by more than color.
 
 ## Lessons (`src/lessons/`)
 
