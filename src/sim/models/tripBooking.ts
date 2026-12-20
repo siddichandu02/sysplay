@@ -319,9 +319,12 @@ function undoNext(state: TripState, trip: Trip, atMs: number, ctx: Ctx): void {
   else send(state, 'undo', trip.id, latest, atMs, ctx);
 }
 
-/** A desk that is about to crash does it when that hurts the most. */
-function isWorstMoment(trip: Trip, { kind }: Message): boolean {
-  if (kind !== 'yes') return false;
+/**
+ * A desk that is about to crash does it when that hurts the most. Trips that
+ * began under another plan end first, so a crash only shows the chosen one.
+ */
+function isWorstMoment({ trips, config }: TripState, trip: Trip, { kind }: Message): boolean {
+  if (kind !== 'yes' || [...trips.values()].some(({ plan }) => plan !== config.plan)) return false;
   return trip.plan === 'commit'
     ? trip.decision === null && trip.votes === ALL.length - 1
     : trip.placed.length < ALL.length;
@@ -336,7 +339,7 @@ function crash(state: TripState, atMs: number): void {
 function deskReceives(state: TripState, message: Message, atMs: number, ctx: Ctx): void {
   const trip = state.trips.get(message.trip);
   if (!trip) return;
-  if (state.desk === 'crashing' && isWorstMoment(trip, message)) crash(state, atMs);
+  if (state.desk === 'crashing' && isWorstMoment(state, trip, message)) crash(state, atMs);
   if (state.desk === 'down') {
     state.inbox.push(message);
     return;
