@@ -669,6 +669,44 @@ test('clients do not notice two missing followers', async ({ page }) => {
   await expect(hud(sandbox).getByText(/the other two caught up/)).toBeVisible({ timeout: 30_000 });
 });
 
+test('two ticket offices that never say no sell seats twice', async ({ page }) => {
+  await page.goto('./#/learn/cap-partitions');
+  await page.getByRole('button', { name: 'Start: Never say no' }).click();
+  const sandbox = page.getByRole('region', { name: 'Ticket office sandbox' });
+  const canvas = sandbox.locator('canvas');
+  await fastForward(sandbox);
+
+  await sandbox.getByRole('radio', { name: 'Sell anyway' }).click();
+  const cut = sandbox.getByRole('button', { name: 'Cut the line' });
+  const reconnect = sandbox.getByRole('button', { name: 'Reconnect' });
+  await cut.click();
+  await expect(cut).toBeDisabled();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/Now reconnect/)).toBeVisible({ timeout: 30_000 });
+  await reconnect.click();
+  await expect(reconnect).toBeDisabled();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/Nobody heard a no/)).toBeVisible({ timeout: 30_000 });
+});
+
+test('fixed shares keep the ticket offices open and right', async ({ page }) => {
+  await page.goto('./#/learn/cap-partitions');
+  await page.getByRole('button', { name: 'Start: Open and right' }).click();
+  const sandbox = page.getByRole('region', { name: 'Ticket office sandbox' });
+  const canvas = sandbox.locator('canvas');
+  await fastForward(sandbox);
+
+  // The strict rule first: correct, but nothing is sold.
+  await sandbox.getByRole('button', { name: 'Cut the line' }).click();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/nothing is sold either/)).toBeVisible();
+  await sandbox.getByRole('radio', { name: 'Sell its own half' }).click();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/sold, none twice\. The price/)).toBeVisible({
+    timeout: 40_000,
+  });
+});
+
 /** Every lesson and the name of its sandbox. Update when a lesson is added. */
 const SANDBOXES = [
   { path: 'first-system', sandbox: 'First system sandbox' },
@@ -684,6 +722,7 @@ const SANDBOXES = [
   { path: 'kafka-delivery', sandbox: 'Kafka delivery sandbox' },
   { path: 'raft-election', sandbox: 'Raft election sandbox' },
   { path: 'raft-log', sandbox: 'Raft log sandbox' },
+  { path: 'cap-partitions', sandbox: 'Ticket office sandbox' },
 ] as const;
 
 for (const { path, sandbox: name } of SANDBOXES) {
