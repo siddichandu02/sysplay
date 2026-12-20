@@ -101,7 +101,8 @@ export function drawLoadGlow(
   const pulse = 0.5 + 0.5 * Math.sin((clockMs / 1000) * pulseHz * Math.PI * 2);
   const glow = ctx.createRadialGradient(at.x, at.y, radius * 0.6, at.x, at.y, radius * GLOW_REACH);
   glow.addColorStop(0, color);
-  glow.addColorStop(1, 'transparent');
+  // Plain `transparent` is black, which would turn the edge grey on a light page.
+  glow.addColorStop(1, `color-mix(in srgb, ${color} 1%, transparent)`);
   ctx.globalAlpha = strength * (0.6 + 0.4 * pulse);
   ctx.fillStyle = glow;
   ctx.beginPath();
