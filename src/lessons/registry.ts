@@ -9,6 +9,7 @@
 import { caching } from './caching';
 import { capPartitions } from './cap-partitions';
 import { databaseIndexes } from './database-indexes';
+import { distributedTransactions } from './distributed-transactions';
 import { firstSystem } from './first-system';
 import { kafkaBasics } from './kafka-basics';
 import { kafkaDelivery } from './kafka-delivery';
@@ -38,6 +39,7 @@ export const LESSONS: readonly LessonEntry[] = [
   raftElection,
   raftLog,
   capPartitions,
+  distributedTransactions,
 ];
 
 /** The lesson with this id, or undefined. */
