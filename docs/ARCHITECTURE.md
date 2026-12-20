@@ -4,18 +4,18 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 
 ## Folder map
 
-| Path              | What lives there                                                                                                                                                                             |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`      | Route-level pages                                                                                                                                                                            |
-| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                                                                 |
-| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                                                                         |
-| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                                                                 |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`, `kafkaTopic`, `consumerGroup`) |
-| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                                                                   |
-| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                                                               |
-| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                                                             |
-| `e2e/`            | Playwright tests, run against the production build                                                                                                                                           |
-| `scripts/`        | Build and deploy helpers                                                                                                                                                                     |
+| Path              | What lives there                                                                                                                                                                                     |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`      | Route-level pages                                                                                                                                                                                    |
+| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                                                                         |
+| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                                                                                 |
+| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                                                                         |
+| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`, `kafkaTopic`, `consumerGroup`, `raft`) |
+| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                                                                           |
+| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                                                                       |
+| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                                                                     |
+| `e2e/`            | Playwright tests, run against the production build                                                                                                                                                   |
+| `scripts/`        | Build and deploy helpers                                                                                                                                                                             |
 
 ## Design system (`src/ui/`)
 
@@ -192,6 +192,17 @@ out. A partition is `lost` when its consumer was given up on: that consumer may 
 had in hand once it wakes up, but its save is refused. While anything is going on the group isn't
 `calm` and ignores further starts, stops, crashes and freezes.
 
+`src/sim/models/raft.ts` drives the Raft election lesson. Each server only acts on its own term, vote,
+timer and the messages it gets; `leaderOf` (the running leader of the latest term) is for the snapshot
+and the bookkeeping, and no server ever looks at it to decide anything. Every message takes `MESSAGE_MS`, so
+without a random extra all timers end in the same instant and votes stay split. A leader that is
+crashed or frozen sends one last round of heartbeats first: that makes the others take as long as they
+can to notice, and one crash comparable to the next. A crash keeps the term and the vote, as if they were
+on disk. An `Outage` collects what happened without a leader (split votes, too few servers) and
+becomes `lastOutage` when somebody wins. A quick replacement only counts once the new leader has held on
+for `SETTLE_MS`, or timers shorter than a heartbeat could win by luck. There is no log yet, so a vote
+never depends on how much a candidate has seen.
+
 `createSimRun` (`src/render/simRun.ts`) listens to `sim.onInput` and takes a fresh snapshot after
 every input, so a change made while paused shows at once.
 
@@ -323,6 +334,12 @@ the left under a read head that never moves, so what waits is always right of it
 pinned to the tape, and the stretch between pin and head is tinted: behind the head a crash would
 repeat it, ahead of it a crash would skip it. A takeover winds the tape to the pin. Tapes and links
 wear the color of their consumer, and links swing over when a partition changes hands.
+
+The Raft scene seats five servers around a ring of ballots with the term in its middle. Every server has
+the segment in front of it and fills it with the color of whoever it votes for, so a majority is three
+segments of one color. Timers are rings around the servers; the leader has none and is filled instead.
+`raftLink` bends every link around the ballots. The lesson's accent is coral, but red still means trouble in
+the scene, so no server wears it.
 
 ## Lessons (`src/lessons/`)
 
