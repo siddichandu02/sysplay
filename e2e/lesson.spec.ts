@@ -574,6 +574,59 @@ test('a handover can leave most partitions running', async ({ page }) => {
   }
 });
 
+test('a tie lasts until chance breaks it', async ({ page }) => {
+  await page.goto('./#/learn/raft-election');
+  await page.getByRole('button', { name: 'Start: Break the tie' }).click();
+  const sandbox = page.getByRole('region', { name: 'Raft election sandbox' });
+  const canvas = sandbox.locator('canvas');
+  await fastForward(sandbox);
+
+  const crash = sandbox.getByRole('button', { name: 'Crash the leader' });
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(crash).toBeEnabled({ timeout: 20_000 });
+  const chance = sandbox.getByRole('slider', { name: 'Chance adds up to' });
+  await chance.focus();
+  await page.keyboard.press('Home');
+  await crash.click();
+  await expect(crash).toBeDisabled();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/at the same moment, forever/)).toBeVisible({
+    timeout: 30_000,
+  });
+
+  await chance.focus();
+  await page.keyboard.press('End');
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/Chance did that/)).toBeVisible({ timeout: 30_000 });
+});
+
+test('a leader that slept through an election steps down', async ({ page }) => {
+  await page.goto('./#/learn/raft-election');
+  const sandbox = page.getByRole('region', { name: 'Raft election sandbox' });
+  const canvas = sandbox.locator('canvas');
+  await canvas.scrollIntoViewIfNeeded();
+  await fastForward(sandbox);
+
+  const freeze = sandbox.getByRole('button', { name: 'Freeze the leader' });
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(freeze).toBeEnabled({ timeout: 20_000 });
+  await freeze.click();
+  await expect(freeze).toBeDisabled();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(freeze).toBeEnabled({ timeout: 20_000 });
+
+  // Paused, so the moment with two leaders can be looked at.
+  await page.evaluate('document.activeElement?.blur()');
+  await page.keyboard.press('Space');
+  await sandbox.getByRole('button', { name: /^Wake [A-E] up$/ }).click();
+  await expect(sandbox.getByText(/still thinks it leads/)).toBeAttached();
+  await page.evaluate('document.activeElement?.blur()');
+  await page.keyboard.press('Space');
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(sandbox.getByText(/All 5 servers are running/)).toBeAttached({ timeout: 20_000 });
+  await expect(sandbox.getByText(/still thinks it leads/)).toHaveCount(0, { timeout: 20_000 });
+});
+
 /** Every lesson and the name of its sandbox. Update when a lesson is added. */
 const SANDBOXES = [
   { path: 'first-system', sandbox: 'First system sandbox' },
@@ -587,6 +640,7 @@ const SANDBOXES = [
   { path: 'sharding', sandbox: 'Sharding sandbox' },
   { path: 'kafka-basics', sandbox: 'Kafka sandbox' },
   { path: 'kafka-delivery', sandbox: 'Kafka delivery sandbox' },
+  { path: 'raft-election', sandbox: 'Raft election sandbox' },
 ] as const;
 
 for (const { path, sandbox: name } of SANDBOXES) {
