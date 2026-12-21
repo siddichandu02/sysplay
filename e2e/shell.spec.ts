@@ -5,13 +5,10 @@ test('header nav moves between pages and marks the current one', async ({ page }
   const nav = page.getByRole('navigation', { name: 'Main' });
   await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
 
-  await nav.getByRole('link', { name: 'Design kit' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Design kit' })).toBeFocused();
-  await expect(page).toHaveTitle('Design kit | SysPlay');
-  await expect(nav.getByRole('link', { name: 'Design kit' })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
+  await nav.getByRole('link', { name: 'Lessons' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Lessons' })).toBeFocused();
+  await expect(page).toHaveTitle('Lessons | SysPlay');
+  await expect(nav.getByRole('link', { name: 'Lessons' })).toHaveAttribute('aria-current', 'page');
 
   await page.getByRole('link', { name: 'SysPlay home' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Learn system design');
@@ -22,4 +19,52 @@ test('every page has the footer', async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole('contentinfo')).toContainText('Runs entirely in your browser');
   }
+});
+
+test('search finds a lesson and opens it', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Search' }).click();
+  const field = page.getByRole('combobox');
+  await expect(field).toBeFocused();
+  await field.fill('consistent hash');
+  await expect(page.getByRole('option').first()).toContainText('Sharding and consistent hashing');
+  await field.press('Enter');
+  await expect(page).toHaveURL(/#\/learn\/sharding$/);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+});
+
+test('ctrl+k and ? open the sheets, escape closes them', async ({ page }) => {
+  await page.goto('./#/learn');
+  await expect(page.getByRole('heading', { level: 1, name: 'Lessons' })).toBeVisible();
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('dialog', { name: 'Search SysPlay' })).toBeVisible();
+  await page.keyboard.type('url');
+  await expect(page.getByRole('option').first()).toContainText('A URL shortener');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  await page.keyboard.press('?');
+  const sheet = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await expect(sheet).toContainText('Play or pause');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toHaveCount(0);
+});
+
+test('learning path starts where the learner says', async ({ page }) => {
+  await page.goto('./#/learn/path');
+  await expect(page).toHaveTitle('Learning path | SysPlay');
+  await expect(page.getByRole('link', { name: 'Start Your first system' })).toBeVisible();
+
+  await page.getByRole('radio', { name: 'I know databases too' }).click();
+  await expect(page.getByRole('link', { name: 'Start Kafka basics' })).toBeVisible();
+  await expect(page.getByText('You can skip this')).toHaveCount(2);
+
+  await page.reload();
+  await expect(page.getByRole('radio', { name: 'I know databases too' })).toHaveAttribute(
+    'aria-checked',
+    'true',
+  );
+  await page.getByRole('link', { name: 'Start Kafka basics' }).click();
+  await expect(page).toHaveURL(/#\/learn\/kafka-basics$/);
 });
