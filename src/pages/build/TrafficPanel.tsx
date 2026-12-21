@@ -4,7 +4,7 @@
  * errors and the bill. The sliders sit above the board, `TrafficBar` with the
  * clock and the key to the dots below it.
  */
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { TRAFFIC_RANGE } from '../../sim/models/designTraffic';
 import { formatCount, formatErrors, formatShare } from '../../sim/trafficReport';
 import { NumberTicker } from '../../ui/NumberTicker';
@@ -43,36 +43,53 @@ function toneFor(value: number, warnAt: number, badAt: number): string {
   return value >= warnAt ? 'text-caching' : 'text-ink';
 }
 
+/** The stop closest to an amount of traffic. A launch uses amounts in between. */
+function stopFor(traffic: number): number {
+  let closest = 0;
+  TRAFFIC_STOPS.forEach((stop, at) => {
+    if (Math.abs(stop - traffic) < Math.abs((TRAFFIC_STOPS[closest] ?? 0) - traffic)) closest = at;
+  });
+  return closest;
+}
+
+/** Props for {@link TrafficSliders}. */
+export interface TrafficSlidersProps {
+  traffic: BoardTraffic;
+  /** Whether the share of reads is given, as in a scenario. */
+  fixedReads?: boolean;
+}
+
 /** How much traffic comes in, and what kind. */
-export function TrafficSliders({ traffic }: { traffic: BoardTraffic }) {
+export function TrafficSliders({ traffic, fixedReads = false }: TrafficSlidersProps) {
   const { model } = traffic.run;
-  const [stop, setStop] = useState(() => TRAFFIC_STOPS.indexOf(traffic.latest().traffic));
-  const [reads, setReads] = useState(() => Math.round(traffic.latest().readShare * 100));
+  const requests = useTrafficValue(traffic, (now) => now.traffic);
+  const reads = useTrafficValue(traffic, (now) => Math.round(now.readShare * 100));
+  const stop = stopFor(requests);
   return (
-    <div className="grid grid-cols-1 gap-x-8 gap-y-2 px-3 pt-2 pb-1 sm:grid-cols-[3fr_2fr] sm:px-2">
+    <div
+      className={`grid grid-cols-1 gap-x-8 gap-y-2 px-3 pt-2 pb-1 sm:px-2 ${fixedReads ? '' : 'sm:grid-cols-[3fr_2fr]'}`}
+    >
       <Slider
         label="Traffic"
         min={0}
         max={TRAFFIC_STOPS.length - 1}
         value={stop}
-        format={(at) => `${formatCount(TRAFFIC_STOPS[at] ?? 0)} requests a second`}
-        onChange={(at) => {
-          setStop(at);
-          model.setTraffic(TRAFFIC_STOPS[at] ?? 0);
-        }}
+        format={(at) =>
+          `${formatCount(at === stop ? requests : (TRAFFIC_STOPS[at] ?? 0))} requests a second`
+        }
+        onChange={(at) => model.setTraffic(TRAFFIC_STOPS[at] ?? 0)}
       />
-      <Slider
-        label="Only reading"
-        min={0}
-        max={100}
-        step={10}
-        value={reads}
-        format={(percent) => `${percent}%`}
-        onChange={(percent) => {
-          setReads(percent);
-          model.setReadShare(percent / 100);
-        }}
-      />
+      {!fixedReads && (
+        <Slider
+          label="Only reading"
+          min={0}
+          max={100}
+          step={10}
+          value={reads}
+          format={(percent) => `${percent}%`}
+          onChange={(percent) => model.setReadShare(percent / 100)}
+        />
+      )}
     </div>
   );
 }

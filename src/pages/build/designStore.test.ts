@@ -1,69 +1,85 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addPart, EMPTY_DESIGN, STARTER_DESIGN, type Design } from '../../sim/design';
+import { SCENARIOS } from '../../sim/scenarios';
 import {
+  createDesignStore,
   DESIGN_STORAGE_KEY,
-  getDesignHistory,
+  designStoreFor,
   MAX_UNDO,
-  redoDesign,
-  reloadDesign,
-  setDesign,
-  subscribeDesign,
-  undoDesign,
+  type DesignStore,
 } from './designStore';
 
 const withServer = (design: Design): Design => addPart(design, 'server')?.design ?? design;
 
+let store: DesignStore;
+/** A page reload: the memory is gone, the storage stays. */
+const reload = () => {
+  store = createDesignStore(DESIGN_STORAGE_KEY, STARTER_DESIGN);
+};
+
 beforeEach(() => {
   localStorage.clear();
-  reloadDesign();
+  reload();
 });
 
 describe('design store', () => {
   it('starts from the example on a first visit', () => {
-    expect(getDesignHistory().design).toBe(STARTER_DESIGN);
+    expect(store.get().design).toBe(STARTER_DESIGN);
   });
 
   it('comes back with the saved design, even an empty one', () => {
-    setDesign(EMPTY_DESIGN);
-    reloadDesign();
-    expect(getDesignHistory().design).toEqual(EMPTY_DESIGN);
+    store.set(EMPTY_DESIGN);
+    reload();
+    expect(store.get().design).toEqual(EMPTY_DESIGN);
   });
 
   it('falls back to the example when the save is broken', () => {
     localStorage.setItem(DESIGN_STORAGE_KEY, '{oops');
-    expect(getDesignHistory().design).toBe(STARTER_DESIGN);
+    expect(store.get().design).toBe(STARTER_DESIGN);
   });
 
   it('undoes and redoes edits', () => {
     const next = withServer(STARTER_DESIGN);
-    setDesign(next);
-    expect(undoDesign()).toBe(true);
-    expect(getDesignHistory().design).toBe(STARTER_DESIGN);
-    expect(undoDesign()).toBe(false);
-    expect(redoDesign()).toBe(true);
-    expect(getDesignHistory().design).toBe(next);
-    expect(redoDesign()).toBe(false);
+    store.set(next);
+    expect(store.undo()).toBe(true);
+    expect(store.get().design).toBe(STARTER_DESIGN);
+    expect(store.undo()).toBe(false);
+    expect(store.redo()).toBe(true);
+    expect(store.get().design).toBe(next);
+    expect(store.redo()).toBe(false);
   });
 
   it('drops the redo steps after a new edit', () => {
-    setDesign(EMPTY_DESIGN);
-    undoDesign();
-    setDesign(withServer(STARTER_DESIGN));
-    expect(redoDesign()).toBe(false);
+    store.set(EMPTY_DESIGN);
+    store.undo();
+    store.set(withServer(STARTER_DESIGN));
+    expect(store.redo()).toBe(false);
   });
 
   it('ignores edits that change nothing', () => {
     const listener = vi.fn();
-    const stop = subscribeDesign(listener);
-    setDesign(getDesignHistory().design);
+    const stop = store.subscribe(listener);
+    store.set(store.get().design);
     expect(listener).not.toHaveBeenCalled();
-    setDesign(EMPTY_DESIGN);
+    store.set(EMPTY_DESIGN);
     expect(listener).toHaveBeenCalledOnce();
     stop();
   });
 
   it('keeps a limited number of undo steps', () => {
-    for (let i = 0; i < MAX_UNDO + 20; i++) setDesign({ ...EMPTY_DESIGN });
-    expect(getDesignHistory().past).toHaveLength(MAX_UNDO);
+    for (let i = 0; i < MAX_UNDO + 20; i++) store.set({ ...EMPTY_DESIGN });
+    expect(store.get().past).toHaveLength(MAX_UNDO);
+  });
+
+  it('keeps the design of every scenario apart from the free one', () => {
+    const [first, second] = SCENARIOS;
+    if (!first || !second) throw new Error('Too few scenarios');
+    const own = designStoreFor(null);
+    const before = own.get().design;
+    expect(designStoreFor(first).get().design).toBe(first.start);
+    designStoreFor(first).set(EMPTY_DESIGN);
+    expect(own.get().design).toBe(before);
+    expect(designStoreFor(second).get().design).toBe(second.start);
+    expect(designStoreFor(first)).toBe(designStoreFor(first));
   });
 });

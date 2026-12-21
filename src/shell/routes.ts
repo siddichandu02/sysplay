@@ -35,6 +35,14 @@ export const SITE_ROUTES: readonly SiteRoute[] = [
   { path: '/kit', label: 'Design kit', shortLabel: 'Kit', light: ['storage', 'messaging'] },
 ];
 
+/** Path of a scenario's page, for links. */
+export function scenarioPath(id: string): string {
+  return `/build/${id}`;
+}
+
+/** The map of everything a learner has done. */
+export const PROGRESS_PATH = '/learn/progress';
+
 /**
  * The route entry for a pathname, falling back to home for unknown paths.
  * Pages below a route count as that route (`/learn/caching` is Lessons), so

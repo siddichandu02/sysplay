@@ -32,20 +32,13 @@ import {
   removeLink,
   removePart,
   sameCell,
-  STARTER_DESIGN,
   type Cell,
   type Design,
   type Part,
   type PartKind,
 } from '../../sim/design';
 import { createBoardMotion, type BoardMotion } from './boardMotion';
-import {
-  getDesignHistory,
-  redoDesign,
-  setDesign,
-  subscribeDesign,
-  undoDesign,
-} from './designStore';
+import type { DesignStore } from './designStore';
 
 /** What is selected on the board. */
 export interface Selection {
@@ -128,13 +121,9 @@ function nameOf(design: Design, id: string): string {
   return part ? partName(design, part) : 'That component';
 }
 
-/** State and actions for the design board. */
-export function useDesignBoard(): DesignBoard {
-  const { design, past, future } = useSyncExternalStore(
-    subscribeDesign,
-    getDesignHistory,
-    getDesignHistory,
-  );
+/** State and actions for the design kept in `store`. */
+export function useDesignBoard(store: DesignStore): DesignBoard {
+  const { design, past, future } = useSyncExternalStore(store.subscribe, store.get, store.get);
   const reduceMotion = useReducedMotion();
   const boardRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -180,7 +169,7 @@ export function useDesignBoard(): DesignBoard {
   /** Makes an edit and says what it did, followed by where the design stands now. */
   const commit = (next: Design, news: string) => {
     if (next === design) return;
-    setDesign(next);
+    store.set(next);
     setProblem(null);
     setSpoken(`${news} ${describeDesign(next)}`);
   };
@@ -388,21 +377,21 @@ export function useDesignBoard(): DesignBoard {
     cancelLink: letGo,
 
     undo() {
-      if (!undoDesign()) return;
+      if (!store.undo()) return;
       setProblem(null);
-      setSpoken(`Undone. ${describeDesign(getDesignHistory().design)}`);
+      setSpoken(`Undone. ${describeDesign(store.get().design)}`);
     },
     redo() {
-      if (!redoDesign()) return;
+      if (!store.redo()) return;
       setProblem(null);
-      setSpoken(`Redone. ${describeDesign(getDesignHistory().design)}`);
+      setSpoken(`Redone. ${describeDesign(store.get().design)}`);
     },
     clear() {
       commit(EMPTY_DESIGN, 'Board cleared.');
     },
     loadExample() {
       setPulledLink(null);
-      commit(STARTER_DESIGN, 'Example loaded.');
+      commit(store.start, 'Example loaded.');
     },
   };
 }

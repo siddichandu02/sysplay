@@ -13,6 +13,7 @@ import type { Design } from '../../sim/design';
 import {
   createDesignTraffic,
   type DesignTraffic,
+  type DesignTrafficConfig,
   type PartTraffic,
   type TrafficSnapshot,
 } from '../../sim/models/designTraffic';
@@ -32,6 +33,8 @@ export interface BoardTraffic {
   /** The snapshot text is written from. */
   latest(): TrafficSnapshot;
   subscribe(listener: () => void): () => void;
+  /** Calls `listener` after every tick, for things that go by the simulation's clock. */
+  onTick(listener: (snapshot: TrafficSnapshot) => void): () => void;
 }
 
 /** What the liquid shows: work for most components, the line of jobs for a queue. */
@@ -40,9 +43,15 @@ function fillOf(part: PartTraffic | undefined): number {
   return part.kind === 'queue' ? part.lineFill : Math.min(1, part.load);
 }
 
+/** How much traffic there is to begin with. */
+export type TrafficSettings = Partial<Pick<DesignTrafficConfig, 'traffic' | 'readShare'>>;
+
 /** Starts traffic through `design`. */
-export function createBoardTraffic(design: Design): BoardTraffic {
-  const run = createSimRun<DesignTraffic, TrafficSnapshot>(createDesignTraffic(design));
+export function createBoardTraffic(design: Design, settings: TrafficSettings = {}): BoardTraffic {
+  const tickListeners = new Set<(snapshot: TrafficSnapshot) => void>();
+  const run = createSimRun<DesignTraffic, TrafficSnapshot>(createDesignTraffic(design, settings), {
+    onTick: (snapshot) => tickListeners.forEach((listener) => listener(snapshot)),
+  });
   const levels = new Map<string, MotionValue<number>>();
   const listeners = new Set<() => void>();
   let reported = run.frames.current;
@@ -80,12 +89,16 @@ export function createBoardTraffic(design: Design): BoardTraffic {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    onTick(listener) {
+      tickListeners.add(listener);
+      return () => tickListeners.delete(listener);
+    },
   };
 }
 
 /** Traffic that keeps running through `design` while it is being edited. */
-export function useBoardTraffic(design: Design): BoardTraffic {
-  const [traffic] = useState(() => createBoardTraffic(design));
+export function useBoardTraffic(design: Design, settings?: TrafficSettings): BoardTraffic {
+  const [traffic] = useState(() => createBoardTraffic(design, settings));
   useEffect(() => traffic.run.model.setDesign(design), [traffic, design]);
   return traffic;
 }

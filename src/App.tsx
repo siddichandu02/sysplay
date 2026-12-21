@@ -7,6 +7,7 @@ import { BuildPage } from './pages/BuildPage';
 import { HomePage } from './pages/HomePage';
 import { KitPage } from './pages/KitPage';
 import { LessonsPage } from './pages/LessonsPage';
+import { ScenarioPage } from './pages/ScenarioPage';
 import { LessonPage } from './lessons/page/LessonPage';
 import { AppShell } from './shell/AppShell';
 import { Toaster } from './ui/Toaster';
@@ -21,6 +22,7 @@ export function App() {
             <Route path="/learn" element={<LessonsPage />} />
             <Route path="/learn/:lessonId" element={<LessonPage />} />
             <Route path="/build" element={<BuildPage />} />
+            <Route path="/build/:scenarioId" element={<ScenarioPage />} />
             <Route path="/kit" element={<KitPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>
