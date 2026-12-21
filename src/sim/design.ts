@@ -292,8 +292,8 @@ export function liveParts(design: Design): ReadonlyMap<string, number> {
   return steps;
 }
 
-/** One sentence on how far along the design is, or what to do next. */
-export function describeDesign(design: Design): string {
+/** What the design still lacks, in one sentence, or null when it is complete. */
+export function designGap(design: Design): string | null {
   const { parts } = design;
   if (parts.length === 0) return 'The board is empty.';
   if (!parts.some((part) => part.kind === 'client')) {
@@ -313,7 +313,12 @@ export function describeDesign(design: Design): string {
   if (!parts.some((part) => part.kind === 'database')) {
     return 'Requests get through, but nothing stores the data yet.';
   }
-  return 'Requests reach every component.';
+  return null;
+}
+
+/** One sentence on how far along the design is, or what to do next. */
+export function describeDesign(design: Design): string {
+  return designGap(design) ?? 'Requests reach every component.';
 }
 
 /** A small web app to start from: one client, two servers behind a balancer, one database. */
