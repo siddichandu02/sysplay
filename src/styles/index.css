@@ -181,6 +181,21 @@
   }
 }
 
+/*
+ * Light running along a cable on the progress map: round dots 24 units apart,
+ * so moving on by one gap loops without a seam.
+ */
+.cable-flow {
+  stroke-dasharray: 0 24;
+  animation: cable-flow 1.8s linear infinite;
+}
+
+@keyframes cable-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
 /* The ambient page light drifts so slowly it reads as living, not moving. */
 .ambient-drift {
   animation: drift 38s ease-in-out infinite alternate;
@@ -203,7 +218,8 @@
   .breathe,
   .ambient-drift,
   .ambient-drift-slow,
-  .liquid-wave {
+  .liquid-wave,
+  .cable-flow {
     animation: none;
   }
 }

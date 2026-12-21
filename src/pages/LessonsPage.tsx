@@ -7,16 +7,20 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { tallyProgress } from '../lessons/achievements';
 import { LESSONS, lessonPath } from '../lessons/registry';
 import type { LessonEntry } from '../lessons/types';
-import { useLessonProgress } from '../lessons/useProgress';
+import { useLessonProgress, useProgressMap } from '../lessons/useProgress';
 import { progressLabel } from '../lessons/progress';
+import { PROGRESS_PATH } from '../shell/routes';
 import { accentVar } from '../ui/accent';
 import { Card } from '../ui/Card';
 import { motionFor, STAGGER_SECONDS } from '../ui/motion';
+import { ProgressRing } from '../ui/ProgressRing';
 
 /** The lessons page. */
 export function LessonsPage() {
+  const { lessons } = tallyProgress(useProgressMap());
   return (
     <main className="relative mx-auto max-w-5xl px-6 pt-10 pb-16 sm:pt-16">
       <h1 className="text-headline font-semibold sm:text-display">Lessons</h1>
@@ -24,6 +28,17 @@ export function LessonsPage() {
         Each lesson is a small system you can run, break and fix. Take them in order; later ones
         build on the words and ideas from earlier ones.
       </p>
+      <Link
+        to={PROGRESS_PATH}
+        className="mt-6 inline-flex h-11 items-center gap-3 rounded-full border border-line bg-surface pr-5 pl-2.5 text-[0.9375rem] font-medium shadow-soft backdrop-blur-xl transition-colors duration-200 hover:border-line-strong hover:bg-surface-hover"
+      >
+        <ProgressRing
+          progress={lessons.have / lessons.need}
+          done={lessons.have === lessons.need}
+          size={26}
+        />
+        Your progress
+      </Link>
       <ol className="mt-12 grid gap-5 md:grid-cols-2">
         {LESSONS.map((lesson, index) => (
           <LessonCard key={lesson.id} lesson={lesson} index={index} />
