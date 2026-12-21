@@ -770,6 +770,29 @@ test('a short dns answer moves visitors off a broken edge in time', async ({ pag
   await expect(sandbox.getByRole('button', { name: 'Repair far' })).toBeVisible();
 });
 
+test('a purge gets an update out while copies live long', async ({ page }) => {
+  await page.goto('./#/learn/cdn-dns');
+  await page.getByRole('button', { name: 'Start: Everyone gets the new one' }).click();
+  const sandbox = page.getByRole('region', { name: 'Edge network sandbox' });
+  const canvas = sandbox.locator('canvas');
+  await fastForward(sandbox);
+  const publish = sandbox.getByRole('button', { name: 'Publish an update' });
+
+  await canvas.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1000);
+  await publish.click();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/still got the old version/)).toBeVisible({
+    timeout: 30_000,
+  });
+  await publish.click();
+  await sandbox.getByRole('button', { name: 'Purge the edges' }).click();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/Long copies and a fresh site|Nobody saw/)).toBeVisible({
+    timeout: 30_000,
+  });
+});
+
 test('coalescing keeps a launch to one trip per edge', async ({ page }) => {
   await page.goto('./#/learn/cdn-dns');
   await page.getByRole('button', { name: 'Start: One trip per edge' }).click();
