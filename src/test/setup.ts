@@ -3,6 +3,8 @@
  * tests. jsdom lacks matchMedia, which framer-motion uses to read the
  * reduced-motion preference, so a quiet stub is installed. jsdom has no
  * canvas either; getContext returns null and canvases simply don't draw.
+ * It doesn't scroll, so the scroll calls (the palette keeps its highlight
+ * in view) do nothing.
  */
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
@@ -26,3 +28,6 @@ if (!window.matchMedia) {
 }
 
 HTMLCanvasElement.prototype.getContext = () => null;
+
+Element.prototype.scrollIntoView = () => undefined;
+Element.prototype.scrollTo = () => undefined;

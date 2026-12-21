@@ -1,5 +1,5 @@
 /**
- * Site header: logo, page nav and the theme toggle. It sticks to the top and
+ * Site header: logo, page nav, search and the theme toggle. It sticks to the top and
  * turns into a frosted bar once the page scrolls, so it stays out of the way
  * on first view. The highlight behind the active nav link is one shared
  * element that glides between links when the page changes.
@@ -9,7 +9,10 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motionFor } from '../ui/motion';
 import { ThemeToggle } from '../ui/ThemeToggle';
+import { SearchIcon } from './CommandPalette';
 import { Logo } from './Logo';
+import { setSheet } from './sheets';
+import { modKey } from './shortcutGroups';
 import { routeFor, SITE_ROUTES } from './routes';
 
 /** Scroll distance in pixels after which the header gets its glass backing. */
@@ -44,7 +47,10 @@ export function SiteHeader() {
               {SITE_ROUTES.map((route) => {
                 const isActive = route.path === active;
                 return (
-                  <li key={route.path} className="relative">
+                  <li
+                    key={route.path}
+                    className={`relative ${route.hideOnPhone ? 'hidden sm:block' : ''}`}
+                  >
                     {isActive && (
                       <motion.span
                         layoutId="nav-highlight"
@@ -75,9 +81,34 @@ export function SiteHeader() {
               })}
             </ul>
           </nav>
+          <SearchButton />
           <ThemeToggle />
         </div>
       </div>
     </header>
+  );
+}
+
+/** Opens the command palette: an icon on phones, a field-like pill with its shortcut above. */
+function SearchButton() {
+  return (
+    <button
+      type="button"
+      onClick={() => setSheet('palette')}
+      aria-label="Search"
+      aria-keyshortcuts="Control+K Meta+K"
+      className="grid size-10 cursor-pointer place-items-center gap-2 rounded-full border border-line bg-surface text-mist shadow-soft backdrop-blur-xl transition-colors duration-200 hover:bg-surface-hover hover:text-ink lg:flex lg:w-auto lg:pr-2 lg:pl-3.5"
+    >
+      <SearchIcon className="size-[1.125rem]" />
+      <span aria-hidden="true" className="hidden text-sm lg:inline">
+        Search
+      </span>
+      <kbd
+        aria-hidden="true"
+        className="hidden h-6 place-items-center rounded-full border border-line px-2 font-sans text-[0.6875rem] font-semibold lg:inline-grid"
+      >
+        {modKey()} K
+      </kbd>
+    </button>
   );
 }

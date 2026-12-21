@@ -42,6 +42,11 @@ const TYPING_SELECTOR = 'input:not([type="range"]), textarea, select, [contented
 /** Elements the browser activates with Space. */
 const PRESSABLE_SELECTOR = 'button, a[href], [role="button"], [role="switch"], [role="radio"]';
 
+/** Whether a key press on `target` is someone typing text, not a shortcut. */
+export function isTypingTarget(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest(TYPING_SELECTOR) !== null;
+}
+
 /** The part of a key event the shortcut logic looks at. */
 export interface ShortcutKey {
   key: string;
@@ -57,7 +62,7 @@ export function timeActionFor(event: ShortcutKey): TimeAction | null {
   const action = TIME_SHORTCUTS[event.key];
   if (!action) return null;
   const target = event.target instanceof Element ? event.target : null;
-  if (target?.closest(TYPING_SELECTOR)) return null;
+  if (isTypingTarget(target)) return null;
   if (action === 'toggle' && target?.closest(PRESSABLE_SELECTOR)) return null;
   return action;
 }

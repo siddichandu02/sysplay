@@ -13,11 +13,15 @@ import { AchievementNews } from './pages/progress/AchievementNews';
 import { ScenarioPage } from './pages/ScenarioPage';
 import { LessonPage } from './lessons/page/LessonPage';
 import { AppShell } from './shell/AppShell';
+import { CommandPalette } from './shell/CommandPalette';
+import { useGlobalKeys } from './shell/globalKeys';
+import { ShortcutSheet } from './shell/ShortcutSheet';
 import { LEARNING_PATH, PROGRESS_PATH } from './shell/routes';
 import { Toaster } from './ui/Toaster';
 
 /** The application with all top-level routes. */
 export function App() {
+  useGlobalKeys();
   return (
     <HashRouter>
       <AppShell>
@@ -34,6 +38,8 @@ export function App() {
           </Routes>
         )}
       </AppShell>
+      <CommandPalette />
+      <ShortcutSheet />
       <AchievementNews />
       <Toaster />
     </HashRouter>

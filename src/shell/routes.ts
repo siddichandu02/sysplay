@@ -11,6 +11,8 @@ export interface SiteRoute {
   label: string;
   /** Shorter label for the nav on phones, where space is tight. */
   shortLabel?: string;
+  /** Leave it out of the nav on phones; search and the footer still reach it. */
+  hideOnPhone?: boolean;
   /** Two accents for the soft light behind the page: the main pool and the fill. */
   light: readonly [Accent, Accent];
 }
@@ -32,7 +34,12 @@ export const SITE_ROUTES: readonly SiteRoute[] = [
     shortLabel: 'Build',
     light: ['networking', 'storage'],
   },
-  { path: '/kit', label: 'Design kit', shortLabel: 'Kit', light: ['storage', 'messaging'] },
+  {
+    path: '/kit',
+    label: 'Design kit',
+    hideOnPhone: true,
+    light: ['storage', 'messaging'],
+  },
 ];
 
 /** Path of a scenario's page, for links. */
