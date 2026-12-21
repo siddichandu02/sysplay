@@ -3,6 +3,7 @@
  * rewrites), wraps every page in the app shell and mounts the toast stack.
  */
 import { HashRouter, Route, Routes } from 'react-router-dom';
+import { BuildPage } from './pages/BuildPage';
 import { HomePage } from './pages/HomePage';
 import { KitPage } from './pages/KitPage';
 import { LessonsPage } from './pages/LessonsPage';
@@ -19,6 +20,7 @@ export function App() {
           <Routes location={location}>
             <Route path="/learn" element={<LessonsPage />} />
             <Route path="/learn/:lessonId" element={<LessonPage />} />
+            <Route path="/build" element={<BuildPage />} />
             <Route path="/kit" element={<KitPage />} />
             <Route path="*" element={<HomePage />} />
           </Routes>

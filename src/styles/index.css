@@ -167,6 +167,33 @@
   }
 }
 
+/*
+ * Live cables on the design board carry a short bright stretch from one end to
+ * the other. The path has a pathLength of 1, so the numbers are shares of it.
+ */
+.cable-pulse {
+  stroke-dasharray: 0.07 1;
+  stroke-dashoffset: 0.08;
+  /* Hidden until its turn comes. */
+  opacity: 0;
+  animation: cable-pulse 2.8s cubic-bezier(0.45, 0, 0.4, 1) infinite;
+}
+
+@keyframes cable-pulse {
+  0% {
+    stroke-dashoffset: 0.08;
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+}
+
 /* The ambient page light drifts so slowly it reads as living, not moving. */
 .ambient-drift {
   animation: drift 38s ease-in-out infinite alternate;
@@ -190,6 +217,10 @@
   .ambient-drift,
   .ambient-drift-slow {
     animation: none;
+  }
+
+  .cable-pulse {
+    display: none;
   }
 }
 

@@ -26,6 +26,12 @@ export const HOME_ROUTE: SiteRoute = {
 export const SITE_ROUTES: readonly SiteRoute[] = [
   HOME_ROUTE,
   { path: '/learn', label: 'Lessons', light: ['networking', 'messaging'] },
+  {
+    path: '/build',
+    label: 'Design a system',
+    shortLabel: 'Build',
+    light: ['networking', 'storage'],
+  },
   { path: '/kit', label: 'Design kit', shortLabel: 'Kit', light: ['storage', 'messaging'] },
 ];
 
