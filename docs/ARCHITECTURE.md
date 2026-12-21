@@ -481,8 +481,8 @@ be read, and tested, without the others:
 - **Geometry** (`src/render/boardGeometry.ts`) places cells and shapes cables. It works along and across
   the way requests travel and swaps the axes on narrow screens, which is how the board turns to
   portrait without anything else knowing. `cableBow` bends a cable around components in its way.
-- **State** (`src/pages/build/designStore.ts`) keeps the design with undo and redo, saved under
-  `sysplay.design`.
+- **State** (`src/pages/build/designStore.ts`) keeps a design with undo and redo. The free design is
+  saved under `sysplay.design`, and every scenario has its own next to it (`sysplay.design.<id>`).
 - **Behaviour** (`src/pages/build/useDesignBoard.ts`) turns gestures and keys into edits and into the
   sentence that is read out. The components around it only draw.
 - **Movement** (`src/pages/build/boardMotion.ts`) holds the position of every component as motion
@@ -505,6 +505,31 @@ A component wakes up once a client's requests can reach it (`liveParts`), in the
 To add a kind of component, extend `PartKind` and `KIND_INFO`, give it numbers in `PART_SPECS` and a
 case in `callsFor`, then a color in `kindColors.ts` and a shape in `PartGlyph.tsx`; the compiler points
 at all of them.
+
+### Scenarios (`#/build/:id`)
+
+A scenario puts the same designer to work: a product, a budget, an answer time to reach and a launch.
+
+- **The data** (`src/sim/scenarios.ts`) lists the phases of the launch (traffic, and what breaks) and
+  what is on the board at the start. `checkGoals` judges a snapshot, `launchProblem` says why a design
+  can't be launched yet.
+- **The launch** (`src/sim/launch.ts`) plays the phases next to the traffic model, one call per tick,
+  using only inputs a learner has too. It begins with a reset, so a design always gets the same
+  result. After a failure it plays on, so there is something to see. Changing the system, the traffic
+  or a broken part on the way calls it off.
+- **The page**: `useLaunchDay.ts` ties a launch to the running board, `LaunchPanel` shows the goals and
+  the verdict, and `LaunchTrack` draws the traffic as a hill (`src/render/launchProfile.ts`).
+
+To add a scenario, add an entry to `SCENARIOS`, then a design that should get through and the
+tempting ones that shouldn't to `scenarios.test.ts`. It plays them all with several seeds.
+
+## Progress map and achievements (`#/learn/progress`)
+
+Finished scenarios are saved like challenges, under the id `build` in the lesson progress. The map
+(`src/pages/progress/`) turns the saved progress into stops (`mapStops`) and lays them out on one
+winding cable (`mapLayout`). Achievements (`src/lessons/achievements.ts`) are never saved: each one is
+a question about the progress, so adding one to the list is all it takes. `AchievementNews` compares
+before and after every change and shows a toast for new ones.
 
 ## Boundaries
 

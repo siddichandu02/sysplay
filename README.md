@@ -19,7 +19,10 @@ Each lesson follows the same shape:
 
 There is also a board where you **design a system** of your own: drag out clients, load balancers,
 servers, caches, queues and databases, connect them, and run up to 20,000 requests a second through
-it to see what gives way first.
+it to see what gives way first. Five scenarios, from a small blog to the night of a cup final, come
+with a budget and a launch day your design has to survive.
+
+A map keeps track of what you have finished, along with a few achievements.
 
 Everything runs in your browser. There's no backend, no account and no tracking. Progress is
 saved in local storage.
