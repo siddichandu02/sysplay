@@ -8,6 +8,7 @@
  */
 import { caching } from './caching';
 import { capPartitions } from './cap-partitions';
+import { cdnDns } from './cdn-dns';
 import { databaseIndexes } from './database-indexes';
 import { distributedTransactions } from './distributed-transactions';
 import { firstSystem } from './first-system';
@@ -40,6 +41,7 @@ export const LESSONS: readonly LessonEntry[] = [
   raftLog,
   capPartitions,
   distributedTransactions,
+  cdnDns,
 ];
 
 /** The lesson with this id, or undefined. */
