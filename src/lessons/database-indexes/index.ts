@@ -13,5 +13,6 @@ export const databaseIndexes: LessonEntry = {
     'Race a full table scan against a B-tree lookup, watch pages split as rows arrive, and find the query where the index loses.',
   accent: 'storage',
   minutes: 12,
+  size: { challenges: 3, questions: 4 },
   load: () => import('./content'),
 };

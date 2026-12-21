@@ -42,6 +42,10 @@ describe('lesson registry', () => {
       expect(content.recap.length).toBeGreaterThanOrEqual(2);
       expect(content.quiz.length).toBeGreaterThanOrEqual(3);
       expect(content.quiz.length).toBeLessThanOrEqual(5);
+      expect(lesson.size).toEqual({
+        challenges: content.challenges.length,
+        questions: content.quiz.length,
+      });
       content.quiz.forEach((question) => {
         expect(question.answer).toBeGreaterThanOrEqual(0);
         expect(question.answer).toBeLessThan(question.choices.length);

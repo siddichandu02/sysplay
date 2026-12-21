@@ -13,5 +13,6 @@ export const firstSystem: LessonEntry = {
     'Send requests to a few servers, overload them, and see why queues fill and work gets dropped.',
   accent: 'networking',
   minutes: 6,
+  size: { challenges: 2, questions: 3 },
   load: () => import('./content'),
 };

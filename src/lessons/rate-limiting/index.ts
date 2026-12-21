@@ -12,5 +12,6 @@ export const rateLimiting: LessonEntry = {
     'Put a limit in front of a server, then burst across a window edge, spike the traffic and find the algorithm that keeps its promise.',
   accent: 'messaging',
   minutes: 12,
+  size: { challenges: 3, questions: 4 },
   load: () => import('./content'),
 };

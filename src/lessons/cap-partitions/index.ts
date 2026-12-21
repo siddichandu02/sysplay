@@ -12,5 +12,6 @@ export const capPartitions: LessonEntry = {
     'Run two ticket offices that share one seat plan. Cut the line between them, and choose: send customers home, or risk selling a seat twice.',
   accent: 'consensus',
   minutes: 12,
+  size: { challenges: 3, questions: 4 },
   load: () => import('./content'),
 };

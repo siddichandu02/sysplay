@@ -13,5 +13,6 @@ export const raftElection: LessonEntry = {
     'Crash the leader and watch five servers vote for a new one. Then split the vote, lose the majority and tune the timers.',
   accent: 'consensus',
   minutes: 13,
+  size: { challenges: 3, questions: 4 },
   load: () => import('./content'),
 };

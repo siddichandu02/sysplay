@@ -73,6 +73,7 @@ A lesson is one folder under `src/lessons/` plus one line in `src/lessons/regist
      summary: 'One sentence on what the learner sees and does.',
      accent: 'caching', // networking, storage, messaging, consensus or caching
      minutes: 10,
+     size: { challenges: 3, questions: 4 }, // a test checks these against the content
      load: () => import('./content'),
    };
    ```

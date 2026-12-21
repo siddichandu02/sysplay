@@ -26,6 +26,12 @@ export interface LessonMeta {
   readonly accent: Accent;
   /** Rough time to finish everything, in minutes. */
   readonly minutes: number;
+  /**
+   * How much there is to finish. Repeated here because the content only loads
+   * with the lesson, while the progress map needs it for all of them. A test
+   * keeps the two in step.
+   */
+  readonly size: { readonly challenges: number; readonly questions: number };
 }
 
 /** One step of the story intro. */

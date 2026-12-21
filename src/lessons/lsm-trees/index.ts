@@ -13,5 +13,6 @@ export const lsmTrees: LessonEntry = {
     'Pour writes into memory, watch them settle on disk in layers, and dig for a key before the pile gets too deep.',
   accent: 'storage',
   minutes: 12,
+  size: { challenges: 3, questions: 4 },
   load: () => import('./content'),
 };
