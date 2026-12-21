@@ -205,6 +205,9 @@ export interface EdgeSnapshot {
   /** The site's version at the origin. */
   readonly version: number;
   readonly coalesce: boolean;
+  /** Life of new copies at the edges, and of new DNS answers. */
+  readonly edgeTtlMs: number;
+  readonly dnsTtlMs: number;
   readonly edges: readonly EdgeView[];
   readonly cities: readonly CityView[];
   /** Fetches the origin works on, and fetches waiting for it. */
@@ -799,6 +802,8 @@ const model = (config: EdgeConfig): SimModel<NetworkState, EdgeEvent, EdgeInput,
       timeMs: nowMs,
       version: state.version,
       coalesce: state.config.coalesce,
+      edgeTtlMs: state.config.edgeTtlMs,
+      dnsTtlMs: state.config.dnsTtlMs,
       edges: state.edges.map((server, index) => ({
         state: server.state,
         copies: server.copies.map((copy, file) =>
