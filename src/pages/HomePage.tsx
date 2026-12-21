@@ -41,7 +41,7 @@ export function HomePage() {
         )}
         <Link
           to="/build"
-          className="mt-8 ml-2 inline-flex h-11 items-center rounded-full px-5 text-[0.9375rem] font-medium text-mist transition-colors duration-200 hover:bg-surface-hover hover:text-ink"
+          className="mt-8 ml-2 hidden h-11 items-center rounded-full px-5 text-[0.9375rem] font-medium text-mist transition-colors duration-200 hover:bg-surface-hover hover:text-ink sm:inline-flex"
         >
           Design a system
         </Link>
