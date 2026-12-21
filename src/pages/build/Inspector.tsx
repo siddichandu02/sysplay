@@ -9,18 +9,21 @@ import { KIND_INFO, partById, partName, type Part } from '../../sim/design';
 import { Button } from '../../ui/Button';
 import { motionFor } from '../../ui/motion';
 import { PartGlyph } from './PartGlyph';
+import { PartTrafficDetails } from './TrafficPanel';
+import { useTrafficValue, type BoardTraffic } from './useBoardTraffic';
 import type { DesignBoard } from './useDesignBoard';
 
 /** Keyboard help, as key and effect. */
 const KEYS: readonly (readonly [string, string])[] = [
   ['Arrows', 'Move the selected component'],
   ['C', 'Connect it'],
+  ['B', 'Break or repair it'],
   ['Del', 'Remove it'],
   ['Ctrl Z', 'Undo'],
 ];
 
 /** The selected component, or how to use the board. */
-export function Inspector({ board }: { board: DesignBoard }) {
+export function Inspector({ board, traffic }: { board: DesignBoard; traffic: BoardTraffic }) {
   const { design, selection } = board;
   const link =
     selection?.type === 'link' ? design.links.find(({ id }) => id === selection.id) : undefined;
@@ -31,7 +34,7 @@ export function Inspector({ board }: { board: DesignBoard }) {
       <AnimatePresence mode="popLayout" initial={false}>
         {part ? (
           <Panel key={part.id}>
-            <PartDetails board={board} part={part} />
+            <PartDetails board={board} traffic={traffic} part={part} />
           </Panel>
         ) : (
           <Panel key="help">
@@ -59,11 +62,20 @@ function Panel({ children }: { children: ReactNode }) {
   );
 }
 
-function PartDetails({ board, part }: { board: DesignBoard; part: Part }) {
+function PartDetails({
+  board,
+  traffic,
+  part,
+}: {
+  board: DesignBoard;
+  traffic: BoardTraffic;
+  part: Part;
+}) {
   const { design, linking } = board;
   const info = KIND_INFO[part.kind];
   const outgoing = design.links.filter((link) => link.from === part.id);
   const incoming = design.links.filter((link) => link.to === part.id);
+  const isDown = useTrafficValue(traffic, ({ parts }) => parts.get(part.id)?.down ?? false);
   const isConnecting = linking?.mode === 'pick' && linking.from === part.id;
 
   return (
@@ -73,11 +85,7 @@ function PartDetails({ board, part }: { board: DesignBoard; part: Part }) {
         <h2 className="text-xl font-semibold">{partName(design, part)}</h2>
       </div>
       <p className="mt-3 text-[0.9375rem] text-mist">{info.role}</p>
-
-      <Connections title="Sends requests to" board={board} links={outgoing} end="to" />
-      <Connections title="Gets requests from" board={board} links={incoming} end="from" />
-
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap gap-2">
         {info.sendsTo.length > 0 && (
           <Button
             size="sm"
@@ -99,10 +107,19 @@ function PartDetails({ board, part }: { board: DesignBoard; part: Part }) {
             {isConnecting ? 'Cancel' : 'Connect'}
           </Button>
         )}
+        {part.kind !== 'client' && (
+          <Button size="sm" onClick={() => traffic.run.model.setDown(part.id, !isDown)}>
+            {isDown ? 'Repair' : 'Break'}
+          </Button>
+        )}
         <Button size="sm" onClick={() => board.remove({ type: 'part', id: part.id })}>
           Remove
         </Button>
       </div>
+      <PartTrafficDetails traffic={traffic} id={part.id} />
+
+      <Connections title="Sends requests to" board={board} links={outgoing} end="to" />
+      <Connections title="Gets requests from" board={board} links={incoming} end="from" />
     </>
   );
 }
@@ -173,7 +190,9 @@ function Help() {
       <ul className="mt-3 grid gap-3 text-[0.9375rem] text-mist">
         <li>Drag a component onto the board, or press it to add it.</li>
         <li>Pull the dot on its edge to another component to connect them.</li>
-        <li>Components light up once requests from a client can reach them.</li>
+        <li>Components fill up as they get busier. Red ones turn requests away.</li>
+        <li>Select one to see its numbers, or to break it.</li>
+        <li>Your design is saved in this browser.</li>
       </ul>
       <dl className="mt-6 hidden grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-sm lg:grid">
         {KEYS.map(([key, effect]) => (

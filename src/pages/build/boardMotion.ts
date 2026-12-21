@@ -5,7 +5,7 @@
  * joined through every spring.
  */
 import { animate, motionValue, type MotionValue } from 'framer-motion';
-import type { Point } from '../../render/geometry';
+import type { Curve, Point } from '../../render/geometry';
 import { springs, type SpringName } from '../../ui/motion';
 
 /** A point that moves on springs. */
@@ -25,6 +25,8 @@ export interface BoardMotion {
   readonly cableEnd: Floating;
   /** The spot that lights up the pegs around it, and how strongly (0 to 1). */
   readonly glow: Floating & { readonly strength: MotionValue<number> };
+  /** The live shape of every cable by link id, for the requests that run along them. */
+  readonly cables: Map<string, MotionValue<Curve>>;
   /** Puts something in place without moving there. */
   jump(what: Floating, point: Point): void;
   /** Moves something there on a spring, keeping the speed it already has. */
@@ -63,6 +65,7 @@ export function createBoardMotion(): BoardMotion {
     },
     cableEnd: floating({ x: 0, y: 0 }),
     glow,
+    cables: new Map(),
     jump,
     glide(what, point, spring) {
       if (calm) {

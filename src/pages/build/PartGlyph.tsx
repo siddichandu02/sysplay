@@ -3,7 +3,8 @@
  * at a glance and without relying on color: a browser window, a splitter, a
  * rack, a cell with a bolt, a line of slots and a stack of disks.
  */
-import type { ReactNode } from 'react';
+import { motion, useTransform, type MotionValue } from 'framer-motion';
+import { useId, type ReactNode } from 'react';
 import type { PartKind } from '../../sim/design';
 import { KIND_COLORS } from './kindColors';
 
@@ -51,6 +52,21 @@ const SHAPES: Readonly<Record<PartKind, { body: ReactNode; details: ReactNode }>
 const AWAKE_TINT = 16;
 const ASLEEP_TINT = 5;
 
+/** Side of the box the shapes are drawn in. */
+const BOX = 64;
+/** Top and bottom of the liquid, so that empty and full look the part in every shape. */
+const LIQUID_TOP = 6;
+const LIQUID_BOTTOM = 58;
+/** Three waves of 32, one more than fits, so there is always one to slide in. */
+const WAVE_PATH = `M0 0q8-3 16 0t16 0 16 0 16 0 16 0 16 0V${BOX}H0z`;
+
+/** How full a component is, drawn as liquid inside its outline. */
+export interface GlyphLiquid {
+  /** From 0 (idle) to 1 (all it can handle). */
+  readonly level: MotionValue<number>;
+  readonly color: string;
+}
+
 /** Props for {@link PartGlyph}. */
 export interface PartGlyphProps {
   kind: PartKind;
@@ -58,11 +74,18 @@ export interface PartGlyphProps {
   awake?: boolean;
   /** Seconds before a change of `awake` shows, so waking up can travel along the cables. */
   delay?: number;
+  liquid?: GlyphLiquid;
   className?: string;
 }
 
 /** Draws one kind of component. Decorative; the name next to it says what it is. */
-export function PartGlyph({ kind, awake = true, delay = 0, className = '' }: PartGlyphProps) {
+export function PartGlyph({
+  kind,
+  awake = true,
+  delay = 0,
+  liquid,
+  className = '',
+}: PartGlyphProps) {
   const color = awake ? KIND_COLORS[kind] : 'var(--sp-mist)';
   const tint = awake ? AWAKE_TINT : ASLEEP_TINT;
   const { body, details } = SHAPES[kind];
@@ -86,7 +109,33 @@ export function PartGlyph({ kind, awake = true, delay = 0, className = '' }: Par
       >
         {body}
       </g>
+      {liquid && <Liquid body={body} {...liquid} />}
       <g fill="none">{details}</g>
     </svg>
+  );
+}
+
+/** The liquid, cut to the shape of the component, with a slow wave on top. */
+function Liquid({ body, level, color }: GlyphLiquid & { body: ReactNode }) {
+  const clip = useId();
+  const y = useTransform(level, (share) =>
+    // An idle component is empty; its wave would otherwise still peek in.
+    share <= 0.005 ? BOX + 4 : LIQUID_BOTTOM - (LIQUID_BOTTOM - LIQUID_TOP) * share,
+  );
+  return (
+    <>
+      <clipPath id={clip}>{body}</clipPath>
+      <g clipPath={`url(#${clip})`}>
+        <motion.g style={{ y }}>
+          <path
+            d={WAVE_PATH}
+            stroke="none"
+            fillOpacity={0.42}
+            className="liquid-wave"
+            style={{ fill: color, transition: 'fill 600ms ease-out' }}
+          />
+        </motion.g>
+      </g>
+    </>
   );
 }

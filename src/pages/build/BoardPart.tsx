@@ -1,16 +1,25 @@
 /**
  * One component on the design board. It can be picked up and dropped, nudged
  * with the arrow keys, and connected by pulling the dot on its edge, which
- * sits on the side requests leave from.
+ * sits on the side requests leave from. The busier it is, the fuller it gets;
+ * a tag appears once that is worth a look.
  */
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import type { BoardLayout } from '../../render/boardGeometry';
 import { KIND_INFO, partName, type Part } from '../../sim/design';
+import {
+  formatCount,
+  formatShare,
+  healthOf,
+  HOT_LOAD,
+  type PartHealth,
+} from '../../sim/trafficReport';
 import { motionFor } from '../../ui/motion';
 import type { Floating } from './boardMotion';
 import { KIND_COLORS } from './kindColors';
 import { PartGlyph } from './PartGlyph';
+import { useTrafficValue, type BoardTraffic } from './useBoardTraffic';
 import type { DesignBoard } from './useDesignBoard';
 
 /** Pointer travel in pixels before a press counts as a drag. */
@@ -45,6 +54,7 @@ function hasMoved(press: Press, event: PointerEvent): boolean {
 /** Props for {@link BoardPart}. */
 export interface BoardPartProps {
   board: DesignBoard;
+  traffic: BoardTraffic;
   layout: BoardLayout;
   part: Part;
   at: Floating;
@@ -54,13 +64,39 @@ export interface BoardPartProps {
   delay: number;
 }
 
+/** Color of a component's liquid when it is too full; until then it wears its own. */
+const HEALTH_COLORS: Readonly<Partial<Record<PartHealth, string>>> = {
+  hot: 'color-mix(in oklab, var(--sp-caching) 78%, var(--sp-consensus))',
+  over: 'var(--sp-consensus)',
+};
+
+/** The tag on a component in trouble: how busy it is, or how many jobs a queue holds. */
+function useTag(traffic: BoardTraffic, id: string): string | null {
+  return useTrafficValue(traffic, ({ parts }) => {
+    const part = parts.get(id);
+    const health = part ? healthOf(part) : 'calm';
+    if (!part || health === 'calm') return null;
+    if (health === 'down') return 'Broken';
+    if (part.kind === 'queue') return formatCount(part.waiting);
+    // Below that it is only working off a line, which the liquid shows.
+    return part.load >= HOT_LOAD ? formatShare(part.load) : null;
+  });
+}
+
 /** A draggable, connectable component. */
-export function BoardPart({ board, layout, part, at, awake, delay }: BoardPartProps) {
+export function BoardPart({ board, traffic, layout, part, at, awake, delay }: BoardPartProps) {
   const reduceMotion = useReducedMotion();
   const press = useRef<Press | null>(null);
   const { linking, selection, design } = board;
   const { partSize: size, portrait } = layout;
   const color = KIND_COLORS[part.kind];
+  const tag = useTag(traffic, part.id);
+  const health = useTrafficValue(traffic, ({ parts }) => {
+    const now = parts.get(part.id);
+    return now ? healthOf(now) : 'calm';
+  });
+  const isDown = health === 'down';
+  const liquidColor = HEALTH_COLORS[health] ?? color;
 
   const isSelected = selection?.type === 'part' && selection.id === part.id;
   const isAimed = linking?.aim === part.id;
@@ -91,6 +127,7 @@ export function BoardPart({ board, layout, part, at, awake, delay }: BoardPartPr
       if (isPicking) board.aimNext(x + y > 0 ? 1 : -1);
       else board.nudge(part.id, x, y);
     } else if (event.key === 'c' || event.key === 'C') board.startLink(part.id, 'pick');
+    else if (event.key === 'b' || event.key === 'B') traffic.run.model.setDown(part.id, !isDown);
     else if (event.key === 'Delete' || event.key === 'Backspace') {
       board.remove({ type: 'part', id: part.id });
     } else return;
@@ -120,7 +157,7 @@ export function BoardPart({ board, layout, part, at, awake, delay }: BoardPartPr
         <button
           type="button"
           data-part={part.id}
-          aria-label={`${name}, column ${part.cell.col + 1}, row ${part.cell.row + 1}`}
+          aria-label={`${name}, column ${part.cell.col + 1}, row ${part.cell.row + 1}${isDown ? ', broken' : ''}`}
           aria-pressed={isSelected}
           aria-describedby="board-keys"
           className="relative block w-full cursor-grab touch-none rounded-[30%] select-none active:cursor-grabbing"
@@ -172,13 +209,21 @@ export function BoardPart({ board, layout, part, at, awake, delay }: BoardPartPr
             aria-hidden="true"
             className="breathe absolute -inset-3 rounded-full transition-opacity duration-700"
             style={{
-              background: `radial-gradient(closest-side, color-mix(in srgb, ${color} 34%, transparent), color-mix(in srgb, ${color} 1%, transparent))`,
-              opacity: awake ? 1 : 0,
+              background: `radial-gradient(closest-side, color-mix(in srgb, ${liquidColor} ${health === 'over' ? 60 : 34}%, transparent), color-mix(in srgb, ${liquidColor} 1%, transparent))`,
+              opacity: awake && !isDown ? 1 : 0,
               transitionDelay: `${delay}s`,
             }}
           />
-          <PartGlyph kind={part.kind} awake={awake} delay={delay} className="relative size-full" />
+          <PartGlyph
+            kind={part.kind}
+            awake={awake && !isDown}
+            delay={isDown ? 0 : delay}
+            liquid={{ level: traffic.levelOf(part.id), color: liquidColor }}
+            className="relative size-full"
+          />
+          <Crack show={isDown} />
         </button>
+        <Tag text={tag} isAlarm={health !== 'hot'} />
         <span
           aria-hidden="true"
           className={`pointer-events-none absolute top-full left-1/2 mt-2.5 -translate-x-1/2 rounded-full bg-raised/85 px-1.5 text-center leading-[1.35] font-medium whitespace-nowrap transition-colors duration-500 ${
@@ -236,5 +281,58 @@ export function BoardPart({ board, layout, part, at, awake, delay }: BoardPartPr
         )}
       </motion.div>
     </motion.div>
+  );
+}
+
+/** A crack that runs through a broken component. */
+function Crack({ show }: { show: boolean }) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.svg
+          viewBox="0 0 64 64"
+          aria-hidden="true"
+          className="absolute inset-0 size-full text-consensus"
+          exit={{ opacity: 0 }}
+          transition={motionFor('soft', reduceMotion)}
+        >
+          <motion.path
+            d="M40 7 29 22l8 9-13 11 6 14"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={{ pathLength: reduceMotion ? 1 : 0 }}
+            animate={{ pathLength: 1 }}
+            transition={motionFor('gentle', reduceMotion)}
+          />
+        </motion.svg>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/** A small tag on the corner of a component that needs attention. */
+function Tag({ text, isAlarm }: { text: string | null; isAlarm: boolean }) {
+  const reduceMotion = useReducedMotion();
+  return (
+    <AnimatePresence>
+      {text !== null && (
+        <motion.span
+          aria-hidden="true"
+          data-tag=""
+          className="tabular pointer-events-none absolute -top-2.5 left-[62%] rounded-full px-1.5 text-[0.75rem] leading-5 font-semibold whitespace-nowrap text-on-accent transition-colors duration-500"
+          style={{ background: isAlarm ? HEALTH_COLORS.over : HEALTH_COLORS.hot }}
+          initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.5 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: reduceMotion ? 1 : 0.7 }}
+          transition={motionFor('snappy', reduceMotion)}
+        >
+          {text}
+        </motion.span>
+      )}
+    </AnimatePresence>
   );
 }

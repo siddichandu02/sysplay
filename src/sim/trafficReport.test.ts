@@ -20,6 +20,7 @@ describe('describeTraffic', () => {
   it('warns before the limit and names the bottleneck past it', () => {
     const alone = removePart(STARTER_DESIGN, 'server-2');
     expect(after(5, 900, alone)).toBe('Server is close to its limit, at 90%.');
+    expect(after(5, 1000, alone)).toBe('Server is at its limit, with no room for more.');
     expect(after(5, 1500, alone)).toBe(
       'Server is the bottleneck: it gets 1,500 requests a second and can handle 1,000.',
     );

@@ -9,16 +9,13 @@ import { useEffect } from 'react';
 import { cableCurve, curveMiddle, curvePath } from '../../render/boardGeometry';
 import type { Curve } from '../../render/geometry';
 import { durations, easings, springs } from '../../ui/motion';
-import type { Floating } from './boardMotion';
+import type { BoardMotion, Floating } from './boardMotion';
 
 /** Loose enough to swing past and come back once or twice. */
 const SWING_SPRING = { stiffness: 130, damping: 9, mass: 1 };
 /** Share of the lag that shows, and the most it may show, in pixels. */
 const SWING_SHARE = 0.5;
 const MAX_SWING_PX = 34;
-
-/** Head start of each cable's pulse over the next one's, so it seems to be handed on. */
-const PULSE_STEP_SECONDS = 2.1;
 
 /** Limits a swing, so a fast throw doesn't fling the cable off the board. */
 function swing(lag: number): number {
@@ -57,13 +54,16 @@ function useCableCurve(
 
 /** Props for {@link Cable}. */
 export interface CableProps {
+  linkId: string;
+  /** Where the cable leaves its shape for others to read. */
+  moving: BoardMotion;
   from: Floating;
   to: Floating;
   portrait: boolean;
   /** Sideways bend, to pass around a component in the way. */
   bowPx: number;
-  /** Links between a client and this cable, or null while no requests get here. */
-  step: number | null;
+  /** Whether requests get here. */
+  awake: boolean;
   selected: boolean;
   /** Draws itself in when it appears; off for a cable that was pulled by hand. */
   drawIn: boolean;
@@ -74,10 +74,16 @@ export interface CableProps {
 
 /** One link between two components, inside the board's `<svg>`. */
 export function Cable(props: CableProps) {
-  const { from, to, portrait, bowPx, step, selected, drawIn, delay, onSelect } = props;
+  const { linkId, moving, from, to, portrait, bowPx, awake, selected, drawIn, delay, onSelect } =
+    props;
   const reduceMotion = useReducedMotion();
-  const awake = step !== null;
   const curve = useCableCurve(from, to, portrait, bowPx);
+  useEffect(() => {
+    moving.cables.set(linkId, curve);
+    return () => {
+      moving.cables.delete(linkId);
+    };
+  }, [moving, linkId, curve]);
   const path = useTransform(curve, curvePath);
   const middle = useTransform(curve, curveMiddle);
   const arrow = {
@@ -108,16 +114,6 @@ export function Cable(props: CableProps) {
         animate={{ pathLength: 1 }}
         transition={{ ...springs.soft, delay }}
       />
-      {/* A short bright stretch running along the cable, whatever its shape. */}
-      {awake && (
-        <motion.path
-          d={path}
-          pathLength={1}
-          strokeWidth="3"
-          className="cable-pulse"
-          style={{ animationDelay: `${step * PULSE_STEP_SECONDS}s` }}
-        />
-      )}
       <motion.g style={arrow}>
         <path d="M-3 -5 3 0l-6 5" strokeWidth="2.2" />
       </motion.g>

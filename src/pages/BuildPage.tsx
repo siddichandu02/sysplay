@@ -1,67 +1,104 @@
 /**
  * "Design a system" at #/build: a pegboard where learners put a system
  * together from components and cables. The design is saved in the browser as
- * they go. The page is only the layout; `useDesignBoard` holds the behaviour
- * and `src/sim/design.ts` the rules.
+ * they go, and live traffic runs through it the whole time. The page is only
+ * the layout: `useDesignBoard` holds the behaviour of the board,
+ * `useBoardTraffic` runs the traffic, and the rules are in `src/sim/`.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef } from 'react';
-import { describeDesign } from '../sim/design';
+import { useCalmText, wordsOf } from '../lessons/useCalmText';
+import { describeTraffic } from '../sim/trafficReport';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { motionFor } from '../ui/motion';
+import { useTimeShortcuts } from '../ui/timeShortcuts';
 import { Board } from './build/Board';
 import { Inspector } from './build/Inspector';
+import { TrafficBar, TrafficReadouts, TrafficSliders } from './build/TrafficPanel';
 import { Tray } from './build/Tray';
+import { useBoardTraffic, useTrafficValue, type BoardTraffic } from './build/useBoardTraffic';
 import { useDesignBoard, type DesignBoard } from './build/useDesignBoard';
 
 /** The design page. */
 export function BuildPage() {
   const board = useDesignBoard();
+  const traffic = useBoardTraffic(board.design);
+  const page = useRef<HTMLElement>(null);
   useUndoShortcuts(board);
+  useTimeShortcuts(traffic.run.controls, page, { global: true });
 
   return (
-    <main className="relative mx-auto max-w-[90rem] px-4 pt-6 pb-16 sm:px-6 sm:pt-8">
+    <main ref={page} className="relative mx-auto max-w-[90rem] px-4 pt-6 pb-16 sm:px-6 sm:pt-8">
       {/* The heading lines up with the header; the board takes all the room it can get. */}
       <div className="mx-auto max-w-6xl lg:px-6">
         <h1 className="text-headline font-semibold">Design a system</h1>
         <p className="mt-2 max-w-[60ch] text-body text-mist">
-          Put components on the board and connect them. Your design is saved in this browser.
+          Build it, send traffic through it, and find out what gives way first.
         </p>
       </div>
       <Card radius="panel" role="region" aria-label="Designer" className="mt-6">
-        <Toolbar board={board} />
-        <div className="grid lg:grid-cols-[12.5rem_minmax(0,1fr)_16.5rem]">
+        <Toolbar board={board} traffic={traffic} />
+        <div className="grid lg:grid-cols-[12.5rem_minmax(0,1fr)_18.5rem]">
           <div className="border-b border-line p-2 sm:p-3 lg:border-r lg:border-b-0">
             <Tray board={board} />
           </div>
           <div className="px-1 py-2 sm:p-3">
-            <Board board={board} />
+            <TrafficSliders traffic={traffic} />
+            <Board board={board} traffic={traffic} />
+            <TrafficBar traffic={traffic} />
           </div>
-          <div className="border-t border-line p-5 lg:border-t-0 lg:border-l">
-            <Inspector board={board} />
+          <div className="border-t border-line lg:border-t-0 lg:border-l">
+            <div className="border-b border-line p-5 lg:p-4">
+              <TrafficReadouts traffic={traffic} />
+            </div>
+            <div className="p-5 lg:p-4">
+              <Inspector board={board} traffic={traffic} />
+            </div>
           </div>
         </div>
       </Card>
       <p role="status" className="sr-only">
         {board.spoken}
       </p>
+      <TrafficNews board={board} traffic={traffic} />
     </main>
   );
 }
 
-/** Where the design stands on the left, history and clearing on the right. */
-function Toolbar({ board }: { board: DesignBoard }) {
+/** What the page's pieces work with. */
+interface Pieces {
+  board: DesignBoard;
+  traffic: BoardTraffic;
+}
+
+/** Reads out how the traffic is doing, at a pace one can listen to. */
+function TrafficNews({ board, traffic }: Pieces) {
+  const news = useTrafficValue(traffic, (now) => describeTraffic(board.design, now));
+  return (
+    <p aria-live="polite" className="sr-only">
+      {useCalmText(news)}
+    </p>
+  );
+}
+
+/** How the design is doing on the left, history and clearing on the right. */
+function Toolbar({ board, traffic }: Pieces) {
   const reduceMotion = useReducedMotion();
   const { design, problem } = board;
-  const message = problem ?? describeDesign(design);
+  const news = useTrafficValue(traffic, (now) => describeTraffic(design, now));
+  const message = problem ?? news;
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-4 py-2.5 sm:px-5">
       {/* Read out through the live region instead, together with what caused it. */}
-      <div aria-hidden="true" className="grid min-h-10 min-w-0 flex-1 basis-64 items-center">
+      <div
+        aria-hidden="true"
+        className="grid min-h-[4.25rem] min-w-0 flex-1 basis-64 items-center sm:min-h-10"
+      >
         <AnimatePresence initial={false}>
           <motion.p
-            key={message}
+            // Numbers change in place; only a new sentence fades in.
+            key={wordsOf(message)}
             data-testid="design-status"
             className={`col-start-1 row-start-1 text-[0.9375rem] ${problem ? 'text-consensus' : 'text-ink'}`}
             initial={{ opacity: 0, y: reduceMotion ? 0 : 6 }}

@@ -8,6 +8,8 @@ import type { PartTraffic, TrafficSnapshot } from './models/designTraffic';
 
 /** From this load on, a component is worth a warning. */
 export const HOT_LOAD = 0.8;
+/** Rounds to 100%, so there is nothing "close" about it. */
+const FULL_LOAD = 0.995;
 /** A hair over full is rounding, not trouble. */
 const OVER_LOAD = 1.001;
 /** Fewest jobs in a queue that count as a backlog. */
@@ -86,6 +88,8 @@ export function describeTraffic(design: Design, traffic: TrafficSnapshot): strin
   if (broken) return `${nameOf(broken)} is broken, but every request still gets an answer.`;
   if (fails) return `${formatErrors(traffic.errorShare)} of requests fail.`;
   if (!busiest) return 'Requests reach every component.';
+  if (busiest.load >= FULL_LOAD)
+    return `${nameOf(busiest)} is at its limit, with no room for more.`;
   if (busiest.load >= HOT_LOAD) {
     return `${nameOf(busiest)} is close to its limit, at ${formatShare(busiest.load)}.`;
   }

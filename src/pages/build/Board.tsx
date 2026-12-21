@@ -1,5 +1,6 @@
 /**
- * The design board: pegs at the back, cables over them, components on top.
+ * The design board: pegs at the back, then cables, the requests running along
+ * them, and components on top.
  * It draws what `useDesignBoard` says and keeps every component gliding to its
  * cell; see that hook for what the gestures do.
  */
@@ -18,13 +19,21 @@ import { motionFor } from '../../ui/motion';
 import { BoardPart } from './BoardPart';
 import { Cable, LooseCable } from './Cable';
 import { Pegs } from './Pegs';
+import { TrafficCanvas } from './TrafficCanvas';
+import type { BoardTraffic } from './useBoardTraffic';
 import type { DesignBoard } from './useDesignBoard';
 
 /** Seconds between one component waking up and the next one down the line. */
 const WAKE_STEP_SECONDS = 0.12;
 
+/** What the board and everything on it is drawn from. */
+interface BoardProps {
+  board: DesignBoard;
+  traffic: BoardTraffic;
+}
+
 /** The board. Its height follows from its width, so it never scrolls or zooms. */
-export function Board({ board }: { board: DesignBoard }) {
+export function Board({ board, traffic }: BoardProps) {
   const { boardRef, layout, design, linking } = board;
   const isPicking = linking?.mode === 'pick';
   return (
@@ -50,9 +59,10 @@ export function Board({ board }: { board: DesignBoard }) {
       }}
     >
       <p id="board-keys" className="sr-only">
-        Arrow keys move it, C connects it to another component, Delete removes it.
+        Arrow keys move it, C connects it to another component, B breaks or repairs it, Delete
+        removes it.
       </p>
-      {layout && <BoardContents board={board} layout={layout} />}
+      {layout && <BoardContents board={board} traffic={traffic} layout={layout} />}
       <AnimatePresence>
         {design.parts.length === 0 && <EmptyBoard onExample={board.loadExample} />}
       </AnimatePresence>
@@ -61,7 +71,7 @@ export function Board({ board }: { board: DesignBoard }) {
 }
 
 /** Everything on the board, once its size is known. */
-function BoardContents({ board, layout }: { board: DesignBoard; layout: BoardLayout }) {
+function BoardContents({ board, traffic, layout }: BoardProps & { layout: BoardLayout }) {
   const { design, motion: moving, live, linking, selection } = board;
   const measuredAt = useRef(layout);
 
@@ -105,11 +115,13 @@ function BoardContents({ board, layout }: { board: DesignBoard; layout: BoardLay
           {design.links.map((link) => (
             <Cable
               key={link.id}
+              linkId={link.id}
+              moving={moving}
               from={positionOf(link.from)}
               to={positionOf(link.to)}
               portrait={layout.portrait}
               bowPx={(bows.get(link.id) ?? 0) * layout.cellWidth}
-              step={live.get(link.from) ?? null}
+              awake={live.has(link.from)}
               selected={selection?.type === 'link' && selection.id === link.id}
               drawIn={board.pulledLink !== link.id}
               delay={delayOf(link.from)}
@@ -130,11 +142,13 @@ function BoardContents({ board, layout }: { board: DesignBoard; layout: BoardLay
           )}
         </AnimatePresence>
       </svg>
+      <TrafficCanvas traffic={traffic} moving={moving} layout={layout} />
       <AnimatePresence>
         {design.parts.map((part) => (
           <BoardPart
             key={part.id}
             board={board}
+            traffic={traffic}
             layout={layout}
             part={part}
             at={positionOf(part.id)}
