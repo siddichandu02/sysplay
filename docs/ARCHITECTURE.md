@@ -4,18 +4,18 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 
 ## Folder map
 
-| Path              | What lives there                                                                                                                                                                                                                                               |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`      | Route-level pages                                                                                                                                                                                                                                              |
-| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                                                                                                                                   |
-| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                                                                                                                                           |
-| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                                                                                                                                   |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`, `kafkaTopic`, `consumerGroup`, `raft`, `raftLog`, `ticketOffices`, `tripBooking`, `edgeNetwork`) |
-| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                                                                                                                                     |
-| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                                                                                                                                 |
-| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                                                                                                                               |
-| `e2e/`            | Playwright tests, run against the production build                                                                                                                                                                                                             |
-| `scripts/`        | Build and deploy helpers                                                                                                                                                                                                                                       |
+| Path              | What lives there                                                                                                                                                                                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`      | Route-level pages                                                                                                                                                                                                                                                               |
+| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                                                                                                                                                    |
+| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                                                                                                                                                            |
+| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                                                                                                                                                    |
+| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`, `kafkaTopic`, `consumerGroup`, `raft`, `raftLog`, `ticketOffices`, `tripBooking`, `edgeNetwork`, `designTraffic`) |
+| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                                                                                                                                                      |
+| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                                                                                                                                                  |
+| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                                                                                                                                                |
+| `e2e/`            | Playwright tests, run against the production build                                                                                                                                                                                                                              |
+| `scripts/`        | Build and deploy helpers                                                                                                                                                                                                                                                        |
 
 ## Design system (`src/ui/`)
 
@@ -489,9 +489,22 @@ be read, and tested, without the others:
   values. Parts and cables read the same ones, so they stay joined, and dragging never re-renders
   React. The middle of a cable follows on a looser spring, which makes it swing.
 
+- **Traffic rules** (`src/sim/trafficRoutes.ts`) say what each kind can handle, what it costs, and which
+  calls it makes for one read or write. Components of the same kind share the work; different kinds
+  each have their own job.
+- **Traffic** (`src/sim/models/designTraffic.ts`) applies those rules in three ways. Streams push whole
+  amounts of requests through the design each tick and decide who is overloaded, without randomness.
+  Probes walk single requests through the result for the answer times and errors. Dots are the few
+  requests slow enough to watch, and influence nothing. An edit swaps the design while traffic runs.
+- **The report** (`src/sim/trafficReport.ts`) names the bottleneck in one sentence.
+- **Drawing traffic**: `useBoardTraffic.ts` runs the model outside React. `TrafficCanvas` draws dots on
+  the cables' live curves (`boardMotion.cables`) and moves the liquid in the components every frame,
+  while text reads a snapshot four times a second through `useTrafficValue`.
+
 A component wakes up once a client's requests can reach it (`liveParts`), in the order they get there.
-To add a kind of component, extend `PartKind` and `KIND_INFO`, then give it a color in `kindColors.ts`
-and a shape in `PartGlyph.tsx`; the compiler points at all of them.
+To add a kind of component, extend `PartKind` and `KIND_INFO`, give it numbers in `PART_SPECS` and a
+case in `callsFor`, then a color in `kindColors.ts` and a shape in `PartGlyph.tsx`; the compiler points
+at all of them.
 
 ## Boundaries
 

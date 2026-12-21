@@ -18,7 +18,8 @@ Each lesson follows the same shape:
 4. **Recap and quiz:** the key takeaways and a few questions.
 
 There is also a board where you **design a system** of your own: drag out clients, load balancers,
-servers, caches, queues and databases, and connect them.
+servers, caches, queues and databases, connect them, and run up to 20,000 requests a second through
+it to see what gives way first.
 
 Everything runs in your browser. There's no backend, no account and no tracking. Progress is
 saved in local storage.

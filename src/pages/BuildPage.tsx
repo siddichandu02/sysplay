@@ -43,10 +43,15 @@ export function BuildPage() {
           <div className="border-b border-line p-2 sm:p-3 lg:border-r lg:border-b-0">
             <Tray board={board} />
           </div>
-          <div className="px-1 py-2 sm:p-3">
-            <TrafficSliders traffic={traffic} />
+          {/* On phones the sliders go below, so the tray and the whole board fit on one screen. */}
+          <div className="flex flex-col px-1 py-2 sm:p-3">
+            <div className="max-sm:order-1">
+              <TrafficSliders traffic={traffic} />
+            </div>
             <Board board={board} traffic={traffic} />
-            <TrafficBar traffic={traffic} />
+            <div className="max-sm:order-2">
+              <TrafficBar traffic={traffic} />
+            </div>
           </div>
           <div className="border-t border-line lg:border-t-0 lg:border-l">
             <div className="border-b border-line p-5 lg:p-4">
