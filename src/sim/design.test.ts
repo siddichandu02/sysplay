@@ -7,6 +7,7 @@ import {
   GRID_COLS,
   GRID_ROWS,
   linkProblem,
+  linkTargets,
   liveParts,
   MAX_PARTS,
   movePart,
@@ -110,6 +111,12 @@ describe('linking components', () => {
     );
   });
 
+  it('lists what a component could still connect to', () => {
+    const design = addLink(rowOf('client', 'server', 'server'), 'client-1', 'server-1');
+    expect(linkTargets(design, 'client-1').map((part) => part.id)).toEqual(['server-2']);
+    expect(linkTargets(rowOf('database', 'server'), 'database-1')).toEqual([]);
+  });
+
   it('never allows a circle', () => {
     let design = rowOf('server', 'server', 'server');
     design = addLink(design, 'server-1', 'server-2');
@@ -129,8 +136,14 @@ describe('linking components', () => {
 
 describe('reading a design', () => {
   it('counts only what a client can reach as live', () => {
-    expect(liveParts(STARTER_DESIGN).size).toBe(5);
-    expect([...liveParts(removePart(STARTER_DESIGN, 'balancer-1'))]).toEqual(['client-1']);
+    expect(Object.fromEntries(liveParts(STARTER_DESIGN))).toEqual({
+      'client-1': 0,
+      'balancer-1': 1,
+      'server-1': 2,
+      'server-2': 2,
+      'database-1': 3,
+    });
+    expect(liveParts(removePart(STARTER_DESIGN, 'balancer-1')).size).toBe(1);
   });
 
   it('says what is missing, one thing at a time', () => {

@@ -225,9 +225,9 @@ export function removePart(design: Design, id: string): Design {
   };
 }
 
-/** Every component requests can get to from `starts`, following the links. */
-function reachableFrom(design: Design, starts: readonly string[]): Set<string> {
-  const reached = new Set(starts);
+/** Every component requests can get to from `start`, following the links. */
+function reachableFrom(design: Design, start: string): Set<string> {
+  const reached = new Set([start]);
   // A Set visits members added while it is being walked, so this is a full search.
   for (const id of reached) {
     for (const link of design.links) if (link.from === id) reached.add(link.to);
@@ -253,10 +253,15 @@ export function linkProblem(design: Design, fromId: string, toId: string): strin
     return `A ${KIND_INFO[from.kind].label.toLowerCase()} sends requests to a ${list}.`;
   }
   // Without loops every request comes to an end, which running traffic relies on.
-  if (reachableFrom(design, [to.id]).has(from.id)) {
+  if (reachableFrom(design, to.id).has(from.id)) {
     return 'That would send requests around in a circle.';
   }
   return null;
+}
+
+/** Every component that `from` could be connected to right now. */
+export function linkTargets(design: Design, from: string): readonly Part[] {
+  return design.parts.filter((part) => linkProblem(design, from, part.id) === null);
 }
 
 /** Links two components. Returns the same design when {@link linkProblem} objects. */
@@ -271,10 +276,20 @@ export function removeLink(design: Design, id: string): Design {
   return links.length === design.links.length ? design : { ...design, links };
 }
 
-/** Ids of all components a client's requests can reach, the clients included. */
-export function liveParts(design: Design): ReadonlySet<string> {
-  const clients = design.parts.filter((part) => part.kind === 'client').map((part) => part.id);
-  return reachableFrom(design, clients);
+/**
+ * All components a client's requests can reach, each with the number of links
+ * a request takes to get there by the shortest way. Clients are at 0.
+ */
+export function liveParts(design: Design): ReadonlyMap<string, number> {
+  const steps = new Map<string, number>();
+  for (const { id, kind } of design.parts) if (kind === 'client') steps.set(id, 0);
+  // A Map visits entries added while it is being walked, nearest first.
+  for (const [id, step] of steps) {
+    for (const { from, to } of design.links) {
+      if (from === id && !steps.has(to)) steps.set(to, step + 1);
+    }
+  }
+  return steps;
 }
 
 /** One sentence on how far along the design is, or what to do next. */
