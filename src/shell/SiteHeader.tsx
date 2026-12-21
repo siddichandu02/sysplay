@@ -28,7 +28,7 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 px-3 pt-3 sm:px-6">
       <div
-        className={`mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full border py-2 pr-2 pl-4 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 ${
+        className={`mx-auto flex max-w-6xl items-center justify-between gap-2 rounded-full sm:gap-4 border py-2 pr-2 pl-4 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-500 ${
           scrolled
             ? 'border-line bg-surface shadow-soft backdrop-blur-xl'
             : 'border-transparent bg-transparent'
@@ -57,7 +57,7 @@ export function SiteHeader() {
                       to={route.path}
                       aria-current={isActive ? 'page' : undefined}
                       aria-label={route.shortLabel ? route.label : undefined}
-                      className={`relative block rounded-full px-3 py-2 text-sm whitespace-nowrap sm:px-3.5 font-medium transition-colors duration-300 ${
+                      className={`relative block rounded-full px-2 py-2 text-sm whitespace-nowrap sm:px-3.5 font-medium transition-colors duration-300 ${
                         isActive ? 'text-ink' : 'text-mist hover:text-ink'
                       }`}
                     >

@@ -39,6 +39,12 @@ export function HomePage() {
             Start the first lesson
           </Link>
         )}
+        <Link
+          to="/build"
+          className="mt-8 ml-2 inline-flex h-11 items-center rounded-full px-5 text-[0.9375rem] font-medium text-mist transition-colors duration-200 hover:bg-surface-hover hover:text-ink"
+        >
+          Design a system
+        </Link>
         <ul className="mt-10 grid max-w-md gap-3" aria-label="Topics covered">
           {TOPIC_FAMILIES.map((topic) => (
             <li key={topic.name} className="flex items-baseline gap-3">
