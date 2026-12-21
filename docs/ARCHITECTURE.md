@@ -4,18 +4,18 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 
 ## Folder map
 
-| Path              | What lives there                                                                                                                                                                                                                                |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`      | Route-level pages                                                                                                                                                                                                                               |
-| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                                                                                                                    |
-| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                                                                                                                            |
-| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                                                                                                                    |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`, `kafkaTopic`, `consumerGroup`, `raft`, `raftLog`, `ticketOffices`, `tripBooking`) |
-| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                                                                                                                      |
-| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                                                                                                                  |
-| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                                                                                                                |
-| `e2e/`            | Playwright tests, run against the production build                                                                                                                                                                                              |
-| `scripts/`        | Build and deploy helpers                                                                                                                                                                                                                        |
+| Path              | What lives there                                                                                                                                                                                                                                               |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`      | Route-level pages                                                                                                                                                                                                                                              |
+| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                                                                                                                                   |
+| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                                                                                                                                           |
+| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                                                                                                                                   |
+| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`, `kafkaTopic`, `consumerGroup`, `raft`, `raftLog`, `ticketOffices`, `tripBooking`, `edgeNetwork`) |
+| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                                                                                                                                     |
+| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                                                                                                                                 |
+| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                                                                                                                               |
+| `e2e/`            | Playwright tests, run against the production build                                                                                                                                                                                                             |
+| `scripts/`        | Build and deploy helpers                                                                                                                                                                                                                                       |
 
 ## Design system (`src/ui/`)
 
@@ -233,6 +233,16 @@ after the last vote, or between two steps of a saga. Replies wait in the `inbox`
 service did, `finished` lists the latest trips and `outage` holds what the latest crash did to the walk-ins.
 The challenges read only those two.
 
+`src/sim/models/edgeNetwork.ts` drives the CDN and DNS lesson: one origin, three edges and three cities
+on a 1000 x 500 map (`PLACES`). Every message travels at the same speed, so `travelMs` is just distance.
+A city keeps its DNS answer for the DNS TTL and asks again on its own when it runs out (an `expire`
+event), so the time to move off a broken edge does not depend on traffic. `breakEdge` only asks for a
+break: the cities sent to that edge ask DNS at once, and the edge breaks as their answer arrives, which
+is the worst moment. Copies carry the version they were fetched with; a copy the origin sent before a
+purge left is not kept. With `coalesce` on, an edge keeps one fetch per file in `fetchFor` and lets later
+misses join it. `failover`, `update` and `launch` record what the latest break, update and launch did,
+and the challenges read only those.
+
 `createSimRun` (`src/render/simRun.ts`) listens to `sim.onInput` and takes a fresh snapshot after
 every input, so a change made while paused shows at once.
 
@@ -387,6 +397,13 @@ the service was taken, so two-phase commit looks like a chord, a saga like a sta
 nobody lifts like a striped bar without an end. `paperX` turns a moment into a place, and it uses the time
 blended between two ticks, so the paper never stutters. `fadePaper` wipes the old end with
 `destination-out`, so it has to run before anything that isn't on the paper is drawn.
+
+The edge scene is a small night map: land is a field of faint dots, cities are clusters of warm lights,
+and every trip is an arc that bows upward like a flight path (`arcBetween`, symmetric so a reply uses
+the same arc backwards). `toScene` maps the model's map into the design space, so the length of an arc
+is the time a trip takes. Each edge wears a ring with one notch per file that shrinks as the copy ages
+and turns amber when the origin has something newer, and each city has a ring for how long its DNS
+answer is still good. The line from a city to its edge glides over when DNS names another one.
 
 ## Lessons (`src/lessons/`)
 
