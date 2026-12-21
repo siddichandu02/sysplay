@@ -785,8 +785,11 @@ test('a purge gets an update out while copies live long', async ({ page }) => {
   await expect(hud(sandbox).getByText(/still got the old version/)).toBeVisible({
     timeout: 30_000,
   });
+  // At four times the speed, a slow click in between would already be too late.
+  await sandbox.getByRole('button', { name: 'Pause simulation' }).click();
   await publish.click();
   await sandbox.getByRole('button', { name: 'Purge the edges' }).click();
+  await sandbox.getByRole('button', { name: 'Play simulation' }).click();
   await canvas.scrollIntoViewIfNeeded();
   await expect(hud(sandbox).getByText(/Long copies and a fresh site|Nobody saw/)).toBeVisible({
     timeout: 30_000,
