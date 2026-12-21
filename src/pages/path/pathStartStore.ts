@@ -1,0 +1,28 @@
+/**
+ * Remembers where the learner said they want to begin the learning path.
+ * It only changes what the path page highlights, so it lives in its own key
+ * next to the saved progress, and losing it (private windows, cleared
+ * storage) just falls back to the beginning.
+ */
+import { findPathStart, type PathStart } from '../../lessons/path';
+
+/** localStorage key for the chosen start. */
+export const PATH_START_STORAGE_KEY = 'sysplay.pathStart';
+
+/** The saved start, or the first one. */
+export function readPathStart(): PathStart {
+  try {
+    return findPathStart(localStorage.getItem(PATH_START_STORAGE_KEY));
+  } catch {
+    return findPathStart(null);
+  }
+}
+
+/** Saves the chosen start; quietly does nothing where storage is blocked. */
+export function savePathStart(start: PathStart): void {
+  try {
+    localStorage.setItem(PATH_START_STORAGE_KEY, start.id);
+  } catch {
+    // Nothing to do: the choice just won't survive a reload.
+  }
+}

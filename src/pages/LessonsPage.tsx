@@ -12,7 +12,7 @@ import { LESSONS, lessonPath } from '../lessons/registry';
 import type { LessonEntry } from '../lessons/types';
 import { useLessonProgress, useProgressMap } from '../lessons/useProgress';
 import { progressLabel } from '../lessons/progress';
-import { PROGRESS_PATH } from '../shell/routes';
+import { LEARNING_PATH, PROGRESS_PATH } from '../shell/routes';
 import { accentVar } from '../ui/accent';
 import { Card } from '../ui/Card';
 import { motionFor, STAGGER_SECONDS } from '../ui/motion';
@@ -28,17 +28,25 @@ export function LessonsPage() {
         Each lesson is a small system you can run, break and fix. Take them in order; later ones
         build on the words and ideas from earlier ones.
       </p>
-      <Link
-        to={PROGRESS_PATH}
-        className="mt-6 inline-flex h-11 items-center gap-3 rounded-full border border-line bg-surface pr-5 pl-2.5 text-[0.9375rem] font-medium shadow-soft backdrop-blur-xl transition-colors duration-200 hover:border-line-strong hover:bg-surface-hover"
-      >
-        <ProgressRing
-          progress={lessons.have / lessons.need}
-          done={lessons.have === lessons.need}
-          size={26}
-        />
-        Your progress
-      </Link>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link
+          to={PROGRESS_PATH}
+          className="inline-flex h-11 items-center gap-3 rounded-full border border-line bg-surface pr-5 pl-2.5 text-[0.9375rem] font-medium shadow-soft backdrop-blur-xl transition-colors duration-200 hover:border-line-strong hover:bg-surface-hover"
+        >
+          <ProgressRing
+            progress={lessons.have / lessons.need}
+            done={lessons.have === lessons.need}
+            size={26}
+          />
+          Your progress
+        </Link>
+        <Link
+          to={LEARNING_PATH}
+          className="inline-flex h-11 items-center rounded-full border border-line bg-surface px-5 text-[0.9375rem] font-medium shadow-soft backdrop-blur-xl transition-colors duration-200 hover:border-line-strong hover:bg-surface-hover"
+        >
+          Learning path
+        </Link>
+      </div>
       <ol className="mt-12 grid gap-5 md:grid-cols-2">
         {LESSONS.map((lesson, index) => (
           <LessonCard key={lesson.id} lesson={lesson} index={index} />
