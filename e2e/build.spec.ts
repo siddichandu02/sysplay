@@ -1,6 +1,7 @@
 /**
  * The design board, used the way learners do: with the mouse or a finger on
- * the pointer tests, and with nothing but the keyboard on the others.
+ * the pointer tests, and with nothing but the keyboard on the others. Then the
+ * traffic that runs through it: overload, repair and breaking things.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
@@ -35,7 +36,7 @@ test('a component dropped on the board snaps into a cell and can be connected', 
   page,
 }) => {
   const board = await openBoard(page);
-  await expect(status(page)).toHaveText('Requests reach every component.');
+  await expect(status(page)).toContainText('Every request gets an answer.');
   await board.scrollIntoViewIfNeeded();
 
   // The last cell on the board is free in the example, whichever way round it is.
@@ -53,7 +54,7 @@ test('a component dropped on the board snaps into a cell and can be connected', 
     expect(await middle(part(board, 'cache-1'))).toEqual(before);
   }).toPass();
   await drag(page, board.locator('[data-port="server-2"]'), await middle(part(board, 'cache-1')));
-  await expect(status(page)).toHaveText('Requests reach every component.');
+  await expect(status(page)).toContainText('Every request gets an answer.');
   await expect(page.getByRole('button', { name: 'Disconnect Cache' })).toBeVisible();
 });
 
@@ -82,7 +83,7 @@ test('the whole board works from the keyboard', async ({ page }) => {
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
   await expect(status(page)).toHaveText('Requests get through, but nothing stores the data yet.');
-  await expect(page.getByRole('status').first()).toContainText(
+  await expect(page.locator('p[role="status"]')).toContainText(
     'Client now sends requests to Server.',
   );
 
@@ -104,4 +105,79 @@ test('the design is still there after a reload', async ({ page }) => {
   await page.reload();
   board = page.getByRole('group', { name: 'Design board' });
   await expect(part(board, 'queue-1')).toBeVisible();
+});
+
+/** Sets the traffic slider by its position; 4 is 1,000 requests a second and 6 is 2,000. */
+async function setTraffic(page: Page, stop: number): Promise<void> {
+  await page.getByRole('slider', { name: 'Traffic', exact: true }).fill(String(stop));
+}
+
+/** The number next to a readout's label. */
+const readout = (page: Page, label: string) =>
+  page
+    .getByRole('term')
+    .filter({ hasText: label })
+    .locator('xpath=following-sibling::dd[1]')
+    .locator('.sr-only');
+
+test('too much traffic shows the bottleneck, and another server relieves it', async ({ page }) => {
+  // One server on its own: 2,000 requests a second are twice what it can take.
+  await page.addInitScript(() => {
+    if (localStorage.getItem('sysplay.design')) return;
+    const cell = (col: number, row: number) => ({ col, row });
+    localStorage.setItem(
+      'sysplay.design',
+      JSON.stringify({
+        parts: [
+          { id: 'client-1', kind: 'client', cell: cell(0, 2) },
+          { id: 'balancer-1', kind: 'balancer', cell: cell(2, 2) },
+          { id: 'server-1', kind: 'server', cell: cell(4, 1) },
+        ],
+        links: [
+          { from: 'client-1', to: 'balancer-1' },
+          { from: 'balancer-1', to: 'server-1' },
+        ],
+      }),
+    );
+  });
+  const board = await openBoard(page);
+  await setTraffic(page, 5);
+  await board.scrollIntoViewIfNeeded();
+  await expect(status(page)).toHaveText(
+    'Server is the bottleneck: it gets 1,500 requests a second and can handle 1,000.',
+  );
+  await expect(board.locator('[data-tag]')).toHaveText('150%');
+  await expect(readout(page, 'Failed requests')).not.toHaveText('0%');
+
+  await page.getByRole('button', { name: 'Add a server' }).press('Enter');
+  await part(board, 'balancer-1').focus();
+  await page.keyboard.press('c');
+  await part(board, 'server-2').click();
+  await expect(readout(page, 'Failed requests')).toHaveText('0%', { timeout: 15_000 });
+  await expect(board.locator('[data-tag]')).toHaveCount(0);
+});
+
+test('a broken server is noticed and worked around, all from the keyboard', async ({ page }) => {
+  const board = await openBoard(page);
+  await setTraffic(page, 3);
+  await part(board, 'server-1').focus();
+  await page.keyboard.press('b');
+  await expect(part(board, 'server-1')).toHaveAccessibleName(/broken/);
+  await expect(status(page)).toContainText('Server 1 is broken, and');
+  await expect(status(page)).toHaveText(
+    'Server 1 is broken, but every request still gets an answer.',
+    { timeout: 15_000 },
+  );
+  await page.keyboard.press('b');
+  await expect(status(page)).toContainText('Every request gets an answer.');
+});
+
+test('paused traffic still answers to changes', async ({ page }) => {
+  const board = await openBoard(page);
+  await page.getByRole('button', { name: 'Pause simulation' }).click();
+  await expect(page.getByRole('button', { name: 'Play simulation' })).toBeVisible();
+  await part(board, 'database-1').click();
+  await page.getByRole('button', { name: 'Break', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Repair', exact: true })).toBeVisible();
+  await expect(part(board, 'database-1')).toHaveAccessibleName(/broken/);
 });
