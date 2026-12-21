@@ -468,6 +468,31 @@ quiz score in localStorage (`sysplay.progress`). Reads are defensive: anything m
 dropped, and if storage refuses writes the progress still holds for the visit. Components read it
 through `useLessonProgress`.
 
+## The design board (`#/build`)
+
+"Design a system" lets learners put a system together themselves. It is split so that each piece can
+be read, and tested, without the others:
+
+- **The design** (`src/sim/design.ts`) is plain data: components on an 8 x 5 grid and one-way links.
+  Every edit is a pure function that returns a new design, or the same object if nothing changed.
+  `KIND_INFO` holds everything that differs between kinds, including who may send requests to whom.
+  `linkProblem` puts a refusal into words, and it never allows a circle, so every request comes to an
+  end. `parseDesign` replays a saved design through the same rules.
+- **Geometry** (`src/render/boardGeometry.ts`) places cells and shapes cables. It works along and across
+  the way requests travel and swaps the axes on narrow screens, which is how the board turns to
+  portrait without anything else knowing. `cableBow` bends a cable around components in its way.
+- **State** (`src/pages/build/designStore.ts`) keeps the design with undo and redo, saved under
+  `sysplay.design`.
+- **Behaviour** (`src/pages/build/useDesignBoard.ts`) turns gestures and keys into edits and into the
+  sentence that is read out. The components around it only draw.
+- **Movement** (`src/pages/build/boardMotion.ts`) holds the position of every component as motion
+  values. Parts and cables read the same ones, so they stay joined, and dragging never re-renders
+  React. The middle of a cable follows on a looser spring, which makes it swing.
+
+A component wakes up once a client's requests can reach it (`liveParts`), in the order they get there.
+To add a kind of component, extend `PartKind` and `KIND_INFO`, then give it a color in `kindColors.ts`
+and a shape in `PartGlyph.tsx`; the compiler points at all of them.
+
 ## Boundaries
 
 - `src/sim/` is plain TypeScript: no React, no DOM. Given the same seed and inputs, a simulation

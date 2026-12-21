@@ -17,6 +17,9 @@ Each lesson follows the same shape:
 3. **Challenge:** a concrete goal with instant feedback.
 4. **Recap and quiz:** the key takeaways and a few questions.
 
+There is also a board where you **design a system** of your own: drag out clients, load balancers,
+servers, caches, queues and databases, and connect them.
+
 Everything runs in your browser. There's no backend, no account and no tracking. Progress is
 saved in local storage.
 
