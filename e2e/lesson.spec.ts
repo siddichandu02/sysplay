@@ -752,6 +752,45 @@ test('a saga that starts with the risky step has nothing to undo', async ({ page
   await expect(hud(sandbox).getByText(/nothing to take back/)).toBeVisible({ timeout: 40_000 });
 });
 
+test('a short dns answer moves visitors off a broken edge in time', async ({ page }) => {
+  await page.goto('./#/learn/cdn-dns');
+  await page.getByRole('button', { name: 'Start: Somewhere else, quickly' }).click();
+  const sandbox = page.getByRole('region', { name: 'Edge network sandbox' });
+  const canvas = sandbox.locator('canvas');
+  await fastForward(sandbox);
+
+  await sandbox.getByRole('slider', { name: 'DNS answers live' }).focus();
+  await page.keyboard.press('Home');
+  await sandbox.getByRole('button', { name: 'Break far' }).click();
+  await expect(sandbox.getByRole('button', { name: 'Break near' })).toBeDisabled();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/Visitors were on another edge after/)).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(sandbox.getByRole('button', { name: 'Repair far' })).toBeVisible();
+});
+
+test('coalescing keeps a launch to one trip per edge', async ({ page }) => {
+  await page.goto('./#/learn/cdn-dns');
+  await page.getByRole('button', { name: 'Start: One trip per edge' }).click();
+  const sandbox = page.getByRole('region', { name: 'Edge network sandbox' });
+  const canvas = sandbox.locator('canvas');
+  await fastForward(sandbox);
+  const launch = sandbox.getByRole('button', { name: 'Launch a new file' });
+
+  await launch.click();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/Every early visitor went all the way/)).toBeVisible({
+    timeout: 30_000,
+  });
+  await sandbox.getByRole('switch', { name: /Request coalescing/ }).click();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(launch).toBeEnabled({ timeout: 30_000 });
+  await launch.click();
+  await canvas.scrollIntoViewIfNeeded();
+  await expect(hud(sandbox).getByText(/for the whole crowd/)).toBeVisible({ timeout: 30_000 });
+});
+
 /** Every lesson and the name of its sandbox. Update when a lesson is added. */
 const SANDBOXES = [
   { path: 'first-system', sandbox: 'First system sandbox' },
@@ -769,6 +808,7 @@ const SANDBOXES = [
   { path: 'raft-log', sandbox: 'Raft log sandbox' },
   { path: 'cap-partitions', sandbox: 'Ticket office sandbox' },
   { path: 'distributed-transactions', sandbox: 'Travel desk sandbox' },
+  { path: 'cdn-dns', sandbox: 'Edge network sandbox' },
 ] as const;
 
 for (const { path, sandbox: name } of SANDBOXES) {
