@@ -13,6 +13,7 @@ export const loadBalancing: LessonEntry = {
     'Pick how a balancer spreads requests, then slow and kill servers and watch p99 latency tell you which choice was right.',
   accent: 'networking',
   minutes: 12,
+  keywords: ['round robin', 'least connections', 'weighted', 'health check', 'p99', 'servers'],
   size: { challenges: 3, questions: 4 },
   load: () => import('./content'),
 };

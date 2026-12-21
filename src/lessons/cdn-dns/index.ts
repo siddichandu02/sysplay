@@ -12,6 +12,7 @@ export const cdnDns: LessonEntry = {
     'Put copies of a site close to its visitors. Break an edge, ship an update and launch a file, and watch distance turn into waiting.',
   accent: 'networking',
   minutes: 12,
+  keywords: ['edge', 'TTL', 'purge', 'geo routing', 'origin', 'DNS lookup', 'latency'],
   size: { challenges: 3, questions: 4 },
   load: () => import('./content'),
 };

@@ -13,6 +13,7 @@ export const distributedTransactions: LessonEntry = {
     'Book a flight, a hotel and a car as one trip. Crash the travel desk at the worst moment, and see who has to wait and what has to be undone.',
   accent: 'consensus',
   minutes: 12,
+  keywords: ['2PC', 'two-phase commit', 'saga', 'compensation', 'coordinator', 'locks'],
   size: { challenges: 3, questions: 4 },
   load: () => import('./content'),
 };

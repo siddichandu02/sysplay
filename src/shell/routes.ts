@@ -43,6 +43,9 @@ export function scenarioPath(id: string): string {
 /** The map of everything a learner has done. */
 export const PROGRESS_PATH = '/learn/progress';
 
+/** The lessons as chapters, with where to begin. */
+export const LEARNING_PATH = '/learn/path';
+
 /**
  * The route entry for a pathname, falling back to home for unknown paths.
  * Pages below a route count as that route (`/learn/caching` is Lessons), so

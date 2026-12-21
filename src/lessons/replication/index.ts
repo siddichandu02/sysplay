@@ -13,6 +13,7 @@ export const replication: LessonEntry = {
     'Keep three copies of the same data, catch a follower lagging behind, and crash the leader to see what survives.',
   accent: 'storage',
   minutes: 12,
+  keywords: ['leader', 'follower', 'replication lag', 'read your writes', 'failover'],
   size: { challenges: 3, questions: 4 },
   load: () => import('./content'),
 };

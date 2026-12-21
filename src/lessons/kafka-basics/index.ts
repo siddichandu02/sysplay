@@ -13,6 +13,7 @@ export const kafkaBasics: LessonEntry = {
     'Send orders through a topic, watch them get mixed up, fix it with a key, then add readers until some have nothing to do.',
   accent: 'messaging',
   minutes: 12,
+  keywords: ['topic', 'partition', 'ordering', 'offset', 'producer', 'consumer group', 'log'],
   size: { challenges: 3, questions: 4 },
   load: () => import('./content'),
 };

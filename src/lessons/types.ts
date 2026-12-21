@@ -27,6 +27,11 @@ export interface LessonMeta {
   /** Rough time to finish everything, in minutes. */
   readonly minutes: number;
   /**
+   * Words a learner might search for that the title doesn't say, like `LRU`
+   * for caching. The command palette matches on these too.
+   */
+  readonly keywords: readonly string[];
+  /**
    * How much there is to finish. Repeated here because the content only loads
    * with the lesson, while the progress map needs it for all of them. A test
    * keeps the two in step.

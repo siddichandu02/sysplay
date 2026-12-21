@@ -13,6 +13,7 @@ export const queues: LessonEntry = {
     'Let a queue soak up a rush, watch it run out of memory when consumers fall behind, then choose: wait, drop or slow down.',
   accent: 'messaging',
   minutes: 12,
+  keywords: ['back-pressure', 'producer', 'consumer', "Little's law", 'buffer', 'drop'],
   size: { challenges: 3, questions: 4 },
   load: () => import('./content'),
 };

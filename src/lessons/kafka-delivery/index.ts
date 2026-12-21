@@ -13,6 +13,14 @@ export const kafkaDelivery: LessonEntry = {
     'Crash and freeze consumers while they charge cards, see who pays twice or not at all, then make it stop.',
   accent: 'messaging',
   minutes: 14,
+  keywords: [
+    'rebalancing',
+    'consumer lag',
+    'at least once',
+    'exactly once',
+    'commit',
+    'duplicates',
+  ],
   size: { challenges: 3, questions: 4 },
   load: () => import('./content'),
 };

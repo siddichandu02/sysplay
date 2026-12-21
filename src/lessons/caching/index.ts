@@ -13,6 +13,16 @@ export const caching: LessonEntry = {
     'Keep hot keys close to the clients, then flood the cache with a scan, change what is popular and restart it, and tune it to survive.',
   accent: 'caching',
   minutes: 14,
+  keywords: [
+    'cache hit',
+    'LRU',
+    'LFU',
+    'TTL',
+    'write-through',
+    'write-back',
+    'stampede',
+    'eviction',
+  ],
   size: { challenges: 3, questions: 4 },
   load: () => import('./content'),
 };
