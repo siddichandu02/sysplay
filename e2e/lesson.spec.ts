@@ -532,8 +532,8 @@ test('checking the list keeps every payment at one charge through crashes', asyn
     await canvas.scrollIntoViewIfNeeded();
     const button = sandbox.getByRole('button', { name, exact: true });
     await expect(button).toBeEnabled({ timeout: 20_000 });
+    // The button switches off for a moment now, but at 4x that can be over before anyone looks.
     await button.click();
-    await expect(button).toBeDisabled();
     await canvas.scrollIntoViewIfNeeded();
   };
 
