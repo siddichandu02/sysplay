@@ -22,7 +22,9 @@ servers, caches, queues and databases, connect them, and run up to 20,000 reques
 it to see what gives way first. Five scenarios, from a small blog to the night of a cup final, come
 with a budget and a launch day your design has to survive.
 
-A map keeps track of what you have finished, along with a few achievements.
+A learning path groups the lessons into five chapters and lets you start further along if you
+know the basics. A map keeps track of what you have finished, along with a few achievements.
+Press Ctrl+K (or Cmd+K) anywhere to search, and `?` for every keyboard shortcut.
 
 Everything runs in your browser. There's no backend, no account and no tracking. Progress is
 saved in local storage.

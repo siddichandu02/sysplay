@@ -47,7 +47,9 @@ npm run test:e2e
 
 Add the page component under `src/pages/`, a `<Route>` in `src/App.tsx`, and an entry in
 `src/shell/routes.ts` (nav label and background light colors). The page renders its own `<main>`
-with one `h1`; the shell supplies the header, footer and transitions.
+with one `h1`; the shell supplies the header, footer and transitions. Pages that stay out of the
+header nav (like the learning path) get a constant in `routes.ts` and an entry in
+`EXTRA_PAGES` in `src/shell/paletteItems.ts`, so search can still find them.
 
 ## Adding a new lesson
 
@@ -73,6 +75,7 @@ A lesson is one folder under `src/lessons/` plus one line in `src/lessons/regist
      summary: 'One sentence on what the learner sees and does.',
      accent: 'caching', // networking, storage, messaging, consensus or caching
      minutes: 10,
+     keywords: ['words', 'the title leaves out'], // found by the search
      size: { challenges: 3, questions: 4 }, // a test checks these against the content
      load: () => import('./content'),
    };
@@ -107,7 +110,8 @@ StoryScene, Sandbox, challenges, recap, quiz })`. Keep story steps to two or thr
    explanation.
 
 7. **Register it.** Import the entry in `src/lessons/registry.ts` and add it to `LESSONS` where
-   it belongs in the learning order.
+   it belongs in the learning order, and add its id to a chapter in `src/lessons/path.ts` (a test
+   fails until you do). Search picks it up by itself.
 
 8. **Check it.** `npm run test` runs the registry test, which loads your lesson and checks its
    shape. Open `#/learn/my-lesson` in both themes and at phone width, try every challenge, and add

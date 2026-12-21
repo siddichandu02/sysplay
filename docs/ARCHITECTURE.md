@@ -54,6 +54,16 @@ footer around whatever page is open. Pages render only their own `<main>`.
   between links.
 - **Focus**: after a navigation, focus moves to the new page's `h1` and the document title
   changes, so keyboard and screen reader users land on the new content.
+- **Search**: `CommandPalette` opens with Ctrl+K (Cmd+K), `/` or the header button. Its entries
+  come from `paletteItems.ts`, which builds them from the lesson registry, the scenarios and the
+  routes, so new lessons are searchable without extra work. `search.ts` is a plain scored scan:
+  every query word must match the title, a lesson's `keywords` or the detail line, with word starts
+  counting most. It is pure and unit tested.
+- **Sheets**: `sheets.ts` is a tiny store for which site-wide sheet is open (the palette or the
+  shortcuts sheet), so only one is open at a time. Both use `Dialog` from `src/ui/`, which traps
+  Tab, closes on Escape or a backdrop click and hands focus back the moment it starts closing.
+  `globalKeys.ts` holds the keys that open them; `shortcutGroups.ts` lists every key on the site
+  for the shortcuts sheet, reading the sandbox keys from `timeShortcuts.ts`.
 
 ## Simulation engine (`src/sim/`)
 
@@ -530,6 +540,15 @@ Finished scenarios are saved like challenges, under the id `build` in the lesson
 winding cable (`mapLayout`). Achievements (`src/lessons/achievements.ts`) are never saved: each one is
 a question about the progress, so adding one to the list is all it takes. `AchievementNews` compares
 before and after every change and shows a toast for new ones.
+
+## Learning path (`#/learn/path`)
+
+`src/lessons/path.ts` groups the lessons into chapters and lists the answers to "what do you know
+already?", each pointing at a chapter. `learningPath` combines that with the saved progress: the
+chapters before the chosen start may be skipped, and "next up" is the first unfinished lesson from
+there on. A test checks that the chapters hold every lesson once, in registry order. The page
+(`src/pages/PathPage.tsx` and `src/pages/path/`) draws them as one trail and remembers the chosen
+start in `sysplay.pathStart`.
 
 ## Boundaries
 
