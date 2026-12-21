@@ -8,15 +8,7 @@
  * `scenarios.test.ts` proves for each scenario which designs get through and
  * which tempting ones don't, so change them together.
  */
-import {
-  addLink,
-  addPart,
-  EMPTY_DESIGN,
-  partById,
-  STARTER_DESIGN,
-  type Design,
-  type PartKind,
-} from './design';
+import { assemble, partById, STARTER_DESIGN, type Design, type PartKind } from './design';
 import type { TrafficSnapshot } from './models/designTraffic';
 import { formatCount } from './trafficReport';
 import { callsFor, PART_SPECS, type RequestType, type RoutingView } from './trafficRoutes';
@@ -65,19 +57,6 @@ export interface Scenario {
 const WARM_UP = 3;
 /** Until a broken component has been noticed and has left the measured window. */
 const RECOVERY = 5.5;
-
-/** Puts a design together from kinds and `from>to` links. Ids count up per kind. */
-export function assemble(kinds: readonly PartKind[], links: readonly string[]): Design {
-  let design = EMPTY_DESIGN;
-  for (const kind of kinds) design = addPart(design, kind)?.design ?? design;
-  for (const link of links) {
-    const [from = '', to = ''] = link.split('>');
-    const next = addLink(design, from, to);
-    if (next === design) throw new Error(`Link refused: ${link}`);
-    design = next;
-  }
-  return design;
-}
 
 /** Every scenario, easiest first. */
 export const SCENARIOS: readonly Scenario[] = [

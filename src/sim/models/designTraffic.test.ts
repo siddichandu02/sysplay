@@ -1,14 +1,6 @@
 /** Tests for traffic through a learner's design: load, failures, caches and queues. */
 import { describe, expect, it } from 'vitest';
-import {
-  addLink,
-  addPart,
-  EMPTY_DESIGN,
-  removePart,
-  STARTER_DESIGN,
-  type Design,
-  type PartKind,
-} from '../design';
+import { assemble as build, removePart, STARTER_DESIGN } from '../design';
 import {
   createDesignTraffic,
   NOTICE_MS,
@@ -16,19 +8,6 @@ import {
   type DesignTraffic,
   type PartTraffic,
 } from './designTraffic';
-
-/** Builds a design from kinds and `from>to` links; ids count up per kind. */
-function build(kinds: readonly PartKind[], links: readonly string[]): Design {
-  let design = EMPTY_DESIGN;
-  for (const kind of kinds) design = addPart(design, kind)?.design ?? design;
-  for (const link of links) {
-    const [from = '', to = ''] = link.split('>');
-    const next = addLink(design, from, to);
-    if (next === design) throw new Error(`Link refused: ${link}`);
-    design = next;
-  }
-  return design;
-}
 
 function partOf(traffic: DesignTraffic, id: string): PartTraffic {
   const part = traffic.snapshot().parts.get(id);

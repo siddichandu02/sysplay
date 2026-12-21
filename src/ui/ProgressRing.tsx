@@ -61,7 +61,8 @@ export function ProgressRing({
         strokeWidth={STROKE}
         strokeLinecap="round"
         initial={false}
-        animate={{ pathLength: done ? 1 : clamped }}
+        // An empty line still has round ends, which would show as a dot.
+        animate={{ pathLength: done ? 1 : clamped, opacity: done || clamped > 0 ? 1 : 0 }}
         transition={spring}
       />
       <AnimatePresence>

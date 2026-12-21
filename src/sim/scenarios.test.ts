@@ -4,11 +4,10 @@
  * seeds, because the answer times are sampled.
  */
 import { describe, expect, it } from 'vitest';
-import { STARTER_DESIGN, type Design, type PartKind } from './design';
+import { assemble, STARTER_DESIGN, type Design, type PartKind } from './design';
 import { createLaunch, type LaunchState } from './launch';
 import { createDesignTraffic } from './models/designTraffic';
 import {
-  assemble,
   costOf,
   everydayTraffic,
   findScenario,
@@ -201,6 +200,16 @@ describe('a launch', () => {
     expect(launch.state()).toMatchObject({ running: false, stopped: true, passed: false });
     expect(isDown()).toBe(false);
     expect(traffic.snapshot().traffic).toBe(everydayTraffic(wanted));
+  });
+
+  it('is called off when the traffic is turned down on the way', () => {
+    const design = webApp({ servers: 1 });
+    const traffic = createDesignTraffic(design);
+    const launch = createLaunch(traffic, scenario('blog'), design);
+    traffic.setTraffic(50);
+    traffic.tick();
+    launch.advance(traffic.snapshot());
+    expect(launch.state()).toMatchObject({ running: false, stopped: true });
   });
 
   it('is called off when a broken component is repaired on the way', () => {

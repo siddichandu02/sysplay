@@ -276,6 +276,19 @@ export function removeLink(design: Design, id: string): Design {
   return links.length === design.links.length ? design : { ...design, links };
 }
 
+/** Puts a design together from kinds and `from>to` links. Ids count up per kind. Throws on a link that is refused. */
+export function assemble(kinds: readonly PartKind[], links: readonly string[]): Design {
+  let design = EMPTY_DESIGN;
+  for (const kind of kinds) design = addPart(design, kind)?.design ?? design;
+  for (const link of links) {
+    const [from = '', to = ''] = link.split('>');
+    const next = addLink(design, from, to);
+    if (next === design) throw new Error(`Link refused: ${link}`);
+    design = next;
+  }
+  return design;
+}
+
 /**
  * All components a client's requests can reach, each with the number of links
  * a request takes to get there by the shortest way. Clients are at 0.

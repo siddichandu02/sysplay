@@ -109,7 +109,9 @@ export function createLaunch(traffic: DesignTraffic, scenario: Scenario, design:
       if (!state.running) return;
       const phase = phases[state.phase];
       const wasTouched =
-        snapshot.timeMs <= state.elapsedMs || broken.some((id) => !snapshot.parts.get(id)?.down);
+        snapshot.timeMs <= state.elapsedMs ||
+        snapshot.traffic !== phase?.traffic ||
+        broken.some((id) => !snapshot.parts.get(id)?.down);
       if (wasTouched || !phase) {
         finish({ stopped: state.failure === null });
         return;
