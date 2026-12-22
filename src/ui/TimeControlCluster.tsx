@@ -115,7 +115,8 @@ export function TimeControlCluster({
         <motion.button
           type="button"
           onClick={() => controls.setSpeed(nextSpeed(speed))}
-          aria-label={`Speed: ${speakSpeed(speed)}. Change speed`}
+          // The visible label is part of the name, so voice control can say what it sees.
+          aria-label={`Speed: ${speakSpeed(speed)}, ${SPEED_LABELS[speed]}. Change speed`}
           whileTap={{ scale: PRESS_SCALE }}
           transition={morph}
           className="relative ml-0.5 grid h-8 min-w-12 cursor-pointer place-items-center overflow-hidden rounded-full px-3 font-display text-sm font-semibold text-ink transition-colors duration-200 hover:bg-surface-hover"

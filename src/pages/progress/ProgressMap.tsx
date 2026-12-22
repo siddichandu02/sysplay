@@ -146,7 +146,6 @@ function Lamp({ stop, isNext, order }: { stop: MapStop; isNext: boolean; order: 
   return (
     <Link
       to={stop.path}
-      aria-label={`${title}. ${status}${isNext ? '. Next up' : ''}`}
       className="group flex flex-col items-center rounded-soft px-1 pb-1 text-center"
     >
       <svg
@@ -204,10 +203,18 @@ function Lamp({ stop, isNext, order }: { stop: MapStop; isNext: boolean; order: 
         // Narrower than its cell, to stay clear of the cable where it turns.
         className={`mt-2.5 max-w-[76%] text-xs leading-tight font-medium text-balance transition-colors duration-300 group-hover:text-ink sm:text-sm min-[60rem]:text-[0.9375rem] ${finished || isNext ? 'text-ink' : 'text-mist'}`}
       >
+        {/* The link's name is its visible words, with a pause between them. */}
         {title}
+        <span className="sr-only">.</span>
       </span>
       <span className="mt-1 text-[0.6875rem] leading-tight text-mist sm:text-xs min-[60rem]:text-[0.8125rem]">
-        {isNext ? 'Next up' : status}
+        {isNext ? (
+          <>
+            Next up<span className="sr-only">. {status}</span>
+          </>
+        ) : (
+          status
+        )}
       </span>
     </Link>
   );

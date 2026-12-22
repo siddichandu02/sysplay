@@ -68,9 +68,9 @@ test('the hero can be paused, stepped and sped up', async ({ page }) => {
   await expect(served).toHaveText(frozen ?? '');
 
   await hero.getByRole('button', { name: 'Step forward one tick' }).click();
-  await hero.getByRole('button', { name: 'Speed: normal speed. Change speed' }).click();
+  await hero.getByRole('button', { name: 'Speed: normal speed, 1×. Change speed' }).click();
   await expect(
-    hero.getByRole('button', { name: 'Speed: 2 times speed. Change speed' }),
+    hero.getByRole('button', { name: 'Speed: 2 times speed, 2×. Change speed' }),
   ).toBeVisible();
   await hero.getByRole('button', { name: 'Play simulation' }).click();
   await expect(hero.getByRole('button', { name: 'Pause simulation' })).toBeVisible();

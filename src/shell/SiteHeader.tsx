@@ -62,11 +62,11 @@ export function SiteHeader() {
                     <Link
                       to={route.path}
                       aria-current={isActive ? 'page' : undefined}
-                      aria-label={route.shortLabel ? route.label : undefined}
                       className={`relative block rounded-full px-2 py-2 text-sm whitespace-nowrap sm:px-3.5 font-medium transition-colors duration-300 ${
                         isActive ? 'text-ink' : 'text-mist hover:text-ink'
                       }`}
                     >
+                      {/* Only one label is displayed, so the name is always the word on screen. */}
                       {route.shortLabel ? (
                         <>
                           <span className="sm:hidden">{route.shortLabel}</span>
@@ -95,14 +95,12 @@ function SearchButton() {
     <button
       type="button"
       onClick={() => setSheet('palette')}
-      aria-label="Search"
       aria-keyshortcuts="Control+K Meta+K"
       className="grid size-10 cursor-pointer place-items-center gap-2 rounded-full border border-line bg-surface text-mist shadow-soft backdrop-blur-xl transition-colors duration-200 hover:bg-surface-hover hover:text-ink lg:flex lg:w-auto lg:pr-2 lg:pl-3.5"
     >
       <SearchIcon className="size-[1.125rem]" />
-      <span aria-hidden="true" className="hidden text-sm lg:inline">
-        Search
-      </span>
+      {/* One word that is the name everywhere: read out on phones, shown from lg. */}
+      <span className="sr-only text-sm lg:not-sr-only">Search</span>
       <kbd
         aria-hidden="true"
         className="hidden h-6 place-items-center rounded-full border border-line px-2 font-sans text-[0.6875rem] font-semibold lg:inline-grid"

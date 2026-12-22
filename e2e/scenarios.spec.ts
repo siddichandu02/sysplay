@@ -57,7 +57,7 @@ test('a design that copes gets through the launch, and it is remembered', async 
   await expect(page.getByText('Achievement: It held')).toBeVisible();
 
   await page.goto('./#/learn/progress');
-  await expect(page.getByRole('link', { name: 'A blog that stays up. It held' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^A blog that stays up \. It held$/ })).toBeVisible();
   await expect(page.getByText('1 of 12 earned.')).toBeVisible();
 });
 
@@ -103,7 +103,7 @@ test('the progress map leads to the next unfinished lesson', async ({ page }) =>
   await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
   await expect(page.getByText('1 of 16 lessons, 2 of 47 challenges')).toBeVisible();
   await expect(
-    page.getByRole('link', { name: 'Load balancing. Not started. Next up' }),
+    page.getByRole('link', { name: /^Load balancing \. Next up \. Not started$/ }),
   ).toBeVisible();
   await page.getByRole('link', { name: 'Continue with Load balancing' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Load balancing');

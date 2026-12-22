@@ -36,12 +36,13 @@ describe('TimeControlCluster', () => {
   it('cycles the speed and wraps back to the slowest', async () => {
     const { controls } = setup();
     const speed = () => screen.getByRole('button', { name: /^Speed:/ });
-    expect(speed()).toHaveAccessibleName('Speed: normal speed. Change speed');
+    expect(speed()).toHaveAccessibleName('Speed: normal speed, 1×. Change speed');
     await userEvent.click(speed());
     await userEvent.click(speed());
     expect(controls.getState().speed).toBe(4);
     await userEvent.click(speed());
     expect(controls.getState().speed).toBe(0.25);
+    expect(speed()).toHaveAccessibleName('Speed: 0.25 times speed, ¼×. Change speed');
   });
 
   it('follows changes made elsewhere, like a keyboard shortcut', () => {
