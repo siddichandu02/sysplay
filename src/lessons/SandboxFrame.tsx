@@ -25,6 +25,7 @@ import type { TimeControls } from '../sim/timeControls';
 import { accentVar, type Accent } from '../ui/accent';
 import { AutoHeight } from '../ui/AutoHeight';
 import { ShortcutHint } from '../ui/ShortcutHint';
+import { setSheet } from '../shell/sheets';
 import { TimeControlCluster } from '../ui/TimeControlCluster';
 import { useTimeShortcuts } from '../ui/timeShortcuts';
 import { useActiveChallenge } from './challengeContext';
@@ -98,7 +99,7 @@ export function SandboxFrame({
           </div>
           <div className="flex items-center justify-between gap-3 px-3 pb-3 sm:px-4 sm:pb-4">
             <TimeControlCluster controls={controls} withReset label={`${label} time`} />
-            <ShortcutHint />
+            <ShortcutHint onMore={() => setSheet('shortcuts')} />
           </div>
           {readouts && <div className="hidden px-4 pt-2 pb-5 lg:block">{readouts}</div>}
         </div>

@@ -9,6 +9,7 @@ import { TRAFFIC_RANGE } from '../../sim/models/designTraffic';
 import { formatCount, formatErrors, formatShare } from '../../sim/trafficReport';
 import { NumberTicker } from '../../ui/NumberTicker';
 import { ShortcutHint } from '../../ui/ShortcutHint';
+import { setSheet } from '../../shell/sheets';
 import { Slider } from '../../ui/Slider';
 import { TimeControlCluster } from '../../ui/TimeControlCluster';
 import { useTrafficValue, type BoardTraffic } from './useBoardTraffic';
@@ -156,7 +157,7 @@ export function TrafficBar({ traffic }: { traffic: BoardTraffic }) {
     <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 px-3 pt-2 pb-2 sm:px-1 sm:pb-0">
       <div className="flex items-center gap-2">
         <TimeControlCluster controls={traffic.run.controls} withReset label="Traffic time" />
-        <ShortcutHint />
+        <ShortcutHint onMore={() => setSheet('shortcuts')} />
       </div>
       <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-mist">
         <Key color="var(--sp-networking)">Read</Key>

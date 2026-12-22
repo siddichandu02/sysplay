@@ -2,15 +2,25 @@
  * ShortcutHint: a small keyboard button that opens a card listing the time
  * shortcuts. It opens on click (not hover) so it works the same on touch and
  * keyboard, and closes with Escape, a second click or a click elsewhere.
+ * The card only knows the time keys; `onMore` lets the page offer a way on
+ * to the full shortcuts sheet without the design system knowing about it.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useId, useRef, useState } from 'react';
 import { motionFor } from './motion';
 import { SHORTCUT_HELP } from './timeShortcuts';
 
+/** Props for {@link ShortcutHint}. */
+export interface ShortcutHintProps {
+  className?: string;
+  /** Opens the full list of shortcuts; shows an "All shortcuts" button when given. */
+  onMore?: () => void;
+}
+
 /** The shortcuts button and its card. */
-export function ShortcutHint({ className = '' }: { className?: string }) {
+export function ShortcutHint({ className = '', onMore }: ShortcutHintProps) {
   const id = useId();
+  const toggle = useRef<HTMLButtonElement>(null);
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -36,6 +46,7 @@ export function ShortcutHint({ className = '' }: { className?: string }) {
       }}
     >
       <button
+        ref={toggle}
         type="button"
         aria-expanded={open}
         aria-controls={id}
@@ -78,6 +89,27 @@ export function ShortcutHint({ className = '' }: { className?: string }) {
                 </div>
               ))}
             </dl>
+            {onMore && (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  // Focus the toggle first: the sheet hands focus back to whatever had
+                  // it, and this button is about to disappear with the card.
+                  toggle.current?.focus();
+                  onMore();
+                }}
+                className="mt-4 flex w-full cursor-pointer items-center justify-between rounded-full border border-line px-3.5 py-2 text-sm font-medium text-ink transition-colors duration-200 hover:bg-surface-hover"
+              >
+                All shortcuts
+                <kbd
+                  aria-hidden="true"
+                  className="inline-grid h-6 min-w-6 place-items-center rounded-md border border-line-strong bg-surface px-1.5 font-sans text-xs font-semibold"
+                >
+                  ?
+                </kbd>
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
