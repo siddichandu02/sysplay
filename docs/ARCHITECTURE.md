@@ -53,7 +53,9 @@ footer around whatever page is open. Pages render only their own `<main>`.
   spring. The highlight behind the active nav link is a shared `layoutId` element that glides
   between links.
 - **Focus**: after a navigation, focus moves to the new page's `h1` and the document title
-  changes, so keyboard and screen reader users land on the new content.
+  changes, so keyboard and screen reader users land on the new content. `SkipLink` is the first
+  Tab stop on every page and jumps to the same heading (`focusPage.ts`). It is a button, because
+  with hash routing an `href="#main"` would be read as a route.
 - **Search**: `CommandPalette` opens with Ctrl+K (Cmd+K), `/` or the header button. Its entries
   come from `paletteItems.ts`, which builds them from the lesson registry, the scenarios and the
   routes, so new lessons are searchable without extra work. `search.ts` is a plain scored scan:
@@ -470,6 +472,13 @@ The shared pieces carry most of it, so a new lesson gets it for free:
   itself off keeps its focus.
 - **Reduced motion:** scenes get `animate: false` and leave out everything that flies, while
   counts, colors and charts keep up.
+- **Names:** a control's accessible name contains the words it shows (the speed button says
+  "normal speed, 1×"), so voice control users can say what they see. Where a label changes with
+  the screen size, only one version is displayed at a time and that one is the name.
+- **Contrast:** light mode accents are dark enough for 4.5:1 both as text on the page and under
+  white text on a button. A disabled slider fades its track, not its words.
+- **Checked by axe:** `e2e/a11y.spec.ts` runs axe on every page in both themes and both sizes,
+  plus open sheets, a running challenge and an answered quiz.
 
 ### Saved progress
 
@@ -573,4 +582,6 @@ cache) and copies them back into `dist/assets` before upload.
   `src/lessons/registry.test.ts` loads every lesson and checks it follows the format, so a new
   lesson is covered as soon as it is registered.
 - **End-to-end tests** (Playwright) in `e2e/` run on the built site at 1280 px and 360 px wide.
-  They also check that the page makes no requests to other hosts.
+  They also check that the page makes no requests to other hosts. `e2e/a11y.spec.ts` runs axe
+  (WCAG 2.1 A/AA and best practices) on every page; each check retries for a few seconds, so a card
+  that is still fading in does not count as low contrast, but a real problem stays and fails.
