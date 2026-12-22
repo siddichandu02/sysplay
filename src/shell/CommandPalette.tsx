@@ -97,7 +97,8 @@ function PaletteBody() {
           aria-activedescendant={hits.length > 0 ? optionId(current) : undefined}
           aria-autocomplete="list"
           aria-label="Search lessons, scenarios and pages"
-          placeholder="Search lessons, scenarios and pages"
+          // Short enough for a phone; the icon beside it already says "search".
+          placeholder="Lessons, scenarios, pages"
           autoComplete="off"
           spellCheck={false}
           value={query}
