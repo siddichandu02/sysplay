@@ -41,7 +41,8 @@
 
 /*
  * Light mode is a cool, airy paper rather than plain white. Accents are
- * deepened so text and thin strokes in them keep WCAG AA contrast.
+ * deepened so text in them, and white text on them, keep WCAG AA contrast
+ * (4.5:1) on the paper itself as well as on white cards.
  */
 [data-theme='light'] {
   --sp-base: #eef1f8;
@@ -58,11 +59,11 @@
     0 28px 60px -34px rgb(32 40 80 / 0.35);
   --sp-grain-opacity: 0.035;
 
-  --sp-networking: #0679b8;
-  --sp-storage: #0a8a5f;
+  --sp-networking: #0672ad;
+  --sp-storage: #097c55;
   --sp-messaging: #5a48e0;
-  --sp-consensus: #d23a52;
-  --sp-caching: #a86a00;
+  --sp-consensus: #c5374d;
+  --sp-caching: #996000;
   --sp-on-accent: #ffffff;
 
   color-scheme: light;

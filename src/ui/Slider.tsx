@@ -53,19 +53,26 @@ export function Slider({
 
   return (
     <div
-      className={`grid gap-2.5 ${disabled ? 'opacity-45' : ''} ${className}`}
+      className={`grid gap-2.5 ${className}`}
       style={{ '--slider-accent': accentVar(accent) } as CSSProperties}
     >
       <div className="flex items-baseline justify-between gap-4 text-sm">
         <label htmlFor={id} className="text-mist">
           {label}
         </label>
-        <output htmlFor={id} className="tabular font-medium text-ink">
+        {/* Only the track fades when disabled: the words stay readable (AA), just quieter. */}
+        <output
+          htmlFor={id}
+          className={`tabular font-medium transition-colors duration-300 ${disabled ? 'text-mist' : 'text-ink'}`}
+        >
           {formatted}
         </output>
       </div>
 
-      <div className="relative h-6" style={{ marginInline: THUMB_PX / 2 }}>
+      <div
+        className={`relative h-6 transition-opacity duration-300 ${disabled ? 'opacity-45' : ''}`}
+        style={{ marginInline: THUMB_PX / 2 }}
+      >
         <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-line-strong" />
         <motion.div
           className="absolute top-1/2 left-0 h-1.5 -translate-y-1/2 rounded-full bg-[var(--slider-accent)]"
