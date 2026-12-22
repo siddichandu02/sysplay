@@ -94,6 +94,8 @@ test('search and shortcut sheets pass the same checks while open', async ({ page
     timeout: SETTLE_MS,
   });
   await page.keyboard.press('Escape');
+  // Let the palette finish leaving, so only the shortcuts sheet is checked.
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.keyboard.press('?');
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(async () => expect(await violations(page)).toEqual([])).toPass({
@@ -112,4 +114,20 @@ test('the sandbox shortcuts card leads on to every shortcut', async ({ page }) =
   await page.keyboard.press('Escape');
   await expect(sheet).toHaveCount(0);
   await expect(hint).toBeFocused();
+});
+
+test('a running challenge and an answered quiz pass too', async ({ page }) => {
+  await page.goto('./#/learn/first-system');
+  await page.getByRole('button', { name: 'Start: Find the breaking point' }).click();
+  await expect(page.getByRole('group', { name: 'Running challenge' })).toBeVisible();
+  await expect(async () => expect(await violations(page)).toEqual([])).toPass({
+    timeout: SETTLE_MS,
+  });
+
+  const quiz = page.getByRole('region', { name: 'Recap and quiz' });
+  await quiz.getByRole('button').nth(1).click();
+  await expect(page.getByText(/Question 1 of/)).toBeVisible();
+  await expect(async () => expect(await violations(page)).toEqual([])).toPass({
+    timeout: SETTLE_MS,
+  });
 });
