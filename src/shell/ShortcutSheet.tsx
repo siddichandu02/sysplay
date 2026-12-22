@@ -35,7 +35,13 @@ export function ShortcutSheet() {
           </svg>
         </button>
       </div>
-      <div className="grid max-h-[min(34rem,68vh)] gap-x-10 gap-y-7 overflow-y-auto overscroll-contain px-6 pt-5 pb-7 sm:grid-cols-2">
+      {/* Scrolls on short screens, so it takes focus: arrow keys can scroll it then. */}
+      <div
+        tabIndex={0}
+        role="group"
+        aria-label="Every shortcut"
+        className="grid max-h-[min(34rem,68vh)] gap-x-10 focus-visible:outline-offset-[-3px] gap-y-7 overflow-y-auto overscroll-contain px-6 pt-5 pb-7 sm:grid-cols-2"
+      >
         {shortcutGroups().map((group) => (
           <section key={group.title} aria-label={group.title}>
             <h3 className="text-sm font-medium text-mist">{group.title}</h3>
