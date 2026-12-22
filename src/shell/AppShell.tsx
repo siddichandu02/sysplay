@@ -6,7 +6,8 @@
  *
  * After a page change, focus moves to the new page's heading and the
  * document title updates, so keyboard and screen reader users land on the
- * new content instead of being left on a nav link.
+ * new content instead of being left on a nav link. A skip link, the first
+ * Tab stop, jumps to the same place without a navigation.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -16,6 +17,8 @@ import { AmbientLight } from './AmbientLight';
 import { HOME_ROUTE, routeFor } from './routes';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
+import { SkipLink } from './SkipLink';
+import { focusPageHeading } from './focusPage';
 
 /** Name used in page titles; home keeps the full title from index.html. */
 const SITE_NAME = 'SysPlay';
@@ -48,6 +51,7 @@ export function AppShell({ children }: AppShellProps) {
   return (
     <div className="relative flex min-h-dvh flex-col">
       <AmbientLight colors={route.light} />
+      <SkipLink />
       <SiteHeader />
       <AnimatePresence mode="wait" initial={false} onExitComplete={() => window.scrollTo(0, 0)}>
         <motion.div
@@ -69,10 +73,7 @@ export function AppShell({ children }: AppShellProps) {
 /** Focuses the page's main heading when a page mounts after a navigation. */
 function FocusHeading() {
   useEffect(() => {
-    const heading = document.querySelector<HTMLElement>('main h1');
-    if (!heading) return;
-    heading.tabIndex = -1;
-    heading.focus({ preventScroll: true });
+    focusPageHeading();
   }, []);
   return null;
 }
