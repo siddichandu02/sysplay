@@ -48,7 +48,7 @@ export function StorySection({ lesson, content, startStep, onFinish }: StorySect
 
   return (
     <div
-      className="grid overflow-hidden rounded-panel border border-line bg-surface shadow-soft backdrop-blur-xl md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+      className="grid overflow-hidden rounded-panel border border-line bg-surface shadow-soft md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
       style={{ '--story-accent': accentVar(lesson.accent) } as CSSProperties}
       onKeyDown={(event) => {
         if (event.key === 'ArrowRight') go(step + 1);

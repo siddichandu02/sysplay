@@ -46,7 +46,7 @@ export function ChallengeSection({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ ...motionFor('gentle', reduceMotion), delay: index * STAGGER_SECONDS }}
-            className={`flex flex-col gap-4 rounded-card border bg-surface p-6 shadow-soft backdrop-blur-xl transition-colors duration-500 ${running ? 'border-line-strong' : 'border-line'}`}
+            className={`flex flex-col gap-4 rounded-card border bg-surface p-6 shadow-soft transition-colors duration-500 ${running ? 'border-line-strong' : 'border-line'}`}
           >
             <div className="flex items-start gap-4">
               <ProgressRing

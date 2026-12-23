@@ -96,7 +96,7 @@ function SearchButton() {
       type="button"
       onClick={() => setSheet('palette')}
       aria-keyshortcuts="Control+K Meta+K"
-      className="grid size-10 cursor-pointer place-items-center gap-2 rounded-full border border-line bg-surface text-mist shadow-soft backdrop-blur-xl transition-colors duration-200 hover:bg-surface-hover hover:text-ink lg:flex lg:w-auto lg:pr-2 lg:pl-3.5"
+      className="grid size-10 cursor-pointer place-items-center gap-2 rounded-full border border-line bg-surface text-mist shadow-soft transition-colors duration-200 hover:bg-surface-hover hover:text-ink lg:flex lg:w-auto lg:pr-2 lg:pl-3.5"
     >
       <SearchIcon className="size-[1.125rem]" />
       {/* One word that is the name everywhere: read out on phones, shown from lg. */}

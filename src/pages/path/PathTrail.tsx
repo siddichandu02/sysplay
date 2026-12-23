@@ -160,7 +160,7 @@ function Stop({ entry, isNext, isLast }: { entry: PathLesson; isNext: boolean; i
           <motion.span
             layoutId="path-next"
             aria-hidden="true"
-            className="absolute inset-0 -z-10 rounded-soft border bg-surface shadow-soft backdrop-blur-xl"
+            className="absolute inset-0 -z-10 rounded-soft border bg-surface shadow-soft"
             style={{ borderColor: `color-mix(in srgb, ${accent} 40%, transparent)` }}
             transition={motionFor('soft', reduceMotion)}
           />

@@ -30,6 +30,11 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
   easings. Components call `motionFor(name, reduceMotion)`, which swaps the spring for a short
   crossfade when the visitor prefers reduced motion. Pointer effects (magnetic buttons, tilting
   cards) are in `usePointerMotion.ts` and only react to a mouse.
+- **Glass**: only surfaces that float over moving content blur what is behind them (the header,
+  dialogs, tooltips, toasts and popovers, with `backdrop-blur`). Panels, cards and buttons in the
+  page flow sit on the ambient light, which is already a soft gradient, so a blur there looks the
+  same but has to be redone every frame while the light drifts or a scene runs. Without a GPU it
+  cost a running lesson two thirds of its frames.
 - **Theme** (`theme.ts`) is a tiny store outside React, so canvases can read it too. An inline
   script in `index.html` applies the saved theme before first paint. Switching uses a view
   transition that grows the new theme out of the toggle as a circle.

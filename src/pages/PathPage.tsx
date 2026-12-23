@@ -72,7 +72,7 @@ export function PathPage() {
           )}
           <Link
             to={PROGRESS_PATH}
-            className="inline-flex h-11 items-center gap-3 rounded-full border border-line bg-surface pr-5 pl-2.5 text-[0.9375rem] font-medium shadow-soft backdrop-blur-xl transition-colors duration-200 hover:border-line-strong hover:bg-surface-hover"
+            className="inline-flex h-11 items-center gap-3 rounded-full border border-line bg-surface pr-5 pl-2.5 text-[0.9375rem] font-medium shadow-soft transition-colors duration-200 hover:border-line-strong hover:bg-surface-hover"
           >
             <ProgressRing progress={path.share} done={path.share === 1} size={26} />
             Your progress

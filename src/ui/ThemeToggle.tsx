@@ -31,7 +31,7 @@ export function ThemeToggle() {
         });
       }}
       aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      className="group grid size-10 place-items-center rounded-full border border-line bg-surface text-ink shadow-soft backdrop-blur-xl transition-colors hover:bg-surface-hover"
+      className="group grid size-10 place-items-center rounded-full border border-line bg-surface text-ink shadow-soft transition-colors hover:bg-surface-hover"
     >
       <motion.svg
         viewBox="0 0 24 24"

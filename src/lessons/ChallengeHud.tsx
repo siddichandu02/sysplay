@@ -34,7 +34,7 @@ export function ChallengeHud({ onClose }: ChallengeHudProps) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: reduceMotion ? 0 : -8, scale: 0.98 }}
           transition={spring}
-          className="mt-3 flex w-fit max-w-[min(100%,30rem)] items-center gap-3 rounded-[1.6rem] border border-line bg-raised/85 py-1.5 pr-2 pl-1.5 shadow-soft backdrop-blur-xl sm:mt-4"
+          className="mt-3 flex w-fit max-w-[min(100%,30rem)] items-center gap-3 rounded-[1.6rem] border border-line bg-raised/85 py-1.5 pr-2 pl-1.5 shadow-soft sm:mt-4"
         >
           <span className="relative grid place-items-center">
             <ProgressRing

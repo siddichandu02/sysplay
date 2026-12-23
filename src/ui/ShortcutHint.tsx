@@ -52,7 +52,7 @@ export function ShortcutHint({ className = '', onMore }: ShortcutHintProps) {
         aria-controls={id}
         aria-label="Keyboard shortcuts"
         onClick={() => setOpen((value) => !value)}
-        className="grid size-10 cursor-pointer place-items-center rounded-full border border-line bg-surface text-mist shadow-soft backdrop-blur-xl transition-colors duration-200 hover:text-ink hover:bg-surface-hover"
+        className="grid size-10 cursor-pointer place-items-center rounded-full border border-line bg-surface text-mist shadow-soft transition-colors duration-200 hover:text-ink hover:bg-surface-hover"
       >
         <svg viewBox="0 0 24 24" className="size-[1.125rem]" aria-hidden="true" fill="none">
           <rect x="3" y="6" width="18" height="12" rx="3" stroke="currentColor" strokeWidth="1.6" />

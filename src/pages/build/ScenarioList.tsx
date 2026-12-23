@@ -14,7 +14,7 @@ import { LaunchPreview } from './LaunchTrack';
 export function ScenarioList() {
   const { challenges: finished } = useLessonProgress(SCENARIO_PROGRESS_ID);
   return (
-    <ol className="mt-8 overflow-hidden rounded-card border border-line bg-surface shadow-soft backdrop-blur-xl">
+    <ol className="mt-8 overflow-hidden rounded-card border border-line bg-surface shadow-soft">
       {SCENARIOS.map((scenario) => {
         const done = finished.includes(scenario.id);
         return (

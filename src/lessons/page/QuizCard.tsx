@@ -57,7 +57,7 @@ export function QuizCard({ lesson, questions, best, after }: QuizCardProps) {
   }
 
   return (
-    <div className="relative rounded-panel border border-line bg-surface p-6 shadow-soft backdrop-blur-xl sm:p-8">
+    <div className="relative rounded-panel border border-line bg-surface p-6 shadow-soft sm:p-8">
       <AnimatePresence mode="wait" initial={false}>
         {question ? (
           <motion.div

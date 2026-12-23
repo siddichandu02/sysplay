@@ -39,7 +39,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
     'bg-[var(--btn-accent)] text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_8px_24px_-12px_var(--btn-accent)] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.35),0_10px_32px_-8px_var(--btn-accent)]',
   secondary:
-    'border border-line bg-surface text-ink shadow-soft backdrop-blur-xl hover:bg-surface-hover hover:border-line-strong',
+    'border border-line bg-surface text-ink shadow-soft hover:bg-surface-hover hover:border-line-strong',
   ghost: 'text-mist hover:text-ink hover:bg-surface',
 };
 

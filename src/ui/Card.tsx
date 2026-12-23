@@ -36,7 +36,7 @@ export function Card({
     <motion.div
       {...(tilt ? handlers : {})}
       style={tilt ? { rotateX, rotateY, transformPerspective: 900, ...style } : style}
-      className={`group relative isolate border border-line bg-surface shadow-soft backdrop-blur-xl ${radiusClass} ${className}`}
+      className={`group relative isolate border border-line bg-surface shadow-soft ${radiusClass} ${className}`}
       {...rest}
     >
       {tilt && (

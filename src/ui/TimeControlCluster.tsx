@@ -72,7 +72,7 @@ export function TimeControlCluster({
     <div
       role="toolbar"
       aria-label={label}
-      className={`inline-flex items-center gap-0.5 rounded-full border border-line bg-surface p-1 shadow-soft backdrop-blur-xl ${className}`}
+      className={`inline-flex items-center gap-0.5 rounded-full border border-line bg-surface p-1 shadow-soft ${className}`}
     >
       <Tooltip content={playing ? 'Pause' : 'Play'}>
         <RoundButton
