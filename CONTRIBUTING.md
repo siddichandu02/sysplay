@@ -45,7 +45,8 @@ npm run test:e2e
 
 ## Adding a page
 
-Add the page component under `src/pages/`, a `<Route>` in `src/App.tsx`, and an entry in
+Add the page component under `src/pages/`, a `<Route>` in `src/App.tsx` (wrap the import in
+`lazyPage()` like the other pages there, and add it to `PRELOAD_ORDER`), and an entry in
 `src/shell/routes.ts` (nav label and background light colors). The page renders its own `<main>`
 with one `h1`; the shell supplies the header, footer and transitions. Pages that stay out of the
 header nav (like the learning path) get a constant in `routes.ts` and an entry in

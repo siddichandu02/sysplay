@@ -55,7 +55,16 @@ footer around whatever page is open. Pages render only their own `<main>`.
 - **Focus**: after a navigation, focus moves to the new page's `h1` and the document title
   changes, so keyboard and screen reader users land on the new content. `SkipLink` is the first
   Tab stop on every page and jumps to the same heading (`focusPage.ts`). It is a button, because
-  with hash routing an `href="#main"` would be read as a route.
+  with hash routing an `href="#main"` would be read as a route. A page that is still loading has
+  no heading yet, so the focus step waits for it to appear.
+- **Lazy pages**: home and the lesson list ship with the first download; every other page is a
+  `lazyPage()` (`lazyPage.tsx`) with its own chunk. About a second and a half after start-up the
+  chunks are fetched one by one while the browser is idle, so later clicks rarely wait. A wait that
+  is noticeable shows a soft skeleton (it fades in after 0.3 s, so quick loads never flash), and a
+  chunk that fails shows "This page didn't load" with a Reload button (`PageFallbacks.tsx`)
+  instead of a blank page. React, React Router and Framer Motion are split into `react` and
+  `motion` chunks in `vite.config.ts`; they change rarely, so returning visitors keep them cached
+  across deploys.
 - **Search**: `CommandPalette` opens with Ctrl+K (Cmd+K), `/` or the header button. Its entries
   come from `paletteItems.ts`, which builds them from the lesson registry, the scenarios and the
   routes, so new lessons are searchable without extra work. `search.ts` is a plain scored scan:
@@ -575,6 +584,27 @@ builds with `base: '/sysplay/'`.
 Each deploy replaces the whole Pages site. To keep tabs that were opened before a deploy working,
 `scripts/carry-assets.ts` keeps the hashed assets of the last five builds (stored in the workflow
 cache) and copies them back into `dist/assets` before upload.
+
+### Offline
+
+After the first visit the whole site works without a network. `scripts/service-worker.ts` is a
+small Vite plugin plus the worker itself: at build time it writes `dist/sw.js` with the list of
+every built file and a version hashed from their names and contents. `src/shell/offline.ts`
+registers it after the page has loaded (production builds only) and shows a one-time "works
+offline" toast. The worker:
+
+- downloads every file when it installs (about 1.5 MB before gzip; the site is small enough that
+  picking and choosing is not worth it),
+- answers page loads from the network first, so a deploy shows up at once, and from the saved
+  page when offline,
+- answers hashed assets from the cache (with `ignoreVary`, because servers send `Vary: Origin`
+  and module scripts carry an Origin header) and saves any it had to fetch,
+- keeps the previous build's cache next to the current one, so a tab that was opened before an
+  update can still lazy-load its own chunks.
+
+`public/manifest.webmanifest` and the icons in `public/icons/` make the site installable as an
+app. Playwright blocks service workers in every test except `e2e/offline.spec.ts`, so other tests
+always see the network.
 
 ## Testing
 
