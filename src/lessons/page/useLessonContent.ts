@@ -25,6 +25,12 @@ export function useLessonContent(entry: LessonEntry): LessonLoad {
     let live = true;
     entry.load().then(
       (module) => {
+        // A failed chunk can resolve to nothing when the new-version handler
+        // swallows the error, so treat a missing module as a failure too.
+        if (!module?.default) {
+          if (live) setResult({ id: entry.id, load: { state: 'failed' } });
+          return;
+        }
         loaded.set(entry.id, module.default);
         if (live) setResult({ id: entry.id, load: { state: 'ready', content: module.default } });
       },

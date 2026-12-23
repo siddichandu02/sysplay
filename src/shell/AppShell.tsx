@@ -70,10 +70,26 @@ export function AppShell({ children }: AppShellProps) {
   );
 }
 
-/** Focuses the page's main heading when a page mounts after a navigation. */
+/** Longest wait, in milliseconds, for a page that is still loading its chunk. */
+const FOCUS_WAIT_MS = 5000;
+
+/**
+ * Focuses the page's main heading when a page mounts after a navigation.
+ * A page whose chunk is still on its way has no heading yet, so this keeps
+ * watching the page until the heading shows up (or gives up after a while).
+ */
 function FocusHeading() {
   useEffect(() => {
-    focusPageHeading();
+    if (focusPageHeading()) return undefined;
+    const observer = new MutationObserver(() => {
+      if (focusPageHeading()) observer.disconnect();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    const timer = window.setTimeout(() => observer.disconnect(), FOCUS_WAIT_MS);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
   }, []);
   return null;
 }
