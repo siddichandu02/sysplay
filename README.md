@@ -27,7 +27,8 @@ know the basics. A map keeps track of what you have finished, along with a few a
 Press Ctrl+K (or Cmd+K) anywhere to search, and `?` for every keyboard shortcut.
 
 Everything runs in your browser. There's no backend, no account and no tracking. Progress is
-saved in local storage.
+saved in local storage. After your first visit the whole site works offline, and you can install
+it as an app from the browser menu.
 
 ## Running it locally
 
