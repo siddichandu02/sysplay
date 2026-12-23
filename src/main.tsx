@@ -1,9 +1,11 @@
 /**
- * App entry point: mounts the React tree into #root.
+ * App entry point: mounts the React tree into #root and starts the
+ * background helpers (new-version notice, offline support).
  */
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { registerOffline } from './shell/offline';
 import { listenForNewVersion } from './ui/newVersion';
 import './styles/index.css';
 
@@ -13,6 +15,7 @@ if (!rootElement) {
 }
 
 listenForNewVersion();
+registerOffline();
 
 createRoot(rootElement).render(
   <StrictMode>

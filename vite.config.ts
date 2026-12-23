@@ -3,11 +3,13 @@
  *
  * The site is served from GitHub Pages under /sysplay/, so every asset URL is
  * built against that base. Routing uses a HashRouter, which means no server
- * rewrites are needed for deep links.
+ * rewrites are needed for deep links. Production builds also get a service
+ * worker for offline use (scripts/service-worker.ts).
  */
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { offlinePlugin } from './scripts/service-worker.ts';
 
 /** Public path the app is deployed under on GitHub Pages. */
 const BASE_PATH = '/sysplay/';
@@ -27,7 +29,7 @@ const VENDOR_CHUNKS = [
 
 export default defineConfig({
   base: BASE_PATH,
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), offlinePlugin()],
   build: {
     target: 'es2022',
     sourcemap: false,

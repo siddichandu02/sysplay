@@ -20,6 +20,9 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     trace: 'retain-on-failure',
+    // The offline worker would answer requests from its cache; only the
+    // offline test turns it back on.
+    serviceWorkers: 'block',
   },
   projects: [
     {
