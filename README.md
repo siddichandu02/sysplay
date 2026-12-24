@@ -60,21 +60,38 @@ npm run dev
 
 Then open http://localhost:5173/sysplay/.
 
-| Command             | What it does                                       |
-| ------------------- | -------------------------------------------------- |
-| `npm run dev`       | Start the dev server                               |
-| `npm run build`     | Typecheck and build the production site to `dist/` |
-| `npm run preview`   | Serve the production build                         |
-| `npm run lint`      | ESLint and Prettier checks                         |
-| `npm run typecheck` | TypeScript in strict mode                          |
-| `npm run test`      | Unit tests (Vitest)                                |
-| `npm run test:e2e`  | End-to-end tests on the production build           |
+| Command              | What it does                                       |
+| -------------------- | -------------------------------------------------- |
+| `npm run dev`        | Start the dev server                               |
+| `npm run build`      | Typecheck and build the production site to `dist/` |
+| `npm run preview`    | Serve the production build                         |
+| `npm run lint`       | ESLint and Prettier checks                         |
+| `npm run typecheck`  | TypeScript in strict mode                          |
+| `npm run test`       | Unit tests (Vitest)                                |
+| `npm run test:e2e`   | End-to-end tests on the production build           |
+| `npm run test:watch` | Unit tests, rerun on every change                  |
+| `npm run format`     | Fix formatting with Prettier                       |
 
 ## Tech
 
 React 18, TypeScript, Vite, Tailwind CSS and Framer Motion. Simulations run on a small,
 deterministic engine written for this project. Tests use Vitest, Testing Library and Playwright.
 The site deploys to GitHub Pages from `main`.
+
+## How it fits together
+
+- **`src/sim/`** is a plain TypeScript engine with a seeded random generator, a simulated clock
+  and an event queue. It never touches React or the DOM, so the same inputs always replay the same
+  run, and every model is tested in Node. Each concept is one model in `src/sim/models/`.
+- **`src/render/`** draws those models on canvas. The sim ticks 20 times a second; the render loop
+  runs at the display's refresh rate and blends between the last two ticks, so packets glide.
+- **`src/lessons/`** has one folder per lesson and one registry that lists them. A lesson is
+  typed data (story, sandbox, challenges, recap, quiz), and each challenge is a pure check over
+  the numbers its sandbox reports.
+- **`src/ui/`** and **`src/shell/`** are the design system and the frame around every page.
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) goes through each part in detail, and
+[CONTRIBUTING.md](CONTRIBUTING.md) walks through adding a lesson.
 
 ## Contributing
 
