@@ -8,6 +8,11 @@ happen, then fix it.
 
 **Live site:** https://siddichandu02.github.io/sysplay/
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/media/home-light.webp">
+  <img src="docs/media/home-dark.webp" alt="The SysPlay home page: the headline 'Learn system design by playing with it.' next to a live load balancer simulation with a traffic slider." width="100%">
+</picture>
+
 ## What's inside
 
 Each lesson follows the same shape:
@@ -17,10 +22,24 @@ Each lesson follows the same shape:
 3. **Challenge:** a concrete goal with instant feedback.
 4. **Recap and quiz:** the key takeaways and a few questions.
 
+<img src="docs/media/cdn-lesson.webp" alt="The CDN and DNS sandbox: three cities on a night map with an edge server near each and one far origin. A new file launches, the edges fetch it from the origin, and the share served from the edges climbs." width="100%">
+
+Sixteen lessons, in five chapters:
+
+| Chapter                    | Lessons                                                                                  |
+| -------------------------- | ---------------------------------------------------------------------------------------- |
+| One service, many visitors | Your first system, Load balancing, Caching, Rate limiting, Queues and back-pressure      |
+| Where the data lives       | Database indexes, LSM trees, Replication, Sharding and consistent hashing                |
+| Messages in motion         | Kafka basics, Kafka delivery                                                             |
+| Agreeing across machines   | Raft leader election, Raft log replication, CAP and partitions, Distributed transactions |
+| Out in the world           | CDN and DNS                                                                              |
+
 There is also a board where you **design a system** of your own: drag out clients, load balancers,
 servers, caches, queues and databases, connect them, and run up to 20,000 requests a second through
 it to see what gives way first. Five scenarios, from a small blog to the night of a cup final, come
 with a budget and a launch day your design has to survive.
+
+<img src="docs/media/design-board.webp" alt="The design board: a client, a load balancer, two servers and a database. Traffic is raised to 10,000 requests a second, both servers turn red at 500% and the report names server 1 as the bottleneck." width="100%">
 
 A learning path groups the lessons into five chapters and lets you start further along if you
 know the basics. A map keeps track of what you have finished, along with a few achievements.
