@@ -1,3 +1,8 @@
+/**
+ * End-to-end checks for the home page: the tagline, a clean console with no
+ * requests to other hosts, and the live hero simulation (servers taken down
+ * and brought back by mouse and keyboard, time controls).
+ */
 import { expect, test } from '@playwright/test';
 
 test('home page loads with the tagline', async ({ page }) => {

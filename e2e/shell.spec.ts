@@ -1,3 +1,7 @@
+/**
+ * End-to-end checks for the frame around every page: header navigation,
+ * footer, search, the Ctrl+K and ? sheets, and the learning path start.
+ */
 import { expect, test } from '@playwright/test';
 
 test('header nav moves between pages and marks the current one', async ({ page }) => {

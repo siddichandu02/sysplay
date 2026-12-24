@@ -1,3 +1,9 @@
+/**
+ * End-to-end checks for lessons: the shared page (story, sandbox, challenge,
+ * quiz), each sandbox's break-it controls, the challenges a learner can win
+ * by playing, and keyboard focus for every sandbox in SANDBOXES. A new lesson
+ * adds its sandbox there.
+ */
 import { expect, test, type Locator } from '@playwright/test';
 
 /** Challenge tests wait on a sim that slows down with the machine, so they get longer. */

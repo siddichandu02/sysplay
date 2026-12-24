@@ -1,3 +1,8 @@
+/**
+ * End-to-end checks on the design kit page (#/kit): the theme toggle and its
+ * memory, base controls by mouse and keyboard, toasts, and the live readouts
+ * following the time controls.
+ */
 import { expect, test } from '@playwright/test';
 
 test('theme toggle switches to light and is remembered', async ({ page }) => {

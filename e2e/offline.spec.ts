@@ -1,3 +1,8 @@
+/**
+ * End-to-end checks for offline use. The service worker is blocked in every
+ * other file; here it runs, and the site has to open with the network off.
+ * Also checks that a page whose chunk failed to load says so.
+ */
 import { expect, test } from '@playwright/test';
 
 test.describe('offline', () => {
