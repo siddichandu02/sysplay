@@ -23,9 +23,13 @@ import { hash32 } from '../hash';
 export const TOPIC_TICK_MS = 50;
 /** What happens to an order, in order. A {@link TopicMessage} has an index into this list. */
 export const ORDER_STEPS = ['placed', 'paid', 'packed', 'sent'] as const;
+/** Partitions a new topic starts with. */
 export const START_PARTITIONS = 3;
+/** Most partitions the learner can add. */
 export const MAX_PARTITIONS = 6;
+/** Most consumers in the group. */
 export const MAX_CONSUMERS = 6;
+/** Top of the traffic slider, in orders per second. */
 export const MAX_TOPIC_TRAFFIC = 16;
 /** Newest messages of each partition that a snapshot holds. */
 export const PARTITION_VIEW = 12;

@@ -24,10 +24,13 @@ import { assign } from './kafkaTopic';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const GROUP_TICK_MS = 50;
+/** Partitions of the topic the group reads. */
 export const GROUP_PARTITIONS = 6;
 /** Places for consumers, running or not. */
 export const CONSUMER_SLOTS = 4;
+/** Top of the traffic slider, in messages per second. */
 export const MAX_GROUP_TRAFFIC = 12;
+/** Most messages a consumer may handle before it saves its offset. */
 export const MAX_SAVE_EVERY = 8;
 /** Shortest and longest silence the group can be told to put up with. */
 export const TIMEOUT_RANGE_MS = [1000, 10_000] as const;

@@ -35,6 +35,7 @@ export const LEAVE_MS = 700;
 
 /** Seats per ring, from the stage outward. Even, so every ring splits into equal halves. */
 export const SEAT_RINGS = [4, 8, 12, 14, 18] as const;
+/** Seats in the whole hall. */
 export const SEAT_COUNT = SEAT_RINGS.reduce((sum, seats) => sum + seats, 0);
 /** Customers pick among this many of the best free seats in their part of the theatre. */
 const WISHES = 4;
@@ -54,6 +55,7 @@ export type Office = 0 | 1;
 export type CutRule = 'refuse' | 'sell' | 'share';
 /** `merging` is the time after a cut in which the plans are compared. */
 export type LinePhase = 'whole' | 'cut' | 'merging';
+/** Where a customer is: walking up, in line, at a seat or on the way home. */
 export type CustomerStage = 'arrive' | 'wait' | 'seat' | 'leave';
 
 /** One customer at an office. */

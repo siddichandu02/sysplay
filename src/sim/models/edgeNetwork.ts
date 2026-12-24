@@ -59,6 +59,7 @@ export const PLACES = {
 
 /** Names of the cities, and of the edge next to each one. */
 export const CITY_NAMES = ['Near', 'Middle', 'Far'] as const;
+/** Index into {@link CITY_NAMES}; also names the edge next to that city. */
 export type CityIndex = 0 | 1 | 2;
 const CITIES: readonly CityIndex[] = [0, 1, 2];
 /** The city whose waits the readouts follow. */
@@ -93,6 +94,7 @@ export type PlaceRef =
   | { readonly kind: 'edge'; readonly index: CityIndex }
   | { readonly kind: 'city'; readonly index: CityIndex };
 
+/** What a message on the map carries: DNS lookups and answers, visitor requests and responses, origin fetches and copies, and purges. */
 export type EdgeMessageKind =
   'lookup' | 'answer' | 'request' | 'response' | 'fetch' | 'copy' | 'purge';
 
@@ -118,6 +120,7 @@ export function pointOf(place: PlaceRef): MapPoint {
   }
 }
 
+/** A message on its way, as the scene draws it. */
 export interface EdgeMessageView {
   readonly id: number;
   readonly kind: EdgeMessageKind;
@@ -140,6 +143,7 @@ export interface CopyView {
   readonly stale: boolean;
 }
 
+/** One edge server, as the scene draws it. */
 export interface EdgeView {
   readonly state: EdgeState;
   /** One entry per file, the new file last. */
@@ -148,6 +152,7 @@ export interface EdgeView {
   readonly fetching: number;
 }
 
+/** One city of visitors, as the scene draws it. */
 export interface CityView {
   /** The edge DNS named, or null before the first answer. */
   readonly edge: CityIndex | null;
@@ -235,11 +240,15 @@ export interface EdgeConfig {
   seed: number;
   /** Visitors per second in each city. */
   visitorsPerSecond: number;
+  /** How long an edge keeps its copy of a file before it asks the origin again. */
   edgeTtlMs: number;
+  /** How long a city trusts a DNS answer before it looks the edge up again. */
   dnsTtlMs: number;
+  /** Whether an edge sends one fetch for many waiting visitors instead of one each. */
   coalesce: boolean;
 }
 
+/** Settings a fresh sandbox starts with. */
 export const DEFAULT_EDGE_CONFIG: EdgeConfig = {
   seed: 7,
   visitorsPerSecond: 3,

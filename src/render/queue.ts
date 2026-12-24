@@ -6,6 +6,7 @@
 import { clamp01, type Point } from './geometry';
 import type { RenderPalette } from './palette';
 
+/** Size of the queue bar beside a node, in design units. */
 export const QUEUE_WIDTH = 7;
 export const QUEUE_HEIGHT = 34;
 /** Sway period of the liquid surface, in ms (as the argument divisor of sin). */

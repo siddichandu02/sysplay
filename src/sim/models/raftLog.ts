@@ -41,6 +41,7 @@ export const FIRST_WRITES = 6;
 /** Clients notice when nothing has been confirmed for this long. */
 export const STALL_MS = 3000;
 
+/** What a server is doing in the current term. */
 export type LogRole = 'follower' | 'candidate' | 'leader';
 /**
  * `append` is a heartbeat, with or without writes. `have` and `mismatch`

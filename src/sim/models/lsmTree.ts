@@ -35,6 +35,7 @@ export const KEY_STEP = 20;
 /** Range for how many tables pile up before they are merged. */
 export const MIN_MERGE_AT = 2;
 export const MAX_MERGE_AT = 6;
+/** Top of the traffic slider. */
 export const MAX_WRITES_PER_SECOND = 12;
 /** Lookups the average read count covers. */
 export const LOOKUP_WINDOW = 8;

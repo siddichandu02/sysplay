@@ -25,11 +25,15 @@ import { hash32, HASH_SPACE } from '../hash';
 export const SHARD_TICK_MS = 50;
 /** The servers' names; a {@link ShardId} is an index into this list. */
 export const SHARD_NAMES = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
+/** Fewest servers on the ring. Removing one below this is ignored. */
 export const MIN_SHARDS = 2;
+/** Most servers on the ring, one per name. */
 export const MAX_SHARDS = SHARD_NAMES.length;
 /** Keys spread over the servers. */
 export const KEY_COUNT = 120;
+/** Most points (virtual nodes) one server may have on the ring. */
 export const MAX_POINTS = 32;
+/** Top of the traffic slider, in requests per second. */
 export const MAX_SHARD_TRAFFIC = 20;
 /** Servers a popular key can be kept on. */
 export const MAX_HOT_COPIES = 4;

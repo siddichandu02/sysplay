@@ -33,6 +33,7 @@ export const HISTORY_MS = 11_000;
 
 /** The services by index. The car is the one that can be sold out. */
 export const SERVICES = ['Flight', 'Hotel', 'Car'] as const;
+/** Index into {@link SERVICES}. */
 export type Service = 0 | 1 | 2;
 const ALL: readonly Service[] = [0, 1, 2];
 const CAR: Service = 2;
@@ -63,6 +64,7 @@ export type DeskPhase = 'up' | 'crashing' | 'down';
  * later, or simply `done` for walk-ins and undo steps.
  */
 export type WorkResult = 'open' | 'booked' | 'off' | 'no' | 'undone' | 'done';
+/** What a message between the trip desk and a service says. */
 export type MessageKind = 'ask' | 'yes' | 'no' | 'commit' | 'cancel' | 'undo' | 'undone';
 
 /** One stretch of time in which a service was taken. */
@@ -86,6 +88,7 @@ export interface WaitingView {
   readonly trip: number | null;
 }
 
+/** A message on its way, as the scene draws it. */
 export interface TripMessageView {
   readonly id: number;
   readonly kind: MessageKind;
@@ -148,6 +151,7 @@ export interface TripConfig {
   noCarShare: number;
 }
 
+/** Settings a fresh sandbox starts with. */
 export const DEFAULT_TRIP_CONFIG: TripConfig = {
   seed: 7,
   plan: 'commit',

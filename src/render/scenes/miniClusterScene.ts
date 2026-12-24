@@ -21,6 +21,7 @@ import type { MiniSnapshot } from '../../sim/models/miniCluster';
 export const SCENE_WIDTH = 360;
 export const SCENE_HEIGHT = 260;
 
+/** Where the client, the balancer and the servers sit in the design space. */
 export const CLIENT: Point = { x: 40, y: 130 };
 export const BALANCER: Point = { x: 160, y: 130 };
 export const SERVERS: readonly Point[] = [

@@ -6,6 +6,7 @@
  */
 import { bezierPoint, settleEase, travelEase, type Curve, type Point } from './geometry';
 
+/** Radius of a packet dot in design units; its glow reaches further. */
 export const PACKET_RADIUS = 3.4;
 /** Trail dots behind each packet, and the gap between them in stage progress. */
 const TRAIL_DOTS = 3;

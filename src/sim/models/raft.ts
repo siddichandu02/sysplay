@@ -22,6 +22,7 @@ import type { EventId } from '../eventQueue';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const RAFT_TICK_MS = 50;
+/** Servers in the cluster. Five, so a majority (three) survives two losses. */
 export const RAFT_SERVERS = 5;
 /** Votes that make a leader: more than half of all servers, running or not. */
 export const MAJORITY = Math.floor(RAFT_SERVERS / 2) + 1;
@@ -38,6 +39,7 @@ export const QUICK_MS = 4000;
 /** A new leader has to hold on this long before its election counts as a good one. */
 export const SETTLE_MS = 3000;
 
+/** What a server is doing in the current term. */
 export type RaftRole = 'follower' | 'candidate' | 'leader';
 /** `frozen` stands still and forgets nothing, not even that it was the leader. */
 export type RaftServerState = 'up' | 'frozen' | 'down';

@@ -20,6 +20,7 @@ import type { EventId } from '../eventQueue';
 export const REPLICA_TICK_MS = 50;
 /** The servers' names; a {@link ServerId} is an index into this list. */
 export const SERVER_NAMES = ['A', 'B', 'C'] as const;
+/** Top of the traffic slider, in writes per second. */
 export const MAX_REPLICA_WRITES = 6;
 /** Range for how long a write takes to reach a nearby follower. */
 export const MIN_DELAY_MS = 500;
