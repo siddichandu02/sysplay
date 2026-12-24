@@ -4,18 +4,21 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 
 ## Folder map
 
-| Path              | What lives there                                                                                                                                                                                                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/`      | Route-level pages                                                                                                                                                                                                                                                               |
-| `src/shell/`      | The frame around every page: header, footer, ambient light, page transitions                                                                                                                                                                                                    |
-| `src/styles/`     | Global CSS and Tailwind theme tokens                                                                                                                                                                                                                                            |
-| `src/sim/`        | The simulation engine: seeded RNG, clock, event queue, replay, time controls                                                                                                                                                                                                    |
-| `src/sim/models/` | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`, `kafkaTopic`, `consumerGroup`, `raft`, `raftLog`, `ticketOffices`, `tripBooking`, `edgeNetwork`, `designTraffic`) |
-| `src/render/`     | Render loop, canvas hook and shared drawing: nodes, links, packets, charts                                                                                                                                                                                                      |
-| `src/lessons/`    | Lesson format, registry, saved progress, lesson page and one folder per lesson                                                                                                                                                                                                  |
-| `src/ui/`         | Design system: motion tokens, theme, accents and base components                                                                                                                                                                                                                |
-| `e2e/`            | Playwright tests, run against the production build                                                                                                                                                                                                                              |
-| `scripts/`        | Build and deploy helpers                                                                                                                                                                                                                                                        |
+| Path                 | What lives there                                                                                                                                                                                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`         | Route-level pages; bigger ones keep their parts in a folder of their own (`build/`, `home/`, `path/`, `progress/`, `kit/`)                                                                                                                                                      |
+| `src/shell/`         | The frame around every page: header, footer, ambient light, page transitions, search, shortcuts, offline                                                                                                                                                                        |
+| `src/styles/`        | Global CSS and Tailwind theme tokens                                                                                                                                                                                                                                            |
+| `src/sim/`           | The simulation engine (seeded RNG, clock, event queue, replay, time controls) and the design board's pure logic                                                                                                                                                                 |
+| `src/sim/models/`    | One pure state machine per concept (`miniCluster`, `loadBalancer`, `cache`, `rateLimiter`, `workQueue`, `indexedTable`, `lsmTree`, `replicaSet`, `shardRing`, `kafkaTopic`, `consumerGroup`, `raft`, `raftLog`, `ticketOffices`, `tripBooking`, `edgeNetwork`, `designTraffic`) |
+| `src/render/`        | Render loop, canvas hook and shared drawing: nodes, links, packets, queues, gauges, charts                                                                                                                                                                                      |
+| `src/render/scenes/` | One canvas scene per simulation, plus a `*Run.ts` where a scene needs more than a plain run (a chart series, say)                                                                                                                                                               |
+| `src/lessons/`       | Lesson format, registry, learning path, saved progress, achievements, and one folder per lesson                                                                                                                                                                                 |
+| `src/lessons/page/`  | The lesson page: story, challenge cards, quiz, chapter rail, and the loader for a lesson's chunk                                                                                                                                                                                |
+| `src/ui/`            | Design system: motion tokens, theme, accents and base components                                                                                                                                                                                                                |
+| `src/test/`          | Shared Vitest setup (DOM matchers and the few browser APIs jsdom lacks)                                                                                                                                                                                                         |
+| `e2e/`               | Playwright tests, run against the production build                                                                                                                                                                                                                              |
+| `scripts/`           | Build and deploy helpers: `carry-assets.ts` keeps recent hashed files on Pages, `service-worker.ts` writes `sw.js`                                                                                                                                                              |
 
 ## Design system (`src/ui/`)
 
@@ -42,7 +45,10 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
   `<Toaster />` in `App.tsx` renders them. `newVersion.ts` uses this to offer a reload when a
   stale lazy chunk fails to load after a deploy.
 - **Components**: `Button`, `Card`, `Slider`, `Toggle`, `ChoiceGroup`, `Tooltip`, `ThemeToggle`,
-  `StatTile`. Controls are built on native elements (`<button>`, `<input type="range">`,
+  `StatTile`, `Dialog` (focus trap, Escape, focus back on close), `ShortcutHint`, and the smaller
+  motion pieces: `NumberTicker` (numbers that count to their new value), `ProgressRing`, `Burst`
+  (the sparks of a finished challenge), `AutoHeight` (a box that springs to its content's height)
+  and `TimeControlCluster`. Controls are built on native elements (`<button>`, `<input type="range">`,
   `role="switch"`, `role="radiogroup"` with arrow keys), so keyboard and
   screen reader support comes from the browser. `#/kit` shows all of them together.
 
@@ -436,8 +442,9 @@ answer is still good. The line from a city to its edge glides over when DNS name
 Every lesson has the same four parts: a stepped **story**, a live **sandbox**, **challenges**, and
 a **recap and quiz**. The format is plain typed data in `types.ts`:
 
-- `LessonEntry` is what the registry holds: id, title, summary, accent, minutes, and a `load()`
-  that imports the rest. Vite splits each lesson's content into its own chunk, so the lessons
+- `LessonEntry` is what the registry holds: id, title, summary, accent, minutes, `keywords` for
+  the search, `size` (how many challenges and questions, so lists can say it without loading the
+  lesson; a test keeps it honest), and a `load()` that imports the rest. Vite splits each lesson's content into its own chunk, so the lessons
   list never loads a simulation.
 - `LessonContent` is the rest: story steps and a `StoryScene` component that animates between
   them, the `Sandbox` component, the challenges, the recap and the quiz. `defineLesson<M>()`
@@ -445,8 +452,15 @@ a **recap and quiz**. The format is plain typed data in `types.ts`:
 - Story scenes are SVG with Framer Motion. `LoopingDot` is the shared request dot that loops
   along a path of points.
 
-`registry.ts` is the only list of lessons. The lessons page, the routes and "next lesson" links
-read from it.
+`registry.ts` is the only list of lessons. The lessons page, the routes, "next lesson" links,
+search, the learning path and the progress map all read from it.
+
+Inside a lesson folder, `challenges.ts` holds the metrics type and the checks, and most lessons
+have a `tracker.ts` that turns snapshots into those metrics. Keeping the tracker out of the
+sandbox component is what lets `challenges.test.ts` play a challenge on the real model, over many
+seeds, without drawing anything. The page itself lives in `page/`: `LessonPage.tsx` lays out the
+four parts and owns the running challenge, and `useLessonContent.ts` loads the lesson's chunk and
+reports a failed load instead of spinning forever.
 
 ### How a challenge runs
 
@@ -613,9 +627,16 @@ always see the network.
 
 ## Testing
 
-- **Unit tests** (Vitest + Testing Library) sit next to the code as `*.test.ts(x)`.
-  `src/lessons/registry.test.ts` loads every lesson and checks it follows the format, so a new
-  lesson is covered as soon as it is registered.
+- **Unit tests** (Vitest + Testing Library) sit next to the code as `*.test.ts(x)`. They run in
+  two projects: `sim` (everything under `src/sim/`, in plain Node) and `app` (components, lessons
+  and scripts, in jsdom). `npx vitest run --project sim` is the quick loop while working on a
+  model. `src/lessons/registry.test.ts` loads every lesson and checks it follows the format, so a
+  new lesson is covered as soon as it is registered.
+- **Challenge plays**: each lesson's `challenges.test.ts` drives the real model the way a learner
+  would, over several seeds, and expects the right idea to pass and the tempting wrong ones to
+  fail. `src/sim/scenarios.test.ts` does the same for the design board's scenarios with good and
+  tempting designs. When a model's numbers change, these are the tests that say whether the
+  lessons still teach what they claim.
 - **End-to-end tests** (Playwright) in `e2e/` run on the built site at 1280 px and 360 px wide.
   They also check that the page makes no requests to other hosts. `e2e/a11y.spec.ts` runs axe
   (WCAG 2.1 A/AA and best practices) on every page; each check retries for a few seconds, so a card
