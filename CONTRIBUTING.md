@@ -55,21 +55,44 @@ header nav (like the learning path) get a constant in `routes.ts` and an entry i
 ## Adding a new lesson
 
 A lesson is one folder under `src/lessons/` plus one line in `src/lessons/registry.ts`.
-`src/lessons/first-system/` is the smallest complete example; copy it and change things.
-`src/lessons/load-balancing/`, `src/lessons/caching/`, `src/lessons/rate-limiting/`,
-`src/lessons/queues/`, `src/lessons/database-indexes/`, `src/lessons/lsm-trees/`,
-`src/lessons/replication/`, `src/lessons/sharding/`, `src/lessons/kafka-basics/`,
-`src/lessons/kafka-delivery/` and `src/lessons/raft-log/` are fuller ones, with their own models and a tracker that turns snapshots into metrics (`tracker.ts`, unit tested).
+`src/lessons/first-system/` is the smallest complete example: copy it, rename things, and work
+through the steps below. `src/lessons/cdn-dns/` is the newest full one, with its own model, a
+tracker and a narration module, and is a good second read.
+
+### What goes in the folder
+
+| File                 | What it holds                                                              |
+| -------------------- | -------------------------------------------------------------------------- |
+| `index.ts`           | The registry entry: id, title, accent, keywords, size, and a lazy `load()` |
+| `content.ts`         | `defineLesson({ ... })`: story, scene, sandbox, challenges, recap and quiz |
+| `challenges.ts`      | The metrics the sandbox reports, and one pure `check()` per challenge      |
+| `challenges.test.ts` | Unit tests for the checks, and plays of each challenge on the real model   |
+| `Sandbox.tsx`        | The live simulation inside a `SandboxFrame`                                |
+| `StoryScene.tsx`     | An SVG that animates between the story steps                               |
+| `tracker.ts`         | Optional: turns snapshots into metrics, so tests can play without drawing  |
+| `narration.ts`       | Optional: the sentence screen readers hear, built from a snapshot          |
+
+Everything except `index.ts` loads in its own chunk when the lesson opens, so a new lesson
+doesn't make the first page any heavier.
+
+### Step by step
 
 1. **Model the concept.** Write a model for the engine in `src/sim/models/` (see
-   `miniCluster.ts` or `loadBalancer.ts`) with unit tests, including a replay test. Skip this if an existing model
-   already does what you need.
+   `miniCluster.ts` for a small one, `edgeNetwork.ts` for a full one) with unit tests, including
+   a replay test. Skip this if an existing model already does what you need. A few things that
+   are easy to get wrong:
+   - Random arrivals: schedule the next one from the exact time of the previous one
+     (`ctx.scheduleAt(afterMs + gapMs, ...)`, see `scheduleArrival` in `cache.ts`), not from
+     the current tick, or the traffic comes out lower than the slider says.
+   - Learner actions go through `sim.send(input)`, so they land in the input log and replay.
+   - Snapshots are plain data that the renderer keeps. Never hand out the model's own arrays.
 
-2. **Make the folder.** `src/lessons/my-lesson/` with an `index.ts` that exports the entry:
+2. **Make the folder** with an `index.ts` that exports the entry:
 
    ```ts
    import type { LessonEntry } from '../types';
 
+   /** Registry entry. The content loads in its own chunk when the lesson opens. */
    export const myLesson: LessonEntry = {
      id: 'my-lesson', // the URL and the progress key: never rename it later
      title: 'My lesson',
@@ -77,44 +100,96 @@ A lesson is one folder under `src/lessons/` plus one line in `src/lessons/regist
      accent: 'caching', // networking, storage, messaging, consensus or caching
      minutes: 10,
      keywords: ['words', 'the title leaves out'], // found by the search
-     size: { challenges: 3, questions: 4 }, // a test checks these against the content
+     size: { challenges: 2, questions: 3 }, // a test checks these against the content
      load: () => import('./content'),
    };
    ```
 
-3. **Decide the metrics.** In `challenges.ts`, define the numbers your sandbox reports (say
-   `p99Ms`, `hitRate`, `calmSeconds`) and write each challenge as a pure `check(metrics)` that
-   returns `{ progress, done, note }`. Anything that depends on time ("for 10 seconds") goes into
-   the metrics, not into the challenge. Unit test the checks.
+3. **Decide the metrics and write the challenges.** In `challenges.ts`, define the numbers your
+   sandbox reports, and write each challenge as a pure `check(metrics)` that returns
+   `{ progress, done, note }`. Anything that depends on time ("for 10 seconds") goes into the
+   metrics, not into the challenge. The second challenge of the first lesson is a whole example:
 
-   Then play each challenge on the real model in a test, over several seeds and warm-up times
-   (`src/lessons/caching/challenges.test.ts` has a small `play` helper): the right idea should
-   pass every time and the wrong one fail every time. If a threshold only works on the default
-   seed, the learner will hit the unlucky cases. Prefer checking the mechanism the learner can
-   see (which keys are cached, how often a key was fetched twice) over a noisy average.
+   ```ts
+   /** What the sandbox reports a few times a second. */
+   export interface MyMetrics {
+     readonly serversUp: number;
+     /** Seconds since the last drop or the learner's last change. */
+     readonly calmSeconds: number;
+   }
+
+   /** How long the cluster has to hold up, in seconds. */
+   const HOLD_SECONDS = 10;
+
+   /** Keep two servers going without a drop. */
+   export const holdOnTwo: Challenge<MyMetrics> = {
+     id: 'hold-on-two', // saved in progress when finished: never rename it either
+     title: 'Hold on two',
+     goal: `Take one server down and go ${HOLD_SECONDS} seconds without a drop.`,
+     check({ serversUp, calmSeconds }) {
+       if (serversUp !== 2) return { progress: 0, done: false, note: 'Take one server down.' };
+       const held = Math.min(Math.floor(calmSeconds), HOLD_SECONDS);
+       return held >= HOLD_SECONDS
+         ? { progress: 1, done: true, note: 'Two servers held.' }
+         : { progress: held / HOLD_SECONDS, done: false, note: `${held} s without a drop.` };
+     },
+   };
+   ```
+
+   Test the checks on hand-made metrics first (`first-system/challenges.test.ts`). Then play
+   each challenge on the real model, over several seeds and warm-up times
+   (`caching/challenges.test.ts` has a small `play` helper): the right idea should pass every
+   time and the tempting wrong ones fail every time. If a threshold only works on the default
+   seed, learners will hit the unlucky cases. Judge things the setup guarantees and the learner
+   can see (which keys are cached, the TTL in force when an update went out) rather than a noisy
+   average.
 
 4. **Build the sandbox.** `Sandbox.tsx` default-exports a component taking
-   `SandboxProps<YourMetrics>`. Create the run once with `createSimRun` (`useState(() => ...)`),
-   draw with `useSimCanvas` and the pieces in `src/render/`, and render a `SandboxFrame` with your
-   canvas as `stage`, knobs as `panel`, a few `StatTile`s as `readouts`, and a one-sentence
-   `narration` for screen readers. Call `report(metrics)` every 250 ms or so. The frame handles
-   the time bar, shortcuts and the challenge HUD, and slows the narration down to a listening
-   pace. Add the sandbox's name to `SANDBOXES` in `e2e/lesson.spec.ts` to get the keyboard checks,
-   and the lesson's id to `LESSONS` in `e2e/a11y.spec.ts` so axe checks its page.
+   `SandboxProps<MyMetrics>`. The parts, in the order they appear in `first-system/Sandbox.tsx`:
+   - Create the run once with `createSimRun` (`useState(() => createSimRun(model, hooks))`). The
+     run lives outside React; the render loop advances it.
+   - Draw with `useSimCanvas` and a scene module under `src/render/scenes/`, built from the pieces
+     in `src/render/` and colors from `usePalette`. Lay the scene out in a fixed design space
+     (400 x 310 for lessons) and let `fitScene` scale it.
+   - Every few frames, turn the snapshot into metrics and call `report(metrics)` (every 250 ms
+     is plenty). Only call `setState` when a readout actually changed.
+   - After a button changes the model while paused, refresh what the panel shows straight away
+     from `run.frames.current`, so the learner never waits for the next tick.
+   - Render a `SandboxFrame` with the canvas as `stage`, the knobs as `panel`, a few `StatTile`s
+     as `readouts`, and a `narration` sentence for screen readers. The frame brings the time
+     bar, keyboard shortcuts, the challenge HUD, and paces the narration.
 
 5. **Draw the story.** `StoryScene.tsx` default-exports a `StoryScene`: an SVG that takes `step`
    and `reduceMotion` and animates between steps with the motion tokens. Give the SVG a
    `role="img"` and an `aria-label` per step.
 
-6. **Put it together.** `content.ts` default-exports `defineLesson<YourMetrics>({ story,
+6. **Put it together.** `content.ts` default-exports `defineLesson<MyMetrics>({ story,
 StoryScene, Sandbox, challenges, recap, quiz })`. Keep story steps to two or three sentences,
    the recap to one sentence per point, and the quiz to three to five questions, each with an
-   explanation.
+   explanation of the right answer.
 
 7. **Register it.** Import the entry in `src/lessons/registry.ts` and add it to `LESSONS` where
-   it belongs in the learning order, and add its id to a chapter in `src/lessons/path.ts` (a test
-   fails until you do). Search picks it up by itself.
+   it belongs in the learning order, then add its id to a chapter in `src/lessons/path.ts`.
+   Search and the progress map pick it up by themselves.
 
-8. **Check it.** `npm run test` runs the registry test, which loads your lesson and checks its
-   shape. Open `#/learn/my-lesson` in both themes and at phone width, try every challenge, and add
-   an e2e test for anything the learner can break.
+8. **Test it end to end.** Add the lesson id and the sandbox's `label` (its accessible name) to
+   `SANDBOXES` in `e2e/lesson.spec.ts` for the keyboard checks, and the lesson id to `LESSONS` in
+   `e2e/a11y.spec.ts` so axe checks its page in both themes. Add an e2e
+   test for anything the learner can break. Remember that e2e runs against `dist/`, so build
+   first.
+
+9. **Look at it.** Open `#/learn/my-lesson` in both themes, at 360 px and at 1280 px, with
+   reduced motion on and off, and play every challenge to the end.
+
+### Checklist
+
+- [ ] Folder under `src/lessons/` with `index.ts`, `content.ts`, `challenges.ts`, `Sandbox.tsx`,
+      `StoryScene.tsx`
+- [ ] One line in `LESSONS` in `src/lessons/registry.ts`, and the id in a chapter in
+      `src/lessons/path.ts`
+- [ ] `size` matches the number of challenges and questions
+- [ ] Challenge plays over several seeds in `challenges.test.ts`
+- [ ] Sandbox name in `SANDBOXES` (`e2e/lesson.spec.ts`), lesson id in `LESSONS`
+      (`e2e/a11y.spec.ts`)
+- [ ] Header comment on every new module, JSDoc on every export
+- [ ] `npm run lint`, `typecheck`, `test`, `build` and `test:e2e` pass
