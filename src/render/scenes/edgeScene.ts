@@ -36,6 +36,7 @@ import {
   type MapPoint,
   type PlaceRef,
 } from '../../sim/models/edgeNetwork';
+import { drawLegendRow } from '../legend';
 import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
@@ -535,23 +536,24 @@ function drawWords({ ctx, current, visuals, palette }: EdgeFrame): void {
   ctx.globalAlpha = 1;
 }
 
-/** What the colors mean. Places are fixed so the row is evenly spread. */
+/** What the colors mean. */
 function drawLegend({ ctx, palette }: EdgeFrame): void {
-  const items: readonly [number, string, string][] = [
-    [18, palette.request, 'visitor'],
-    [80, palette.served, 'from a copy'],
-    [162, palette.balancer, 'from the origin'],
-    [256, palette.warm, 'old version'],
-    [336, palette.dropped, 'lost'],
-  ];
-  ctx.font = readableFont(ctx, SMALL_FONT);
-  ctx.textAlign = 'left';
-  for (const [x, color, text] of items) {
+  const dot = (color: string) => (x: number, y: number) => {
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(x, LEGEND_Y, 3.2, 0, Math.PI * 2);
+    ctx.arc(x, y, 3.2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = palette.mist;
-    ctx.fillText(text, x + 8, LEGEND_Y + 3.3);
-  }
+  };
+  const item = (color: string, text: string) => ({ text, markWidth: 6.4, paintMark: dot(color) });
+  drawLegendRow(
+    ctx,
+    [
+      item(palette.request, 'visitor'),
+      item(palette.served, 'from a copy'),
+      item(palette.balancer, 'from the origin'),
+      item(palette.warm, 'old version'),
+      item(palette.dropped, 'lost'),
+    ],
+    { left: LEFT, right: RIGHT, y: LEGEND_Y, font: SMALL_FONT, color: palette.mist },
+  );
 }

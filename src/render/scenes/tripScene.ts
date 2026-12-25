@@ -35,6 +35,7 @@ import {
   type WaitingView,
   type WorkView,
 } from '../../sim/models/tripBooking';
+import { drawLegendRow } from '../legend';
 import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
@@ -592,64 +593,67 @@ function drawWords({ ctx, current, visuals, palette }: TripFrame): void {
   ctx.globalAlpha = 1;
 }
 
-/** What the bars mean. Places are fixed so the row is evenly spread. */
+/** Width and height of a legend swatch: a short piece of a booking bar. */
+const SWATCH = { width: 16, height: 9, radius: 3 };
+
+/** What the bars mean. */
 function drawLegend({ ctx, palette }: TripFrame): void {
-  const swatch = (x: number, draw: () => void, text: string) => {
-    ctx.beginPath();
-    ctx.roundRect(x, LEGEND_Y - 4.5, 16, 9, 3);
-    draw();
-    ctx.globalAlpha = 1;
-    ctx.font = readableFont(ctx, SMALL_FONT);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = palette.mist;
-    ctx.fillText(text, x + 21, LEGEND_Y + 3.3);
-  };
   const color = palette.request;
-  ctx.fillStyle = color;
-  ctx.strokeStyle = color;
-  swatch(16, () => ctx.fill(), 'booked');
-  swatch(
-    84,
-    () => {
-      ctx.fillStyle = color;
-      ctx.globalAlpha = 0.26;
-      ctx.fill();
-      ctx.save();
-      ctx.clip();
-      ctx.globalAlpha = 0.6;
-      ctx.lineWidth = 2;
+  const swatch = (text: string, paint: (x: number, y: number) => void) => ({
+    text,
+    markWidth: SWATCH.width,
+    paintMark: (x: number, y: number) => {
       ctx.beginPath();
-      for (let x = 80; x < 104; x += 6) {
-        ctx.moveTo(x, LEGEND_Y + 5);
-        ctx.lineTo(x + 6, LEGEND_Y - 5);
-      }
-      ctx.stroke();
-      ctx.restore();
+      ctx.roundRect(
+        x - SWATCH.width / 2,
+        y - SWATCH.height / 2,
+        SWATCH.width,
+        SWATCH.height,
+        SWATCH.radius,
+      );
+      ctx.fillStyle = color;
+      ctx.strokeStyle = color;
+      paint(x, y);
     },
-    'held',
+  });
+  drawLegendRow(
+    ctx,
+    [
+      swatch('booked', () => ctx.fill()),
+      swatch('held', (x, y) => {
+        ctx.globalAlpha = 0.26;
+        ctx.fill();
+        ctx.clip();
+        ctx.globalAlpha = 0.6;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let stripe = x - 12; stripe < x + 12; stripe += 6) {
+          ctx.moveTo(stripe, y + 5);
+          ctx.lineTo(stripe + 6, y - 5);
+        }
+        ctx.stroke();
+      }),
+      swatch('let go or undone', () => {
+        ctx.globalAlpha = 0.8;
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([2.5, 3]);
+        ctx.stroke();
+      }),
+      swatch('no car', () => {
+        ctx.fillStyle = palette.dropped;
+        ctx.fill();
+      }),
+      {
+        text: 'walk-in',
+        markWidth: LINE.size * 2,
+        paintMark: (x, y) => {
+          ctx.fillStyle = palette.mist;
+          ctx.beginPath();
+          ctx.arc(x, y, LINE.size, 0, Math.PI * 2);
+          ctx.fill();
+        },
+      },
+    ],
+    { left: LEFT, right: RIGHT, y: LEGEND_Y, font: SMALL_FONT, color: palette.mist },
   );
-  swatch(
-    142,
-    () => {
-      ctx.globalAlpha = 0.8;
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([2.5, 3]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    },
-    'let go or undone',
-  );
-  swatch(
-    250,
-    () => {
-      ctx.fillStyle = palette.dropped;
-      ctx.fill();
-    },
-    'no car',
-  );
-  ctx.fillStyle = palette.mist;
-  ctx.beginPath();
-  ctx.arc(324, LEGEND_Y, LINE.size, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillText('walk-in', 333, LEGEND_Y + 3.3);
 }

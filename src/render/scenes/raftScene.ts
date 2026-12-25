@@ -33,6 +33,7 @@ import {
   type RaftServerView,
   type RaftSnapshot,
 } from '../../sim/models/raft';
+import { drawLegendRow } from '../legend';
 import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
@@ -486,28 +487,34 @@ function drawWords({ ctx, visuals, palette }: RaftFrame): void {
   ctx.globalAlpha = 1;
 }
 
-/** What each sign means. Places are fixed so the row is evenly spread. */
-const LEGEND: readonly { x: number; text: string; kind: RaftMessageKind }[] = [
-  { x: 28, text: 'heartbeat', kind: 'heartbeat' },
-  { x: 108, text: 'asks for a vote', kind: 'ask' },
-  { x: 208, text: 'vote', kind: 'vote' },
-  { x: 260, text: 'no vote', kind: 'refuse' },
+/** What each sign means, in legend order. */
+const LEGEND: readonly { text: string; kind: RaftMessageKind }[] = [
+  { text: 'heartbeat', kind: 'heartbeat' },
+  { text: 'asks for a vote', kind: 'ask' },
+  { text: 'vote', kind: 'vote' },
+  { text: 'no vote', kind: 'refuse' },
 ];
-const LEGEND_TIMER_X = 324;
+/** Every legend sign fits in a box this wide. */
+const LEGEND_MARK_WIDTH = 10;
 
 function drawLegend({ ctx, palette }: RaftFrame): void {
-  const word = (text: string, x: number) => {
-    ctx.globalAlpha = 1;
-    ctx.font = readableFont(ctx, SMALL_FONT);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = palette.mist;
-    ctx.fillText(text, x + 10, LEGEND_Y + 3.3);
-  };
-  for (const { x, text, kind } of LEGEND) {
-    paintMessage(ctx, kind, { x, y: LEGEND_Y }, palette.ink, 0.85);
-    word(text, x);
-  }
-  ctx.lineWidth = 2;
-  paintTimer(ctx, { x: LEGEND_TIMER_X, y: LEGEND_Y }, 5, 0.7, palette.ink, 0.85);
-  word('timer', LEGEND_TIMER_X);
+  drawLegendRow(
+    ctx,
+    [
+      ...LEGEND.map(({ text, kind }) => ({
+        text,
+        markWidth: LEGEND_MARK_WIDTH,
+        paintMark: (x: number, y: number) => paintMessage(ctx, kind, { x, y }, palette.ink, 0.85),
+      })),
+      {
+        text: 'timer',
+        markWidth: LEGEND_MARK_WIDTH,
+        paintMark: (x: number, y: number) => {
+          ctx.lineWidth = 2;
+          paintTimer(ctx, { x, y }, 5, 0.7, palette.ink, 0.85);
+        },
+      },
+    ],
+    { left: LEFT, right: RIGHT, y: LEGEND_Y, font: SMALL_FONT, color: palette.mist },
+  );
 }

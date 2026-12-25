@@ -33,6 +33,7 @@ import {
   type Office,
   type TicketSnapshot,
 } from '../../sim/models/ticketOffices';
+import { drawLegendRow } from '../legend';
 import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
@@ -627,36 +628,42 @@ function drawWords({ ctx, visuals, palette }: TicketFrame): void {
   ctx.globalAlpha = 1;
 }
 
-/** What the marks mean. Places are fixed so the row is evenly spread. */
+/** What the marks mean. */
 function drawLegend({ ctx, palette }: TicketFrame): void {
-  const word = (text: string, x: number) => {
-    ctx.globalAlpha = 1;
-    ctx.font = readableFont(ctx, SMALL_FONT);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = palette.mist;
-    ctx.fillText(text, x + 10, LEGEND_Y + 3.3);
-  };
-  for (const [office, x] of [
-    [0, 62],
-    [1, 138],
-  ] as const) {
-    ctx.fillStyle = colorOf(palette, office);
-    tracePerson(ctx, office, { x, y: LEGEND_Y }, 4.6);
-    ctx.fill();
-    word(`${OFFICE_NAMES[office]} sold it`, x);
-  }
-  ctx.strokeStyle = palette.mist;
-  ctx.lineWidth = 1;
-  ctx.setLineDash([2, 2.4]);
-  ctx.beginPath();
-  ctx.arc(212, LEGEND_Y, 5, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  word('sold over there', 212);
-  ctx.strokeStyle = palette.dropped;
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.arc(306, LEGEND_Y, 4.6, 0, Math.PI * 2);
-  ctx.stroke();
-  word('sold twice', 306);
+  const person = (office: Office) => ({
+    text: `${OFFICE_NAMES[office]} sold it`,
+    markWidth: 10,
+    paintMark: (x: number, y: number) => {
+      ctx.fillStyle = colorOf(palette, office);
+      tracePerson(ctx, office, { x, y }, 4.6);
+      ctx.fill();
+    },
+  });
+  const ring = (text: string, paint: () => void) => ({
+    text,
+    markWidth: 10,
+    paintMark: (x: number, y: number) => {
+      paint();
+      ctx.beginPath();
+      ctx.arc(x, y, 4.8, 0, Math.PI * 2);
+      ctx.stroke();
+    },
+  });
+  drawLegendRow(
+    ctx,
+    [
+      person(0),
+      person(1),
+      ring('sold over there', () => {
+        ctx.strokeStyle = palette.mist;
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 2.4]);
+      }),
+      ring('sold twice', () => {
+        ctx.strokeStyle = palette.dropped;
+        ctx.lineWidth = 1.8;
+      }),
+    ],
+    { left: LEFT, right: RIGHT, y: LEGEND_Y, font: SMALL_FONT, color: palette.mist },
+  );
 }

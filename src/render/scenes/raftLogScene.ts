@@ -23,6 +23,7 @@ import {
   type LogSnapshot,
 } from '../../sim/models/raftLog';
 import { serverName } from './raftScene';
+import { drawLegendRow } from '../legend';
 import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
@@ -630,18 +631,11 @@ function drawWords({ ctx, visuals, palette }: LogFrame): void {
   ctx.globalAlpha = 1;
 }
 
-/** What the marks mean. Places are fixed so the row is evenly spread. */
+/** What the marks mean. */
 function drawLegend({ ctx, palette }: LogFrame): void {
-  const word = (text: string, x: number) => {
-    ctx.globalAlpha = 1;
-    ctx.font = readableFont(ctx, SMALL_FONT);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = palette.mist;
-    ctx.fillText(text, x + 10, LEGEND_Y + 3.3);
-  };
-  const tile = (x: number, solid: boolean) => {
+  const tile = (solid: boolean) => (x: number, y: number) => {
     ctx.beginPath();
-    ctx.roundRect(x - 5, LEGEND_Y - 5, 10, 10, 3);
+    ctx.roundRect(x - 5, y - 5, 10, 10, 3);
     ctx.globalAlpha = 0.85;
     ctx.strokeStyle = palette.ink;
     ctx.fillStyle = palette.ink;
@@ -649,23 +643,32 @@ function drawLegend({ ctx, palette }: LogFrame): void {
     if (solid) ctx.fill();
     ctx.stroke();
   };
-  tile(19, false);
-  word('waiting', 19);
-  tile(80, true);
-  word('confirmed', 80);
-  ctx.lineWidth = 1.8;
-  ctx.beginPath();
-  ctx.moveTo(156, LEGEND_Y - 6);
-  ctx.lineTo(156, LEGEND_Y + 6);
-  ctx.stroke();
-  word('known to be confirmed', 154);
-  ctx.globalAlpha = 0.85;
-  ctx.strokeStyle = palette.ink;
-  ctx.fillStyle = palette.ink;
-  paintSign(ctx, 'have', 288, LEGEND_Y);
-  word('got it', 287);
-  ctx.globalAlpha = 0.85;
-  ctx.strokeStyle = palette.ink;
-  paintSign(ctx, 'refuse', 340, LEGEND_Y);
-  word('refused', 340);
+  const sign = (kind: 'have' | 'refuse') => (x: number, y: number) => {
+    ctx.globalAlpha = 0.85;
+    ctx.strokeStyle = palette.ink;
+    ctx.fillStyle = palette.ink;
+    paintSign(ctx, kind, x, y);
+  };
+  drawLegendRow(
+    ctx,
+    [
+      { text: 'waiting', markWidth: 10, paintMark: tile(false) },
+      { text: 'confirmed', markWidth: 10, paintMark: tile(true) },
+      {
+        text: 'known to be confirmed',
+        markWidth: 2,
+        paintMark: (x, y) => {
+          ctx.strokeStyle = palette.ink;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(x, y - 6);
+          ctx.lineTo(x, y + 6);
+          ctx.stroke();
+        },
+      },
+      { text: 'got it', markWidth: 10, paintMark: sign('have') },
+      { text: 'refused', markWidth: 10, paintMark: sign('refuse') },
+    ],
+    { left: LEFT, right: RIGHT, y: LEGEND_Y, font: SMALL_FONT, color: palette.mist },
+  );
 }

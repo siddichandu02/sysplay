@@ -35,6 +35,7 @@ import {
   type GroupSnapshot,
   type PaymentView,
 } from '../../sim/models/consumerGroup';
+import { drawLegendRow } from '../legend';
 import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
@@ -579,27 +580,29 @@ function drawWords({ ctx, current, visuals, palette }: GroupFrame): void {
   ctx.globalAlpha = 1;
 }
 
-/** What each kind of card means. Widths are fixed so the row is evenly spread. */
+/** What each kind of card means, in legend order. */
 const LEGEND = [
-  { x: 24, text: 'waiting', charged: 0, twice: 0, missed: 0 },
-  { x: 94, text: 'charged', charged: 1, twice: 0, missed: 0 },
-  { x: 166, text: 'twice', charged: 1, twice: 1, missed: 0 },
-  { x: 226, text: 'missed', charged: 0, twice: 0, missed: 1 },
+  { text: 'waiting', charged: 0, twice: 0, missed: 0 },
+  { text: 'charged', charged: 1, twice: 0, missed: 0 },
+  { text: 'twice', charged: 1, twice: 1, missed: 0 },
+  { text: 'missed', charged: 0, twice: 0, missed: 1 },
 ] as const;
-const LEGEND_PIN_X = 293;
 
 function drawLegend({ ctx, palette }: GroupFrame): void {
-  const word = (text: string, x: number) => {
-    ctx.globalAlpha = 1;
-    ctx.font = readableFont(ctx, SMALL_FONT);
-    ctx.textAlign = 'left';
-    ctx.fillStyle = palette.mist;
-    ctx.fillText(text, x + CARD.width, LEGEND_Y + 3.3);
-  };
-  for (const { x, text, ...card } of LEGEND) {
-    paintCard(ctx, card, x, LEGEND_Y, 1, palette);
-    word(text, x);
-  }
-  paintPin(ctx, LEGEND_PIN_X, LEGEND_Y + 2, palette);
-  word('saved bookmark', LEGEND_PIN_X);
+  drawLegendRow(
+    ctx,
+    [
+      ...LEGEND.map(({ text, ...card }) => ({
+        text,
+        markWidth: CARD.width,
+        paintMark: (x: number, y: number) => paintCard(ctx, card, x, y, 1, palette),
+      })),
+      {
+        text: 'saved bookmark',
+        markWidth: PIN.width * 2,
+        paintMark: (x: number, y: number) => paintPin(ctx, x, y + 2, palette),
+      },
+    ],
+    { left: LEFT, right: RIGHT, y: LEGEND_Y, font: SMALL_FONT, color: palette.mist },
+  );
 }
