@@ -662,10 +662,10 @@ function drawLegend({ ctx, palette }: LogFrame): void {
   ctx.globalAlpha = 0.85;
   ctx.strokeStyle = palette.ink;
   ctx.fillStyle = palette.ink;
-  paintSign(ctx, 'have', 280, LEGEND_Y);
-  word('got it', 279);
+  paintSign(ctx, 'have', 288, LEGEND_Y);
+  word('got it', 287);
   ctx.globalAlpha = 0.85;
   ctx.strokeStyle = palette.ink;
-  paintSign(ctx, 'refuse', 332, LEGEND_Y);
-  word('refused', 332);
+  paintSign(ctx, 'refuse', 340, LEGEND_Y);
+  word('refused', 340);
 }
