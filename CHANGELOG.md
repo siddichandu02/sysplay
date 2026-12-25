@@ -6,6 +6,11 @@ All notable changes to SysPlay are written down here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The key under each lesson scene spaces itself by its words, so nothing crowds when the text
+  grows on small phones.
+
 ## [1.0.0] - 2026-12-25
 
 The first full release.
