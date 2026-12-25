@@ -315,6 +315,7 @@ how they look, so every lesson shares one visual language.
 | `geometry.ts`    | No drawing: points, the S-shaped `linkCurve`, easings, `easeToward`, `fitScene` |
 | `palette.ts`     | Reads the theme's colors into a `RenderPalette`; `usePalette` keeps it current  |
 | `text.ts`        | No drawing: `readableFont` grows small text on a shrunken canvas to 8 css px    |
+| `legend.ts`      | The key row under a scene: your marks, spaced by measured text and centered     |
 | `node.ts`        | Breathing nodes, load glow, hover ring, and the crack on a dying node           |
 | `link.ts`        | Curved links that fade when the node they lead to dies                          |
 | `packet.ts`      | Glowing packets with a trail, served rings, dropped packets sinking away        |
@@ -327,8 +328,9 @@ how they look, so every lesson shares one visual language.
 Scene text is set in design pixels, so a scene fitted to a phone shrinks its captions with it. Set
 fonts with `ctx.font = readableFont(ctx, FONT)`: it reads the fit scale from the context (the
 pixel ratio is recorded by `useSimCanvas`) and raises the size only when the text would land under
-`MIN_TEXT_CSS_PX`, so wide screens draw exactly as designed. Leave a little slack around fixed
-legend places for that.
+`MIN_TEXT_CSS_PX`, so wide screens draw exactly as designed. Because text can grow, don't place
+labels side by side at fixed x positions: the key row under a scene goes through `drawLegendRow`,
+which measures each word and spaces the items evenly.
 
 The chart deserves a note. Samples arrive every few ticks, but the chart has to move every frame.
 Each point is drawn one slot to the right of its resting place and slides left as the sampler's
