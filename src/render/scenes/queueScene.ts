@@ -46,6 +46,7 @@ import {
   type QueuePolicy,
   type QueueSnapshot,
 } from '../../sim/models/workQueue';
+import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
 export const QUEUE_SCENE_WIDTH = 400;
@@ -259,12 +260,12 @@ function drawPanel(frame: QueueFrame): void {
   ctx.stroke();
   ctx.globalAlpha = 1;
 
-  ctx.font = LABEL_FONT;
+  ctx.font = readableFont(ctx, LABEL_FONT);
   ctx.textAlign = 'left';
   ctx.fillStyle = palette.ink;
   ctx.fillText('queue', PANEL.x + 14, TITLE_Y);
   ctx.textAlign = 'right';
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.balancer;
   ctx.fillText(POLICY_LABELS[current.policy], PANEL.x + PANEL.width - 14, TITLE_Y);
 
@@ -280,7 +281,7 @@ function drawPanel(frame: QueueFrame): void {
     ctx.restore();
   }
 
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.textAlign = 'center';
   ctx.fillStyle = current.restartInMs > 0 ? palette.dropped : palette.mist;
   ctx.fillText(caption(current), PANEL_MID, CAPTION_Y);
@@ -468,10 +469,10 @@ function drawHeld({ ctx, palette, current }: QueueFrame): void {
 
 function drawLabels({ ctx, palette, current }: QueueFrame): void {
   ctx.textAlign = 'center';
-  ctx.font = LABEL_FONT;
+  ctx.font = readableFont(ctx, LABEL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText('producer', PRODUCER.x, PRODUCER.y + NODE_RADIUS + 17);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   if (isHeldBack(current)) {
     ctx.fillStyle = palette.warm;
     ctx.fillText(
@@ -501,12 +502,12 @@ export function littlesLaw({ waiting, drainRate }: QueueSnapshot): string {
 
 /** The line's length over the last fifteen seconds, under the sum that makes it a wait. */
 function drawLineChart({ ctx, palette, current, alpha, visuals, waiting }: QueueFrame): void {
-  ctx.font = LABEL_FONT;
+  ctx.font = readableFont(ctx, LABEL_FONT);
   ctx.textAlign = 'left';
   ctx.fillStyle = palette.ink;
   ctx.fillText('in line, last 15 seconds', CHART.x, CHART.y - 10);
   ctx.textAlign = 'right';
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText(
     current.restartInMs > 0 ? 'everything in line was lost' : littlesLaw(current),

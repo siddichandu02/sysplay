@@ -34,6 +34,7 @@ import {
   type ReadStep,
   type TableSnapshot,
 } from '../../sim/models/indexedTable';
+import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
 export const INDEX_SCENE_WIDTH = 400;
@@ -590,7 +591,7 @@ function indexTitle({ race, insert }: TableSnapshot): string {
 
 function drawTitle({ ctx, current, palette }: IndexFrame): void {
   ctx.textAlign = 'right';
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.fillStyle = current.insert ? palette.balancer : palette.ink;
   ctx.fillText(indexTitle(current), RIGHT, TITLE_Y);
 }
@@ -598,7 +599,7 @@ function drawTitle({ ctx, current, palette }: IndexFrame): void {
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 function drawCaptions({ ctx, current, palette }: IndexFrame): void {
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.textAlign = 'left';
   const holds = current.covering ? ', holding whole rows' : '';
@@ -620,7 +621,7 @@ function drawLanes({ ctx, visuals, palette }: IndexFrame): void {
     ['index', LANE.indexY, 'index'],
     ['full scan', LANE.scanY, 'scan'],
   ] as const) {
-    ctx.font = LABEL_FONT;
+    ctx.font = readableFont(ctx, LABEL_FONT);
     ctx.textAlign = 'left';
     ctx.fillStyle = palette.ink;
     ctx.fillText(label, LEFT, y + 4);

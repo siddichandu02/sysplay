@@ -39,6 +39,7 @@ import {
   type ShardId,
   type ShardSnapshot,
 } from '../../sim/models/shardRing';
+import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
 export const SHARD_SCENE_WIDTH = 400;
@@ -315,7 +316,7 @@ function drawRing({ ctx, visuals, palette }: ShardFrame, colors: readonly string
     ctx.stroke();
     if (visuals.names < 0.02) return;
     const label = onRing(names[index] as number, RING.radius + POINT_NAME_GAP);
-    ctx.font = NAME_FONT;
+    ctx.font = readableFont(ctx, NAME_FONT);
     ctx.textAlign = 'center';
     ctx.fillStyle = palette.ink;
     ctx.globalAlpha = life * visuals.names;
@@ -356,10 +357,10 @@ function drawCenter({ ctx, current, palette }: ShardFrame): void {
   const { placement, activeCount, moving, lastChange } = current;
   const ring = placement === 'ring';
   ctx.textAlign = 'center';
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.fillStyle = palette.ink;
   ctx.fillText(ring ? 'next point' : `hash ÷ ${activeCount}`, RING.x, RING.y - 12);
-  ctx.font = LABEL_FONT;
+  ctx.font = readableFont(ctx, LABEL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText(ring ? 'clockwise' : 'remainder picks', RING.x, RING.y + 4);
   if (!lastChange) return;
@@ -447,7 +448,7 @@ function drawRows(
     ctx.beginPath();
     ctx.arc(NODE.x, row.y, 7, 0, Math.PI * 2);
     ctx.fill();
-    ctx.font = NAME_FONT;
+    ctx.font = readableFont(ctx, NAME_FONT);
     ctx.textAlign = 'center';
     ctx.fillStyle = palette.ink;
     ctx.fillText(SHARD_NAMES[id] as string, NODE.x, row.y + 4);
@@ -472,7 +473,7 @@ function drawRows(
     ctx.fillStyle = palette.ink;
     ctx.fillRect(limitX - 0.6, barY - 2, 1.2, height + 4);
 
-    ctx.font = SMALL_FONT;
+    ctx.font = readableFont(ctx, SMALL_FONT);
     ctx.textAlign = 'left';
     ctx.fillStyle = palette.mist;
     const keys = server?.keys ?? 0;
@@ -493,7 +494,7 @@ function drawRows(
   }
   ctx.globalAlpha = 1;
   if (!Number.isFinite(top)) return;
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.textAlign = 'center';
   ctx.fillStyle = palette.mist;
   ctx.fillText(`limit ${SHARD_LIMIT}/s`, limitX, top - 24);

@@ -36,6 +36,7 @@ import {
   type MapPoint,
   type PlaceRef,
 } from '../../sim/models/edgeNetwork';
+import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
 export const EDGE_SCENE_WIDTH = 400;
@@ -281,7 +282,7 @@ function drawRoutes({ ctx, palette, visuals }: EdgeFrame): void {
     ctx.setLineDash([]);
     // Nearer the edge than the middle, so the label stays clear of the near edge.
     const top = bezierPoint(curve, 0.4);
-    ctx.font = SMALL_FONT;
+    ctx.font = readableFont(ctx, SMALL_FONT);
     ctx.textAlign = 'center';
     ctx.fillStyle = palette.mist;
     ctx.fillText(msLabel(travelMs(PLACES.edges[edge], PLACES.origin)), top.x, top.y - 5);
@@ -326,12 +327,12 @@ function drawCity({ ctx, current, visuals, palette, animate }: EdgeFrame, city: 
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  ctx.font = NAME_FONT;
+  ctx.font = readableFont(ctx, NAME_FONT);
   ctx.textAlign = 'center';
   ctx.fillStyle = palette.ink;
   ctx.fillText(CITY_NAMES[city], at.x, at.y + 25);
   if (view && view.waiting > 0) {
-    ctx.font = SMALL_FONT;
+    ctx.font = readableFont(ctx, SMALL_FONT);
     ctx.fillStyle = palette.mist;
     ctx.fillText(`${view.waiting} waiting for DNS`, at.x, at.y + 37);
   }
@@ -358,7 +359,7 @@ function drawAnswers({ ctx, current, visuals, palette }: EdgeFrame): void {
       // Sent somewhere else: say how much longer the way is.
       const middle = bezierPoint(curve, 0.5);
       ctx.globalAlpha = glide.shown;
-      ctx.font = SMALL_FONT;
+      ctx.font = readableFont(ctx, SMALL_FONT);
       ctx.textAlign = 'center';
       ctx.fillStyle = palette.mist;
       const ms = travelMs(PLACES.cities[city], PLACES.edges[edge]);
@@ -418,7 +419,7 @@ function drawDns({ ctx, palette, visuals, animate }: EdgeFrame): void {
     phase: 1.3,
     animate,
   });
-  ctx.font = NAME_FONT;
+  ctx.font = readableFont(ctx, NAME_FONT);
   ctx.textAlign = 'left';
   ctx.fillStyle = palette.ink;
   ctx.fillText('DNS', DNS_SPOT.x + DNS_RADIUS + 5, DNS_SPOT.y + 4);
@@ -446,13 +447,13 @@ function drawOrigin({ ctx, current, visuals, palette, animate }: EdgeFrame): voi
     animate,
     core: false,
   });
-  ctx.font = NAME_FONT;
+  ctx.font = readableFont(ctx, NAME_FONT);
   ctx.textAlign = 'center';
   ctx.fillStyle = palette.ink;
   ctx.fillText(`v${current.version}`, ORIGIN_SPOT.x, ORIGIN_SPOT.y + 4);
   ctx.fillText('Origin', ORIGIN_SPOT.x, ORIGIN_SPOT.y + ORIGIN_RADIUS + 14);
   if (current.originLine > 0) {
-    ctx.font = SMALL_FONT;
+    ctx.font = readableFont(ctx, SMALL_FONT);
     ctx.fillStyle = palette.mist;
     ctx.fillText(
       `${current.originLine} in line`,
@@ -511,10 +512,10 @@ function drawEdge({ ctx, current, visuals, palette, animate }: EdgeFrame, edge: 
 function drawWords({ ctx, current, visuals, palette }: EdgeFrame): void {
   const seconds = (ms: number) => `${Math.round(ms / 1000)} s`;
   ctx.textAlign = 'left';
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.fillStyle = palette.ink;
   ctx.fillText('one origin, three edges', LEFT, 19);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText(
     `copies live ${seconds(current.edgeTtlMs)}, DNS answers ${seconds(current.dnsTtlMs)}`,
@@ -525,10 +526,10 @@ function drawWords({ ctx, current, visuals, palette }: EdgeFrame): void {
   const [headline, detail] = visuals.statusText;
   ctx.globalAlpha = visuals.status;
   ctx.textAlign = 'right';
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.fillStyle = palette.warm;
   ctx.fillText(headline, RIGHT, 19);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText(detail, RIGHT, 33);
   ctx.globalAlpha = 1;
@@ -543,7 +544,7 @@ function drawLegend({ ctx, palette }: EdgeFrame): void {
     [256, palette.warm, 'old version'],
     [336, palette.dropped, 'lost'],
   ];
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.textAlign = 'left';
   for (const [x, color, text] of items) {
     ctx.fillStyle = color;

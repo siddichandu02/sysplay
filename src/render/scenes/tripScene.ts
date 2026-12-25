@@ -35,6 +35,7 @@ import {
   type WaitingView,
   type WorkView,
 } from '../../sim/models/tripBooking';
+import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
 export const TRIP_SCENE_WIDTH = 400;
@@ -384,7 +385,7 @@ function drawBar({ ctx, visuals, palette }: TripFrame, work: WorkView, nowMs: nu
     if (look.refused > 0.5) ctx.fillStyle = palette.base;
     if (undo) drawUndoArrow(ctx, middle, laneY(service));
     else {
-      ctx.font = NUMBER_FONT;
+      ctx.font = readableFont(ctx, NUMBER_FONT);
       ctx.textAlign = 'center';
       ctx.fillText(String(trip), middle, laneY(service) + 3.6);
     }
@@ -531,7 +532,7 @@ function drawService(
   ICONS[service]?.(ctx);
   ctx.fill();
   ctx.restore();
-  ctx.font = NAME_FONT;
+  ctx.font = readableFont(ctx, NAME_FONT);
   ctx.textAlign = 'center';
   ctx.fillStyle = palette.ink;
   ctx.fillText(SERVICES[service], at.x, at.y - 23);
@@ -553,7 +554,7 @@ function drawDesk({ ctx, current, visuals, palette, animate }: TripFrame): void 
     animate,
     core: false,
   });
-  ctx.font = NAME_FONT;
+  ctx.font = readableFont(ctx, NAME_FONT);
   ctx.textAlign = 'center';
   ctx.fillStyle = palette.ink;
   ctx.globalAlpha = lerp(0.45, 1, life);
@@ -568,10 +569,10 @@ function drawDesk({ ctx, current, visuals, palette, animate }: TripFrame): void 
 /** Title, what the picture is, and what is going on. */
 function drawWords({ ctx, current, visuals, palette }: TripFrame): void {
   ctx.textAlign = 'left';
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.fillStyle = palette.ink;
   ctx.fillText(current.plan === 'commit' ? 'two-phase commit' : 'saga', LEFT, 19);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText(
     current.plan === 'commit' ? 'ask all three, then decide' : 'one step after the other',
@@ -582,10 +583,10 @@ function drawWords({ ctx, current, visuals, palette }: TripFrame): void {
   const [headline, detail] = visuals.statusText;
   ctx.globalAlpha = visuals.status;
   ctx.textAlign = 'right';
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.fillStyle = palette.warm;
   ctx.fillText(headline, RIGHT, 19);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText(detail, RIGHT, 33);
   ctx.globalAlpha = 1;
@@ -598,7 +599,7 @@ function drawLegend({ ctx, palette }: TripFrame): void {
     ctx.roundRect(x, LEGEND_Y - 4.5, 16, 9, 3);
     draw();
     ctx.globalAlpha = 1;
-    ctx.font = SMALL_FONT;
+    ctx.font = readableFont(ctx, SMALL_FONT);
     ctx.textAlign = 'left';
     ctx.fillStyle = palette.mist;
     ctx.fillText(text, x + 21, LEGEND_Y + 3.3);

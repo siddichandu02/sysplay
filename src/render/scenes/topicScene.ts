@@ -27,6 +27,7 @@ import {
   type TopicMessage,
   type TopicSnapshot,
 } from '../../sim/models/kafkaTopic';
+import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
 export const TOPIC_SCENE_WIDTH = 400;
@@ -387,7 +388,7 @@ function drawTileText(
 ): void {
   const words = clamp01((width - WORD_WIDTH) / 6);
   const number = String(orderNumber(order));
-  ctx.font = TILE_FONT;
+  ctx.font = readableFont(ctx, TILE_FONT);
   ctx.fillStyle = palette.ink;
   if (words > 0.02) {
     ctx.textAlign = 'center';
@@ -432,7 +433,7 @@ function drawBookmarks({ ctx, visuals, palette }: TopicFrame): void {
 
 /** Each column's name, and how far the shipping team has read in it. */
 function drawHeaders({ ctx, current, visuals, palette }: TopicFrame): void {
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   for (const { id, length, shipping } of current.partitions) {
     const lane = visuals.lanes[id] as LaneVisual;
     const wide = lane.width >= WIDE_LANE;
@@ -498,7 +499,7 @@ function labelOf({ id }: Pick<ConsumerView, 'id'>, width: number, ctx: CanvasRen
 /** The shipping team: one bar per consumer, as wide as the partitions it reads. */
 function drawTeam({ ctx, current, visuals, palette }: TopicFrame): void {
   ctx.textAlign = 'center';
-  ctx.font = NAME_FONT;
+  ctx.font = readableFont(ctx, NAME_FONT);
   for (const [id, bar] of visuals.team) {
     const color = bar.idle > 0.5 ? palette.mist : palette.balancer;
     drawBar(ctx, bar, TEAM.height);
@@ -517,7 +518,7 @@ function drawTeam({ ctx, current, visuals, palette }: TopicFrame): void {
     ctx.fillText(labelOf({ id }, bar.width, ctx), bar.x, bar.y + 3.7);
   }
   if (current.idle > 0) {
-    ctx.font = SMALL_FONT;
+    ctx.font = readableFont(ctx, SMALL_FONT);
     ctx.textAlign = 'right';
     ctx.fillStyle = palette.warm;
     ctx.globalAlpha = 1;
@@ -531,7 +532,7 @@ function drawTeam({ ctx, current, visuals, palette }: TopicFrame): void {
 function drawReports({ ctx, current, visuals, palette }: TopicFrame): void {
   const on = visuals.reports;
   const bar = { x: (LEFT + RIGHT) / 2, y: REPORTS.y, width: RIGHT - LEFT - TEAM.inset * 2 };
-  ctx.font = NAME_FONT;
+  ctx.font = readableFont(ctx, NAME_FONT);
   ctx.textAlign = 'center';
   drawBar(ctx, bar, REPORTS.height);
   ctx.lineWidth = 1;
@@ -569,10 +570,10 @@ function drawTop({ ctx, current, visuals, palette, animate }: TopicFrame): void 
     animate,
   });
   ctx.textAlign = 'left';
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.fillStyle = palette.ink;
   ctx.fillText('orders', LEFT, 19);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText('shop', PRODUCER.x + PRODUCER.radius + 6, PRODUCER.y + 3.5);
   const rule = current.routing === 'key' ? 'one order, one partition' : 'to any partition';
@@ -580,10 +581,10 @@ function drawTop({ ctx, current, visuals, palette, animate }: TopicFrame): void 
 
   ctx.textAlign = 'right';
   ctx.globalAlpha = visuals.mixUp;
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.fillStyle = palette.dropped;
   ctx.fillText(visuals.mixUpText, RIGHT, 19);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText('handled in the wrong order', RIGHT, 33);
   ctx.globalAlpha = 1;

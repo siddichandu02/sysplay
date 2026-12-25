@@ -45,6 +45,7 @@ import {
   type LimiterPacket,
   type LimiterSnapshot,
 } from '../../sim/models/rateLimiter';
+import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
 export const LIMITER_SCENE_WIDTH = 400;
@@ -242,12 +243,12 @@ function drawPanel(frame: LimiterFrame): void {
   ctx.stroke();
   ctx.globalAlpha = 1;
 
-  ctx.font = LABEL_FONT;
+  ctx.font = readableFont(ctx, LABEL_FONT);
   ctx.textAlign = 'left';
   ctx.fillStyle = palette.ink;
   ctx.fillText('rate limiter', PANEL.x + 14, TITLE_Y);
   ctx.textAlign = 'right';
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.balancer;
   ctx.fillText(ALGORITHM_LABELS[current.algorithm], PANEL.x + PANEL.width - 14, TITLE_Y);
 
@@ -264,7 +265,7 @@ function drawPanel(frame: LimiterFrame): void {
       break;
   }
 
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.textAlign = 'center';
   ctx.fillStyle = palette.mist;
   ctx.fillText(caption(current), PANEL_MID, CAPTION_Y);
@@ -546,12 +547,12 @@ function drawLabels(
   palette: RenderPalette,
   current: LimiterSnapshot,
 ) {
-  ctx.font = LABEL_FONT;
+  ctx.font = readableFont(ctx, LABEL_FONT);
   ctx.textAlign = 'center';
   ctx.fillStyle = palette.mist;
   ctx.fillText('clients', CLIENT.x, CLIENT.y + NODE_RADIUS + 17);
   ctx.fillText('server', SERVER.x, SERVER.y + NODE_RADIUS + 17);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillText(
     `handles ${Math.round(current.serverCapacity)}/s`,
     SERVER.x,
@@ -572,7 +573,7 @@ function drawTimeline({ ctx, palette, previous, current, alpha }: LimiterFrame):
   const width = right - plotX;
   const xAt = (timeMs: number) => right - ((nowMs - timeMs) / DECISION_HISTORY_MS) * width;
 
-  ctx.font = LABEL_FONT;
+  ctx.font = readableFont(ctx, LABEL_FONT);
   ctx.textAlign = 'left';
   ctx.fillStyle = palette.ink;
   ctx.fillText('every request, last 5 seconds', x, TIMELINE.y - 8);
@@ -581,7 +582,7 @@ function drawTimeline({ ctx, palette, previous, current, alpha }: LimiterFrame):
   const span = busiestSpan(current, busiest);
   const over = busiest > current.limit;
   ctx.textAlign = 'right';
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = over ? palette.dropped : palette.mist;
   ctx.fillText(`busiest second: ${busiest} let through`, right, TIMELINE.y - 8);
 
@@ -632,7 +633,7 @@ function drawTimeline({ ctx, palette, previous, current, alpha }: LimiterFrame):
   }
   ctx.globalAlpha = 1;
 
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.textAlign = 'left';
   ctx.fillStyle = palette.mist;
   ctx.fillText('let through', x, ALLOWED_LANE + 3);

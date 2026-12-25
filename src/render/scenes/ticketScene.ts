@@ -33,6 +33,7 @@ import {
   type Office,
   type TicketSnapshot,
 } from '../../sim/models/ticketOffices';
+import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
 export const TICKET_SCENE_WIDTH = 400;
@@ -536,7 +537,7 @@ function drawOffice(frame: TicketFrame, office: Office): void {
     core: false,
   });
   ctx.textAlign = 'center';
-  ctx.font = NAME_FONT;
+  ctx.font = readableFont(ctx, NAME_FONT);
   ctx.fillStyle = palette.ink;
   ctx.fillText((OFFICE_NAMES[office] as string).charAt(0), at.x, at.y + 4.6);
 
@@ -552,7 +553,7 @@ function drawOffice(frame: TicketFrame, office: Office): void {
     ctx.globalAlpha = 1;
   }
   ctx.fillText(OFFICE_NAMES[office] as string, at.x, at.y - 42);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText(officeNote(current), at.x, at.y - 29);
 }
@@ -607,20 +608,20 @@ function drawCustomers({
 function drawWords({ ctx, visuals, palette }: TicketFrame): void {
   ctx.globalAlpha = 1;
   ctx.textAlign = 'left';
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.fillStyle = palette.ink;
   ctx.fillText('one theatre, two seat plans', LEFT, 19);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText('mirrored as long as they agree', LEFT, 33);
 
   const [headline, detail] = visuals.statusText;
   ctx.globalAlpha = visuals.status;
   ctx.textAlign = 'right';
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.fillStyle = palette.warm;
   ctx.fillText(headline, RIGHT, 19);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText(detail, RIGHT, 33);
   ctx.globalAlpha = 1;
@@ -630,7 +631,7 @@ function drawWords({ ctx, visuals, palette }: TicketFrame): void {
 function drawLegend({ ctx, palette }: TicketFrame): void {
   const word = (text: string, x: number) => {
     ctx.globalAlpha = 1;
-    ctx.font = SMALL_FONT;
+    ctx.font = readableFont(ctx, SMALL_FONT);
     ctx.textAlign = 'left';
     ctx.fillStyle = palette.mist;
     ctx.fillText(text, x + 10, LEGEND_Y + 3.3);

@@ -18,6 +18,7 @@ import type { RenderPalette } from '../palette';
 import { drawQueue, levelColor, QUEUE_HEIGHT, WARM_LEVEL } from '../queue';
 import { niceCeiling, type Series } from '../series';
 import type { LbSnapshot, Strategy } from '../../sim/models/loadBalancer';
+import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
 export const BALANCER_SCENE_WIDTH = 400;
@@ -283,7 +284,7 @@ function drawSlowRing(
 }
 
 function drawLabels({ ctx, palette, visuals, current }: BalancerFrame): void {
-  ctx.font = LABEL_FONT;
+  ctx.font = readableFont(ctx, LABEL_FONT);
   ctx.textAlign = 'center';
   ctx.fillStyle = palette.mist;
   ctx.fillText('client', CLIENT.x, CLIENT.y + NODE_RADIUS + 17);
@@ -296,10 +297,10 @@ function drawLabels({ ctx, palette, visuals, current }: BalancerFrame): void {
     const server = current.servers[index];
     const x = point.x + serverRadius(index) + QUEUE_GAP + LABEL_X_GAP;
     ctx.globalAlpha = 0.5 + 0.5 * (visuals.life[index] ?? 1);
-    ctx.font = LABEL_FONT;
+    ctx.font = readableFont(ctx, LABEL_FONT);
     ctx.fillStyle = palette.ink;
     ctx.fillText(BALANCER_SERVER_NAMES[index] ?? '', x, point.y - 1);
-    ctx.font = SMALL_FONT;
+    ctx.font = readableFont(ctx, SMALL_FONT);
     const [note, color] = serverNote(server, index, palette);
     ctx.fillStyle = color;
     ctx.fillText(note, x, point.y + 12);
@@ -320,7 +321,7 @@ function serverNote(
 }
 
 function drawLatencyStrip({ ctx, p99, visuals, palette, scroll, targetMs }: BalancerFrame): void {
-  ctx.font = LABEL_FONT;
+  ctx.font = readableFont(ctx, LABEL_FONT);
   ctx.fillStyle = palette.ink;
   ctx.textAlign = 'left';
   ctx.fillText('p99 latency', CHART.x, CHART.y - CHART_TITLE_GAP);
@@ -336,7 +337,7 @@ function drawLatencyStrip({ ctx, p99, visuals, palette, scroll, targetMs }: Bala
   const top = visuals.chartTop;
   if (targetMs <= top) {
     const y = CHART.y + CHART.height - (targetMs / top) * CHART.height;
-    ctx.font = SMALL_FONT;
+    ctx.font = readableFont(ctx, SMALL_FONT);
     ctx.fillStyle = palette.dropped;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';

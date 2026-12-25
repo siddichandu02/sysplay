@@ -23,6 +23,7 @@ import {
   type LogSnapshot,
 } from '../../sim/models/raftLog';
 import { serverName } from './raftScene';
+import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
 export const LOG_SCENE_WIDTH = 400;
@@ -459,7 +460,7 @@ function drawTiles({ ctx, visuals, palette }: LogFrame, colors: readonly string[
   const width = pitch * 0.82;
   const numbers = clamp01((pitch - PITCH.roomy + 1.5) / 1.5);
   ctx.textAlign = 'center';
-  ctx.font = NUMBER_FONT;
+  ctx.font = readableFont(ctx, NUMBER_FONT);
   for (const row of visuals.rows) {
     for (const tile of row.tiles.values()) {
       const x = posX(visuals, tile.pos + 0.5);
@@ -584,7 +585,7 @@ function drawServer(
     ctx.fill();
   }
   ctx.globalAlpha = lerp(0.5, 1, visual.life);
-  ctx.font = NAME_FONT;
+  ctx.font = readableFont(ctx, NAME_FONT);
   ctx.textAlign = 'center';
   ctx.fillStyle = visual.leading > 0.5 ? palette.base : palette.ink;
   ctx.fillText(serverName(id), at.x, at.y + 4.3);
@@ -600,7 +601,7 @@ function drawServer(
   }
 
   ctx.textAlign = 'left';
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.globalAlpha = 1;
   ctx.fillStyle = up && role !== 'follower' ? palette.ink : palette.mist;
   ctx.fillText(roleLabel(server, current.formerLeader), LOG.left, at.y - CAPTION_RISE);
@@ -610,20 +611,20 @@ function drawServer(
 function drawWords({ ctx, visuals, palette }: LogFrame): void {
   ctx.globalAlpha = 1;
   ctx.textAlign = 'left';
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.fillStyle = palette.ink;
   ctx.fillText('one log, five copies', LEFT, 19);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText(`${MAJORITY} copies confirm a write`, LEFT, 33);
 
   const [headline, detail] = visuals.statusText;
   ctx.globalAlpha = visuals.status;
   ctx.textAlign = 'right';
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.fillStyle = palette.warm;
   ctx.fillText(headline, RIGHT, 19);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText(detail, RIGHT, 33);
   ctx.globalAlpha = 1;
@@ -633,7 +634,7 @@ function drawWords({ ctx, visuals, palette }: LogFrame): void {
 function drawLegend({ ctx, palette }: LogFrame): void {
   const word = (text: string, x: number) => {
     ctx.globalAlpha = 1;
-    ctx.font = SMALL_FONT;
+    ctx.font = readableFont(ctx, SMALL_FONT);
     ctx.textAlign = 'left';
     ctx.fillStyle = palette.mist;
     ctx.fillText(text, x + 10, LEGEND_Y + 3.3);

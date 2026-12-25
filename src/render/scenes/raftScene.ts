@@ -33,6 +33,7 @@ import {
   type RaftServerView,
   type RaftSnapshot,
 } from '../../sim/models/raft';
+import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
 export const RAFT_SCENE_WIDTH = 400;
@@ -297,11 +298,11 @@ function drawBallots({ ctx, visuals, palette }: RaftFrame, colors: readonly stri
 
   ctx.textAlign = 'center';
   ctx.fillStyle = palette.mist;
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.globalAlpha = 1;
   ctx.fillText('term', CENTER.x, CENTER.y - 12);
   ctx.fillStyle = palette.ink;
-  ctx.font = TERM_FONT;
+  ctx.font = readableFont(ctx, TERM_FONT);
   ctx.globalAlpha = clamp01(visuals.termShown);
   ctx.fillText(String(visuals.term), CENTER.x, CENTER.y + 14);
   ctx.globalAlpha = 1;
@@ -428,7 +429,7 @@ function drawServer(
     ctx.fill();
   }
   ctx.globalAlpha = lerp(0.5, 1, visual.life);
-  ctx.font = NAME_FONT;
+  ctx.font = readableFont(ctx, NAME_FONT);
   ctx.textAlign = 'center';
   ctx.fillStyle = role === 'leader' && visual.leading > 0.5 ? palette.base : palette.ink;
   ctx.fillText(serverName(id), at.x, at.y + 5);
@@ -453,7 +454,7 @@ function drawServer(
   // Labels sit on the outer side, where no link or message passes.
   const side = at.x < CENTER.x - 1 ? -1 : 1;
   ctx.textAlign = side < 0 ? 'right' : 'left';
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.globalAlpha = 1;
   ctx.fillStyle = up && role !== 'follower' ? palette.ink : palette.mist;
   ctx.fillText(roleLabel(server, current), at.x + side * LABEL_GAP, at.y - 2);
@@ -466,20 +467,20 @@ function drawServer(
 function drawWords({ ctx, visuals, palette }: RaftFrame): void {
   ctx.globalAlpha = 1;
   ctx.textAlign = 'left';
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.fillStyle = palette.ink;
   ctx.fillText('five servers', LEFT, 19);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText(`${MAJORITY} votes make a leader`, LEFT, 33);
 
   const [headline, detail] = visuals.statusText;
   ctx.globalAlpha = visuals.status;
   ctx.textAlign = 'right';
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.fillStyle = palette.warm;
   ctx.fillText(headline, RIGHT, 19);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText(detail, RIGHT, 33);
   ctx.globalAlpha = 1;
@@ -497,7 +498,7 @@ const LEGEND_TIMER_X = 324;
 function drawLegend({ ctx, palette }: RaftFrame): void {
   const word = (text: string, x: number) => {
     ctx.globalAlpha = 1;
-    ctx.font = SMALL_FONT;
+    ctx.font = readableFont(ctx, SMALL_FONT);
     ctx.textAlign = 'left';
     ctx.fillStyle = palette.mist;
     ctx.fillText(text, x + 10, LEGEND_Y + 3.3);

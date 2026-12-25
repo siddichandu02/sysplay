@@ -25,6 +25,7 @@ import {
   type ServerId,
   type ServerView,
 } from '../../sim/models/replicaSet';
+import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
 export const REPLICA_SCENE_WIDTH = 400;
@@ -388,7 +389,7 @@ function drawServers({ ctx, current, visuals, palette, animate }: ReplicaFrame):
     ctx.beginPath();
     ctx.arc(at.x, at.y, 7, 0, Math.PI * 2);
     ctx.fill();
-    ctx.font = NAME_FONT;
+    ctx.font = readableFont(ctx, NAME_FONT);
     ctx.textAlign = 'center';
     ctx.fillStyle = palette.ink;
     ctx.globalAlpha = lerp(0.5, 1, row.up);
@@ -396,14 +397,14 @@ function drawServers({ ctx, current, visuals, palette, animate }: ReplicaFrame):
     ctx.globalAlpha = 1;
     drawCrack(ctx, at, 1 - row.up, palette.dropped);
 
-    ctx.font = SMALL_FONT;
+    ctx.font = readableFont(ctx, SMALL_FONT);
     ctx.textAlign = 'left';
     ctx.fillStyle = server.up ? palette.mist : palette.dropped;
     ctx.fillText(captionOf(server, current), LOG.left, row.y - CAPTION_RISE);
   }
   const status = statusOf(current);
   if (!status) return;
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.textAlign = 'right';
   ctx.fillStyle = current.leaderless ? palette.dropped : palette.warm;
   ctx.fillText(status, RIGHT, ROWS[0] - CAPTION_RISE);
@@ -412,7 +413,7 @@ function drawServers({ ctx, current, visuals, palette, animate }: ReplicaFrame):
 /** The last reads, oldest on the left: who answered, and whether the answer was right. */
 function drawLane({ ctx, current, visuals, palette }: ReplicaFrame): void {
   const { y, left, pitch, size } = LANE;
-  ctx.font = LABEL_FONT;
+  ctx.font = readableFont(ctx, LABEL_FONT);
   ctx.textAlign = 'left';
   ctx.fillStyle = palette.ink;
   ctx.fillText('reads', 14, y + 4);
@@ -432,7 +433,7 @@ function drawLane({ ctx, current, visuals, palette }: ReplicaFrame): void {
     if (outcome !== 'fresh') ctx.setLineDash([2.5, 2]);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.font = SMALL_FONT;
+    ctx.font = readableFont(ctx, SMALL_FONT);
     ctx.textAlign = 'center';
     ctx.fillStyle = palette.ink;
     ctx.globalAlpha = pip.life;
@@ -441,7 +442,7 @@ function drawLane({ ctx, current, visuals, palette }: ReplicaFrame): void {
   ctx.globalAlpha = 1;
   if (current.results.length < READ_WINDOW) return;
   const failed = current.results.filter(({ outcome }) => outcome === 'failed').length;
-  ctx.font = LABEL_FONT;
+  ctx.font = readableFont(ctx, LABEL_FONT);
   ctx.textAlign = 'right';
   const wrong = failed > 0 || current.staleReads > 0;
   ctx.fillStyle = wrong ? palette.dropped : palette.request;

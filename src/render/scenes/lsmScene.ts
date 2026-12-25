@@ -24,6 +24,7 @@ import {
   type LookupView,
   type LsmSnapshot,
 } from '../../sim/models/lsmTree';
+import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
 export const LSM_SCENE_WIDTH = 400;
@@ -456,7 +457,7 @@ function statusOf({ outage, stalled, lastCrash }: LsmSnapshot): string {
 
 function drawCaptions({ ctx, current, visuals, palette }: LsmFrame): void {
   const captionY = MEMORY.top - CAPTION_RISE;
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.textAlign = 'left';
   ctx.fillText(`memory, ${current.memory.length} of ${MEMORY_KEYS} keys`, LEFT, captionY);
@@ -469,7 +470,7 @@ function drawCaptions({ ctx, current, visuals, palette }: LsmFrame): void {
 
   const status = statusOf(current);
   if (status) {
-    ctx.font = TITLE_FONT;
+    ctx.font = readableFont(ctx, TITLE_FONT);
     ctx.textAlign = 'right';
     ctx.fillStyle = current.outage ? palette.dropped : palette.warm;
     ctx.globalAlpha = current.outage ? 1 : visuals.stalled;
@@ -478,7 +479,7 @@ function drawCaptions({ ctx, current, visuals, palette }: LsmFrame): void {
   }
 
   // What each table told the lookup, beside it.
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.textAlign = 'left';
   const done = current.lookup?.steps.slice(0, Math.floor(current.lookup.stepsElapsed + 1e-9)) ?? [];
   for (const step of done) {
@@ -508,7 +509,7 @@ function drawLane(frame: LsmFrame): void {
   ctx.stroke();
   const { lookup } = visuals;
   ctx.globalAlpha = lookup?.opacity ?? 1;
-  ctx.font = LABEL_FONT;
+  ctx.font = readableFont(ctx, LABEL_FONT);
   ctx.textAlign = 'left';
   ctx.fillStyle = palette.ink;
   ctx.fillText(lookup ? `look up ${lookup.view.key}` : 'lookups', LEFT, y + 4);

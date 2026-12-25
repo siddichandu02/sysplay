@@ -35,6 +35,7 @@ import {
   type GroupSnapshot,
   type PaymentView,
 } from '../../sim/models/consumerGroup';
+import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
 export const GROUP_SCENE_WIDTH = 400;
@@ -301,7 +302,7 @@ function drawTapes(frame: GroupFrame, colors: readonly string[]): void {
     ctx.lineTo(LANES.right, y);
     ctx.stroke();
 
-    ctx.font = SMALL_FONT;
+    ctx.font = readableFont(ctx, SMALL_FONT);
     ctx.textAlign = 'center';
     ctx.globalAlpha = 1;
     ctx.fillStyle = palette.mist;
@@ -315,7 +316,7 @@ function drawTapes(frame: GroupFrame, colors: readonly string[]): void {
     const more = partition.length - partition.position - VIEW_AHEAD;
     if (more > 0) {
       ctx.globalAlpha = 1;
-      ctx.font = SMALL_FONT;
+      ctx.font = readableFont(ctx, SMALL_FONT);
       ctx.textAlign = 'right';
       ctx.fillStyle = palette.warm;
       ctx.fillText(`+${more}`, LANES.right, y + 3.3);
@@ -385,7 +386,7 @@ function paintCard(
     ctx.fillStyle = palette.dropped;
     ctx.fill();
     ctx.fillStyle = palette.base;
-    ctx.font = CARD_FONT;
+    ctx.font = readableFont(ctx, CARD_FONT);
     ctx.textAlign = 'center';
     ctx.fillText('2', x, y + 3);
   }
@@ -543,7 +544,7 @@ function drawConsumers(
       ring(radius + 4, member ? silence : 1);
     }
     ctx.globalAlpha = 1;
-    ctx.font = SMALL_FONT;
+    ctx.font = readableFont(ctx, SMALL_FONT);
     ctx.textAlign = 'center';
     ctx.fillStyle = state === 'up' ? palette.ink : palette.mist;
     const label =
@@ -556,10 +557,10 @@ function drawConsumers(
 /** Title, what the group is going through, and what the line of heads is. */
 function drawWords({ ctx, current, visuals, palette }: GroupFrame): void {
   ctx.textAlign = 'left';
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.fillStyle = palette.ink;
   ctx.fillText('payments', LEFT, 19);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   const rule = current.saveWhen === 'after' ? 'charge, then save' : 'save, then charge';
   ctx.fillText(rule, LEFT, 33);
@@ -569,10 +570,10 @@ function drawWords({ ctx, current, visuals, palette }: GroupFrame): void {
   const [headline, detail] = visuals.statusText;
   ctx.globalAlpha = visuals.status;
   ctx.textAlign = 'right';
-  ctx.font = TITLE_FONT;
+  ctx.font = readableFont(ctx, TITLE_FONT);
   ctx.fillStyle = palette.warm;
   ctx.fillText(headline, RIGHT, 19);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText(detail, RIGHT, 33);
   ctx.globalAlpha = 1;
@@ -590,7 +591,7 @@ const LEGEND_PIN_X = 293;
 function drawLegend({ ctx, palette }: GroupFrame): void {
   const word = (text: string, x: number) => {
     ctx.globalAlpha = 1;
-    ctx.font = SMALL_FONT;
+    ctx.font = readableFont(ctx, SMALL_FONT);
     ctx.textAlign = 'left';
     ctx.fillStyle = palette.mist;
     ctx.fillText(text, x + CARD.width, LEGEND_Y + 3.3);

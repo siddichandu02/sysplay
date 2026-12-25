@@ -6,6 +6,7 @@
  */
 import { useEffect, useRef, type RefObject } from 'react';
 import { createFixedStepLoop } from './fixedStepLoop';
+import { notePixelRatio } from './text';
 
 /** Highest pixel ratio we render at; beyond 2 the extra pixels aren't visible. */
 export const MAX_PIXEL_RATIO = 2;
@@ -64,6 +65,7 @@ export function useSimCanvas(
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      notePixelRatio(ctx, ratio);
     };
 
     const loop = createFixedStepLoop({

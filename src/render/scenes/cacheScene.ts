@@ -32,6 +32,7 @@ import {
   type CacheSnapshot,
   type EvictionPolicy,
 } from '../../sim/models/cache';
+import { readableFont } from '../text';
 
 /** Size of the design space the layout is drawn in. */
 export const CACHE_SCENE_WIDTH = 400;
@@ -250,12 +251,12 @@ function drawTray(frame: CacheFrame): void {
   ctx.stroke();
   ctx.globalAlpha = 1;
 
-  ctx.font = LABEL_FONT;
+  ctx.font = readableFont(ctx, LABEL_FONT);
   ctx.textAlign = 'left';
   ctx.fillStyle = palette.ink;
   ctx.fillText('cache', TRAY.x + 14, TRAY_TITLE_Y);
   ctx.textAlign = 'right';
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.warm;
   ctx.fillText(POLICY_LABELS[current.policy], TRAY.x + TRAY.width - 14, TRAY_TITLE_Y);
 
@@ -333,10 +334,10 @@ function drawChipBody(
   ctx.restore();
 
   ctx.textAlign = 'center';
-  ctx.font = KEY_FONT;
+  ctx.font = readableFont(ctx, KEY_FONT);
   ctx.fillStyle = scan ? palette.mist : palette.ink;
   ctx.fillText(keyLabel(key), at.x, at.y + 1 * scale);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   ctx.fillStyle = palette.mist;
   ctx.fillText(`${uses}x`, at.x, at.y + 11 * scale);
 }
@@ -519,12 +520,12 @@ function drawDatabase({ ctx, palette, visuals, animate }: CacheFrame): void {
 }
 
 function drawLabels({ ctx, palette, current }: CacheFrame): void {
-  ctx.font = LABEL_FONT;
+  ctx.font = readableFont(ctx, LABEL_FONT);
   ctx.textAlign = 'center';
   ctx.fillStyle = palette.mist;
   ctx.fillText('clients', CLIENT.x, CLIENT.y + NODE_RADIUS + 17);
   ctx.fillText('database', DATABASE.x, DATABASE.y + DATABASE_RADIUS + 17);
-  ctx.font = SMALL_FONT;
+  ctx.font = readableFont(ctx, SMALL_FONT);
   const busy = current.dbPerSecond / current.dbCapacity;
   ctx.fillStyle = busy > 0.85 ? palette.dropped : busy > 0.6 ? palette.warm : palette.mist;
   ctx.fillText(
@@ -539,7 +540,7 @@ function drawLabels({ ctx, palette, current }: CacheFrame): void {
 }
 
 function drawHitRateStrip({ ctx, hitRate, palette, scroll }: CacheFrame): void {
-  ctx.font = LABEL_FONT;
+  ctx.font = readableFont(ctx, LABEL_FONT);
   ctx.fillStyle = palette.ink;
   ctx.textAlign = 'left';
   ctx.fillText('hit rate', CHART.x, CHART.y - CHART_TITLE_GAP);
