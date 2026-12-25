@@ -95,7 +95,8 @@ The site deploys to GitHub Pages from `main`.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). What
+changed in each release is in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

@@ -25,6 +25,9 @@ npm run test:e2e
 
 `npm run format` fixes formatting.
 
+If the change is something a learner would notice (a new lesson, a fix, a new control), add a
+line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md).
+
 ## Code style
 
 - Every module starts with a short comment saying what it does and how it fits in.
@@ -193,4 +196,5 @@ StoryScene, Sandbox, challenges, recap, quiz })`. Keep story steps to two or thr
 - [ ] Sandbox name in `SANDBOXES` (`e2e/lesson.spec.ts`), lesson id in `LESSONS`
       (`e2e/a11y.spec.ts`)
 - [ ] Header comment on every new module, JSDoc on every export
+- [ ] A line under **Unreleased** in `CHANGELOG.md`
 - [ ] `npm run lint`, `typecheck`, `test`, `build` and `test:e2e` pass
