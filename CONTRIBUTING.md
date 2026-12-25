@@ -150,7 +150,8 @@ doesn't make the first page any heavier.
      run lives outside React; the render loop advances it.
    - Draw with `useSimCanvas` and a scene module under `src/render/scenes/`, built from the pieces
      in `src/render/` and colors from `usePalette`. Lay the scene out in a fixed design space
-     (400 x 310 for lessons) and let `fitScene` scale it.
+     (400 x 310 for lessons) and let `fitScene` scale it. Set fonts through `readableFont` so
+     captions stay legible at 360 px.
    - Every few frames, turn the snapshot into metrics and call `report(metrics)` (every 250 ms
      is plenty). Only call `setState` when a readout actually changed.
    - After a button changes the model while paused, refresh what the panel shows straight away
