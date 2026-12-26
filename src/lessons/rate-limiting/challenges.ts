@@ -154,7 +154,7 @@ export const smoothTheSpikes: Challenge<RateLimitMetrics> = {
     const share = m.spikyOffered > 0 ? m.spikyRejected / m.spikyOffered : 0;
     if (m.spikyOffered >= SPIKY_MIN_OFFERED && share > SPIKY_MAX_REJECTED_SHARE) {
       return failed(
-        `The limiter turned away ${Math.round(share * 100)}% of requests. The server is safe, but clients aren't happy. Change something and the clock starts over.`,
+        `The limiter turned away ${Math.round(share * 100)}% of requests. The server is safe, but clients aren’t happy. Change something and the clock starts over.`,
       );
     }
     const whole = Math.min(Math.floor(m.spikySeconds), SPIKY_HOLD_SECONDS);

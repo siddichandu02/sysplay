@@ -60,7 +60,7 @@ function LessonLoader({ lesson }: { lesson: LessonEntry }) {
         <LessonBody lesson={lesson} content={load.content} />
       ) : load.state === 'failed' ? (
         <p className="mt-16 max-w-[52ch] text-mist" role="alert">
-          This lesson didn't load. Check your connection and reload the page to try again.
+          This lesson didn’t load. Check your connection and reload the page to try again.
         </p>
       ) : (
         <div className="mt-14 grid gap-6" aria-busy="true" aria-label="Loading lesson">

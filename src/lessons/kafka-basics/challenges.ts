@@ -57,7 +57,7 @@ export const inOrder: Challenge<TopicMetrics> = {
     return {
       progress,
       done: false,
-      note: `${streak} in a row. Partitions don't wait for each other. What has to stay together?`,
+      note: `${streak} in a row. Partitions don’t wait for each other. What has to stay together?`,
     };
   },
 };

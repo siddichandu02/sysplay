@@ -22,7 +22,7 @@ export default defineLesson<QueueMetrics>({
       body: 'A queue smooths out bursts. It does not make anyone faster. If more comes in than goes out, all day long, the line keeps getting longer until something runs out of memory.',
     },
     {
-      title: "Little's law",
+      title: 'Little’s law',
       body: 'Count the messages in line, divide by how many are finished each second, and you have the wait. Twelve messages at six a second is two seconds. To promise a short wait, keep the line short or serve it faster.',
     },
     {
@@ -40,7 +40,7 @@ export default defineLesson<QueueMetrics>({
   recap: [
     'A queue lets producers and consumers work at different speeds, and soaks up bursts.',
     'It only helps if consumers are faster on average. Otherwise the line grows without end.',
-    "Little's law: the number in line divided by the rate it moves is the wait.",
+    'Little’s law: the number in line divided by the rate it moves is the wait.',
     'Give every queue a limit. An unlimited one just fails later, and loses more.',
     'Dropping keeps waits short and loses work. Blocking keeps the work and slows the producer.',
     'A line that stays long means too few consumers, not too small a queue.',
@@ -52,7 +52,7 @@ export default defineLesson<QueueMetrics>({
       choices: ['5 seconds', '12 seconds', '50 seconds'],
       answer: 1,
       explain:
-        "Little's law: 600 in line divided by 50 a second is 12 seconds. You can tell how late things are running from the length of the line and how fast it moves.",
+        'Little’s law: 600 in line divided by 50 a second is 12 seconds. You can tell how late things are running from the length of the line and how fast it moves.',
     },
     {
       prompt:

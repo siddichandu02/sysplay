@@ -8,5 +8,5 @@ export function describeCluster(up: readonly boolean[], traffic: number, droppin
   const running = up.filter(Boolean).length;
   if (running === 0) return 'Every server is down, so the load balancer drops all requests.';
   const spread = `${traffic} requests per second spread across ${running} of ${up.length} servers.`;
-  return dropping ? `${spread} They can't keep up and requests are being dropped.` : spread;
+  return dropping ? `${spread} They can’t keep up and requests are being dropped.` : spread;
 }

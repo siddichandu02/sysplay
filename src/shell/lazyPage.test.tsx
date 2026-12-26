@@ -30,7 +30,7 @@ describe('lazyPage', () => {
     await expect(preload()).resolves.toBeUndefined();
     render(<Page />);
     expect(
-      await screen.findByRole('heading', { name: "This page didn't load" }),
+      await screen.findByRole('heading', { name: 'This page didn’t load' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
   });
@@ -44,7 +44,7 @@ describe('lazyPage', () => {
     );
     render(<Page />);
     expect(
-      await screen.findByRole('heading', { name: "This page didn't load" }),
+      await screen.findByRole('heading', { name: 'This page didn’t load' }),
     ).toBeInTheDocument();
   });
 });

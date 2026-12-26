@@ -53,7 +53,7 @@ export const findYourOwnWrites: Challenge<ReplicaMetrics> = {
       return {
         progress: 1,
         done: true,
-        note: `${READ_WINDOW} reads, all fresh, and the leader didn't have to answer them alone.`,
+        note: `${READ_WINDOW} reads, all fresh, and the leader didn’t have to answer them alone.`,
       };
     }
     const progress = Math.min((right / READ_WINDOW) * (shared ? 0.95 : 0.6), 0.95);

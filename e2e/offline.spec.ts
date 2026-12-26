@@ -41,7 +41,7 @@ test('a page whose chunk is gone explains itself instead of going blank', async 
   await page.route('**/assets/KitPage-*.js', (route) => route.abort());
   await page.goto('./#/kit');
   await expect(
-    page.getByRole('heading', { level: 1, name: "This page didn't load" }),
+    page.getByRole('heading', { level: 1, name: 'This page didn’t load' }),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Reload' }).first()).toBeVisible();
   await expect(page.getByText('A new version of SysPlay is out')).toBeVisible();

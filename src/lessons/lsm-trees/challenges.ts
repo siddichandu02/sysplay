@@ -104,7 +104,7 @@ export const buryAKey: Challenge<LsmMetrics> = {
 export const nothingThere: Challenge<LsmMetrics> = {
   id: 'nothing-there',
   title: 'Nothing there',
-  goal: `With ${PILE_TABLES} or more tables on disk, look for a key that doesn't exist using at most ${MAX_MISS_READS} read.`,
+  goal: `With ${PILE_TABLES} or more tables on disk, look for a key that doesn’t exist using at most ${MAX_MISS_READS} read.`,
   check({ lookup, tables, target, bloomFilters }) {
     if (
       lookup?.target === 'missing' &&

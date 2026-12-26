@@ -42,7 +42,7 @@ export class PageBoundary extends Component<{ children: ReactNode }, PageBoundar
     if (!this.state.failed) return this.props.children;
     return (
       <main className="relative mx-auto max-w-6xl px-6 pt-10 pb-16 sm:pt-14">
-        <h1 className="text-headline font-semibold">This page didn't load</h1>
+        <h1 className="text-headline font-semibold">This page didn’t load</h1>
         <p className="mt-4 max-w-[52ch] text-body text-mist" role="alert">
           The site may have been updated since this tab was opened, or the connection dropped.
           Reload to try again; your progress is saved in this browser.
