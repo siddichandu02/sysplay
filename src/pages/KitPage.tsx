@@ -51,7 +51,7 @@ export function KitPage() {
   const [chaos, setChaos] = useState(false);
 
   return (
-    <main className="relative mx-auto max-w-5xl px-6 pt-10 pb-12 sm:pt-16">
+    <main className="relative mx-auto max-w-6xl px-6 pt-10 pb-12 sm:pt-16">
       <h1 className="text-headline font-semibold sm:text-display">Design kit</h1>
       <p className="mt-4 max-w-[56ch] text-body text-mist">
         The pieces every lesson is built from. Try them in both themes; everything here should feel

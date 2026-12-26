@@ -22,7 +22,7 @@ import { ProgressRing } from '../ui/ProgressRing';
 export function LessonsPage() {
   const { lessons } = tallyProgress(useProgressMap());
   return (
-    <main className="relative mx-auto max-w-5xl px-6 pt-10 pb-16 sm:pt-16">
+    <main className="relative mx-auto max-w-6xl px-6 pt-10 pb-16 sm:pt-16">
       <h1 className="text-headline font-semibold sm:text-display">Lessons</h1>
       <p className="mt-4 max-w-[56ch] text-body text-mist">
         Each lesson is a small system you can run, break and fix. Take them in order; later ones
