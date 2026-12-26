@@ -49,7 +49,7 @@ export default defineLesson<TicketMetrics>({
   ],
   quiz: [
     {
-      prompt: 'The network between two data centers works fine. What do you have to give up?',
+      prompt: 'The network between two data centres works fine. What do you have to give up?',
       choices: [
         'Consistency or availability, always one of them',
         'Neither of them',
@@ -61,7 +61,7 @@ export default defineLesson<TicketMetrics>({
     },
     {
       prompt:
-        'A shop lets you fill your shopping cart even while its data centers can’t reach each other. Why is that a sensible choice?',
+        'A shop lets you fill your shopping cart even while its data centres can’t reach each other. Why is that a sensible choice?',
       choices: [
         'Two versions of a cart can be merged by keeping what is in either of them',
         'A cart is never changed in two places',

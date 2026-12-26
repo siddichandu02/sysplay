@@ -141,7 +141,7 @@ export function KitPage() {
           </Card>
 
           <Card className="p-6 sm:p-7">
-            <h2 className="text-title font-semibold">Topic colors</h2>
+            <h2 className="text-title font-semibold">Topic colours</h2>
             <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 md:grid-cols-2">
               {ACCENTS.map((accent) => (
                 <li key={accent} className="flex items-center gap-2.5 text-sm">

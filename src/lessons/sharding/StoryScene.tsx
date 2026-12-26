@@ -78,7 +78,7 @@ const STEPS: readonly StepState[] = [
     places: [[3], [5], [11], []],
     caption: 'every key goes to the next server clockwise',
     label:
-      'The keys now sit on a ring with servers A, B and C. Each has the color of the next server clockwise. C has six keys, B only two.',
+      'The keys now sit on a ring with servers A, B and C. Each has the colour of the next server clockwise. C has six keys, B only two.',
   },
   {
     boxes: null,

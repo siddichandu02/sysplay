@@ -102,7 +102,7 @@ const STEPS: readonly StepState[] = [
     ],
     caption: 'no car, so cancel the hotel, then the flight',
     label:
-      'A staircase down to the car, which says no, and up again: first the hotel is canceled, then the flight.',
+      'A staircase down to the car, which says no, and up again: first the hotel is cancelled, then the flight.',
   },
   {
     bars: [null, null, bar(74, 34, 'no')],

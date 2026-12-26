@@ -53,7 +53,7 @@ export const makeRoom: Challenge<ShardMetrics> = {
         done: false,
         note:
           added === null
-            ? 'Add a server and watch how many keys change color.'
+            ? 'Add a server and watch how many keys change colour.'
             : `${added} keys had to move. Is there a rule that leaves most of them alone?`,
       };
     }

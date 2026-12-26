@@ -55,8 +55,8 @@ const PAGE_DETAILS: Readonly<Record<string, { detail: string; keywords: string[]
     keywords: ['canvas', 'board', 'sandbox', 'diagram'],
   },
   '/kit': {
-    detail: 'The colors, type and components SysPlay is made of',
-    keywords: ['design system', 'styles', 'components'],
+    detail: 'The colours, type and components SysPlay is made of',
+    keywords: ['design system', 'styles', 'components', 'colors', 'colours'],
   },
 };
 

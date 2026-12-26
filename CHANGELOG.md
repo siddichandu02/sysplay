@@ -16,6 +16,8 @@ All notable changes to SysPlay are written down here. The format follows
 - The lessons and design kit pages line up with the header and footer like every other page.
 - On tablets the home page puts the live demo under the headline instead of squeezing both into
   two narrow columns.
+- Spelling is British throughout (colour, cancelled, data centres), as in the rest of the
+  lessons; searching for "colors" still finds the design kit.
 
 ## [1.0.0] - 2026-12-25
 
