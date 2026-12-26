@@ -32,7 +32,7 @@ export default defineLesson<ReplicaMetrics>({
     },
     {
       title: 'When is it saved?',
-      body: 'The leader can say "saved" right away, or wait until a follower has the write too. Waiting makes every save slower. In return, a saved write is never in one place only.',
+      body: 'The leader can say “saved” right away, or wait until a follower has the write too. Waiting makes every save slower. In return, a saved write is never in one place only.',
     },
     {
       title: 'The leader goes down',
@@ -77,7 +77,7 @@ export default defineLesson<ReplicaMetrics>({
         'The last few writes may not have reached any follower. The new leader never saw them, so they are gone.',
     },
     {
-      prompt: 'Why not wait for every follower before saying "saved"?',
+      prompt: 'Why not wait for every follower before saying “saved”?',
       choices: [
         'It makes reads stale',
         'Followers would fall further behind',

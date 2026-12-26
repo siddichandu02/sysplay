@@ -31,7 +31,7 @@ export default defineLesson<LsmMetrics>({
     },
     {
       title: 'Know when not to look',
-      body: 'Each table can carry a Bloom filter, a tiny summary that answers "is this key in here?" with no or maybe. A no is always right, so the lookup skips that table without reading it.',
+      body: 'Each table can carry a Bloom filter, a tiny summary that answers “is this key in here?” with no or maybe. A no is always right, so the lookup skips that table without reading it.',
     },
   ],
   StoryScene,
@@ -40,7 +40,7 @@ export default defineLesson<LsmMetrics>({
   recap: [
     'An LSM tree turns scattered writes into long sorted ones: collect in memory, then flush a whole table.',
     'The log is what makes memory safe. After a crash it is read back in.',
-    'Tables never change. Updates are newer copies, and deletes are written as markers that say "gone".',
+    'Tables never change. Updates are newer copies, and deletes are written as markers that say “gone”.',
     'A lookup goes from newest to oldest, so every extra table can cost another read.',
     'Merging keeps the pile small and drops old copies, but writes the same values to disk again.',
     'Merge eagerly for quick reads, lazily for cheap writes. You choose where to pay.',
@@ -77,7 +77,7 @@ export default defineLesson<LsmMetrics>({
         'A lookup may have to check every table. Merging leaves fewer of them. Flushing more often would do the opposite and make more, smaller tables.',
     },
     {
-      prompt: 'A Bloom filter says "maybe" for a key. What does the lookup do?',
+      prompt: 'A Bloom filter says “maybe” for a key. What does the lookup do?',
       choices: [
         'Reads the table, and may find nothing',
         'Skips the table',

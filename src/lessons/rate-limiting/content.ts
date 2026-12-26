@@ -15,7 +15,7 @@ export default defineLesson<RateLimitMetrics>({
     },
     {
       title: 'Count per window',
-      body: 'The simplest limiter counts requests in each second. Under the limit, a request goes through; past it, the client gets a polite "too many requests" and tries later. When the second ends, the count starts over.',
+      body: 'The simplest limiter counts requests in each second. Under the limit, a request goes through; past it, the client gets a polite “too many requests” and tries later. When the second ends, the count starts over.',
     },
     {
       title: 'Trouble at the edge',
@@ -79,7 +79,7 @@ export default defineLesson<RateLimitMetrics>({
       ],
       answer: 1,
       explain:
-        'A "too many requests" answer means "not now". Retrying at once just adds to the pile; waiting and backing off lets the limit recover.',
+        'A “too many requests” answer means “not now”. Retrying at once just adds to the pile; waiting and backing off lets the limit recover.',
     },
   ],
 });
