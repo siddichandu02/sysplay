@@ -178,7 +178,9 @@ StoryScene, Sandbox, challenges, recap, quiz })`. Keep story steps to two or thr
 
 8. **Test it end to end.** Add the lesson id and the sandbox's `label` (its accessible name) to
    `SANDBOXES` in `e2e/lesson.spec.ts` for the keyboard checks, and the lesson id to `LESSONS` in
-   `e2e/a11y.spec.ts` so axe checks its page in both themes. Add an e2e
+   `e2e/a11y.spec.ts` so axe checks its page in both themes, and to `LESSONS` in
+   `e2e/story.spec.ts` so every story label is checked for size on a phone. Keep story labels at
+   10 px or more in the scene's own units; the scene shrinks on phones. Add an e2e
    test for anything the learner can break. Remember that e2e runs against `dist/`, so build
    first.
 
@@ -194,7 +196,7 @@ StoryScene, Sandbox, challenges, recap, quiz })`. Keep story steps to two or thr
 - [ ] `size` matches the number of challenges and questions
 - [ ] Challenge plays over several seeds in `challenges.test.ts`
 - [ ] Sandbox name in `SANDBOXES` (`e2e/lesson.spec.ts`), lesson id in `LESSONS`
-      (`e2e/a11y.spec.ts`)
+      (`e2e/a11y.spec.ts` and `e2e/story.spec.ts`)
 - [ ] Header comment on every new module, JSDoc on every export
 - [ ] A line under **Unreleased** in `CHANGELOG.md`
 - [ ] `npm run lint`, `typecheck`, `test`, `build` and `test:e2e` pass

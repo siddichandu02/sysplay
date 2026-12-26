@@ -650,3 +650,6 @@ always see the network.
   They also check that the page makes no requests to other hosts. `e2e/a11y.spec.ts` runs axe
   (WCAG 2.1 A/AA and best practices) on every page; each check retries for a few seconds, so a card
   that is still fading in does not count as low contrast, but a real problem stays and fails.
+  `e2e/story.spec.ts` steps through every lesson's story and fails if any SVG label draws smaller
+  than 8 css px, the same floor canvas scenes keep with `readableFont`; on the 360 px project the
+  scenes are scaled down to about 0.8, so this is where a too-small label shows up.
