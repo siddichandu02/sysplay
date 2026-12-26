@@ -70,10 +70,10 @@ function LessonCard({ lesson, index }: { lesson: LessonEntry; index: number }) {
     >
       <Link
         to={lessonPath(lesson.id)}
-        className="block rounded-card"
+        className="block h-full rounded-card"
         style={{ '--lesson-accent': accentVar(lesson.accent) } as CSSProperties}
       >
-        <Card tilt className="overflow-hidden p-7">
+        <Card tilt className="flex h-full flex-col overflow-hidden p-7">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -top-16 -right-16 -z-10 size-44 rounded-full opacity-25 blur-3xl transition-opacity duration-500 group-hover:opacity-45"
@@ -95,7 +95,8 @@ function LessonCard({ lesson, index }: { lesson: LessonEntry; index: number }) {
           </div>
           <h2 className="mt-6 text-title font-semibold">{lesson.title}</h2>
           <p className="mt-2 text-[0.9375rem] text-mist">{lesson.summary}</p>
-          <p className="mt-6 text-sm text-mist">About {lesson.minutes} minutes</p>
+          {/* Pinned to the bottom so cards side by side line up even when one summary runs longer. */}
+          <p className="mt-auto pt-6 text-sm text-mist">About {lesson.minutes} minutes</p>
         </Card>
       </Link>
     </motion.li>
