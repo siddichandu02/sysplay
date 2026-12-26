@@ -22,7 +22,7 @@ const FIRST_LESSON = LESSONS[0];
 /** The landing page shown at the root route. */
 export function HomePage() {
   return (
-    <main className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pt-10 pb-12 md:grid-cols-[1.1fr_1fr] md:pt-20">
+    <main className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pt-10 pb-12 lg:grid-cols-[1.1fr_1fr] lg:pt-20">
       <section>
         <h1 className="max-w-[14ch] text-5xl leading-[1.02] font-semibold text-balance sm:text-6xl lg:text-7xl">
           Learn system design by playing with it.

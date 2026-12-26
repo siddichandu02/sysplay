@@ -14,6 +14,8 @@ All notable changes to SysPlay are written down here. The format follows
   keys and Kafka events) grew a little, so they stay readable on a 360 px phone.
 - Lesson cards side by side are the same height, with their reading time on one line.
 - The lessons and design kit pages line up with the header and footer like every other page.
+- On tablets the home page puts the live demo under the headline instead of squeezing both into
+  two narrow columns.
 
 ## [1.0.0] - 2026-12-25
 
