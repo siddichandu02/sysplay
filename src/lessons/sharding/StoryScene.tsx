@@ -221,7 +221,7 @@ const ShardingScene: StoryScene = ({ step, reduceMotion }) => {
               strokeWidth={moved || viral ? 2.2 : 1.1}
               className="transition-[fill,stroke] duration-500"
             />
-            <text y={3.4} textAnchor="middle" className="fill-ink text-[9.5px] font-semibold">
+            <text y={3.4} textAnchor="middle" className="fill-ink text-[10px] font-semibold">
               {key}
             </text>
           </motion.g>

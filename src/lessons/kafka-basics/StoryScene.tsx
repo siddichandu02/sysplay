@@ -293,7 +293,7 @@ function Bar({ x, y, width, color, children }: BarProps) {
         stroke={color}
         strokeWidth={1.2}
       />
-      <text x={x} y={y + 3.4} textAnchor="middle" className="fill-ink text-[9.5px] font-semibold">
+      <text x={x} y={y + 3.4} textAnchor="middle" className="fill-ink text-[10px] font-semibold">
         {children}
       </text>
     </g>

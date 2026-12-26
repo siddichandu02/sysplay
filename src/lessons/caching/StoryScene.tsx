@@ -305,7 +305,7 @@ function Chip({ chip, at, reduceMotion }: { chip: StoryChip; at: Point; reduceMo
           {chip.key}
         </text>
         {chip.note && (
-          <text x={at.x} y={at.y + 11} textAnchor="middle" className="fill-mist text-[9px]">
+          <text x={at.x} y={at.y + 11} textAnchor="middle" className="fill-mist text-[10px]">
             {chip.note}
           </text>
         )}
@@ -378,7 +378,7 @@ function Chip({ chip, at, reduceMotion }: { chip: StoryChip; at: Point; reduceMo
           >
             {chip.incoming}
           </text>
-          <text x={at.x} y={at.y + 11} textAnchor="middle" className="fill-mist text-[9px]">
+          <text x={at.x} y={at.y + 11} textAnchor="middle" className="fill-mist text-[10px]">
             just now
           </text>
         </motion.g>

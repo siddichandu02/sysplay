@@ -212,7 +212,7 @@ const RaftScene: StoryScene = ({ step, reduceMotion }) => {
       {SERVERS.map((id) => (
         <Ballot key={id} id={id} choice={ballots[id] ?? null} transition={spring} />
       ))}
-      <text x={CENTER.x} y={CENTER.y - 6} textAnchor="middle" className="fill-mist text-[9px]">
+      <text x={CENTER.x} y={CENTER.y - 6} textAnchor="middle" className="fill-mist text-[10px]">
         term
       </text>
       <AnimatePresence initial={false}>

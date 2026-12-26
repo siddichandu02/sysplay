@@ -10,6 +10,8 @@ All notable changes to SysPlay are written down here. The format follows
 
 - The key under each lesson scene spaces itself by its words, so nothing crowds when the text
   grows on small phones.
+- The smallest labels in five story scenes (cache ages, rate limit windows, the Raft term, ring
+  keys and Kafka events) grew a little, so they stay readable on a 360 px phone.
 
 ## [1.0.0] - 2026-12-25
 

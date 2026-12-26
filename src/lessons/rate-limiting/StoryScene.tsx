@@ -342,10 +342,10 @@ function EdgeBurst({ reduceMotion }: { reduceMotion: boolean }) {
         animate={{ width: 80, opacity: 0.2 }}
         transition={{ ...motionFor('soft', reduceMotion), delay: reduceMotion ? 0 : 1 }}
       />
-      <text x={edge - 30} y={y + 26} textAnchor="middle" className="fill-mist text-[9px]">
+      <text x={edge - 30} y={y + 26} textAnchor="middle" className="fill-mist text-[10px]">
         window 1
       </text>
-      <text x={edge + 30} y={y + 26} textAnchor="middle" className="fill-mist text-[9px]">
+      <text x={edge + 30} y={y + 26} textAnchor="middle" className="fill-mist text-[10px]">
         window 2
       </text>
       <motion.text
