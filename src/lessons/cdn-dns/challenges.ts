@@ -53,7 +53,7 @@ export const backOnline: Challenge<EdgeMetrics> = {
         return {
           progress: 1,
           done: true,
-          note: `Visitors were on another edge after ${seconds(tookMs)}. The price: a DNS lookup that often, all the time.`,
+          note: `Visitors were on another edge after ${seconds(tookMs)}. The price: every city asks DNS again just as often, even when nothing is broken.`,
         };
       }
       return status(
