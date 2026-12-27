@@ -20,6 +20,8 @@ All notable changes to SysPlay are written down here. The format follows
   lessons; searching for "colors" still finds the design kit.
 - Screen reader updates in the LSM and Kafka sandboxes agree with their numbers ("1 value is
   lost", "one of them has no partition") and no longer run two sentences together.
+- Every count in the lessons, scenes and search reads right for one ("1 time", "1 visitor"),
+  and the Raft, Kafka, CAP, saga and CDN texts are a little clearer.
 
 ## [1.0.0] - 2026-12-25
 

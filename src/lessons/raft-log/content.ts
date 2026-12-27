@@ -69,7 +69,7 @@ export default defineLesson<LogMetrics>({
       ],
       answer: 2,
       explain:
-        'Two of five are no majority. The write sits in the log of the old leader, and may be thrown away when the network is back.',
+        'Two of five is not a majority. The write sits in the log of the old leader, and may be thrown away when the network is back.',
     },
     {
       prompt:

@@ -8,6 +8,7 @@
  */
 import { MAJORITY } from '../../sim/models/raft';
 import { STALL_MS, type LogSnapshot } from '../../sim/models/raftLog';
+import { plural } from '../../ui/words';
 import type { Challenge } from '../types';
 
 /** What the sandbox reports a few times a second. */
@@ -61,13 +62,16 @@ export const talkingToItself: Challenge<LogMetrics> = {
     if (stranded > 0 && away > 0) {
       const progress = 0.15 + (0.55 * Math.min(stranded, DROPPED)) / DROPPED;
       if (formerLeader === null) {
-        return status(progress * 0.8, `${stranded} writes wait. The others need their own leader.`);
+        return status(
+          progress * 0.8,
+          `${plural(stranded, 'write')} waiting. The others need their own leader.`,
+        );
       }
       return status(
         progress,
         stranded >= DROPPED
           ? `${stranded} writes it can’t confirm. Reconnect the network.`
-          : `Two leaders now. The old one has ${stranded} writes it can’t confirm.`,
+          : `Two leaders now. The old one has ${plural(stranded, 'write')} it can’t confirm.`,
       );
     }
     if (cut)

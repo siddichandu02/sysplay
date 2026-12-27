@@ -32,7 +32,9 @@ export function describeRaft(snapshot: RaftSnapshot): string {
     const names = missing.map(({ id, state }) => {
       return `${serverName(id)} is ${state === 'down' ? 'down' : 'frozen'}`;
     });
-    parts.push(`${running} of ${RAFT_SERVERS} servers are running: ${names.join(', ')}.`);
+    parts.push(
+      `${running} of ${RAFT_SERVERS} servers ${running === 1 ? 'is' : 'are'} running: ${names.join(', ')}.`,
+    );
   }
   return parts.join(' ');
 }

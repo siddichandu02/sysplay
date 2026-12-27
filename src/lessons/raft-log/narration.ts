@@ -29,7 +29,8 @@ export function describeLog(snapshot: LogSnapshot): string {
     );
   }
   if (cut) {
-    parts.push(`The network is cut. ${names(servers.filter(({ cutOff }) => cutOff))} are alone.`);
+    const alone = servers.filter(({ cutOff }) => cutOff);
+    parts.push(`The network is cut. ${names(alone)} ${alone.length === 1 ? 'is' : 'are'} alone.`);
   }
   const down = servers.filter(({ up }) => !up);
   if (down.length > 0) parts.push(`Crashed: ${names(down)}.`);
