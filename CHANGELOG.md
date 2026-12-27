@@ -22,6 +22,8 @@ All notable changes to SysPlay are written down here. The format follows
   lost", "one of them has no partition") and no longer run two sentences together.
 - Every count in the lessons, scenes and search reads right for one ("1 time", "1 visitor"),
   and the Raft, Kafka, CAP, saga and CDN texts are a little clearer.
+- With reduced motion on, loading placeholders stay still and the end of a cable being pulled on
+  the design board fades in instead of springing.
 
 ## [1.0.0] - 2026-12-25
 

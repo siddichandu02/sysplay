@@ -19,8 +19,8 @@ export function PagePlaceholder() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1, transition: { delay: PLACEHOLDER_DELAY_S } }}
     >
-      <div className="h-12 w-2/3 max-w-md animate-pulse rounded-card bg-surface" />
-      <div className="h-80 animate-pulse rounded-panel border border-line bg-surface" />
+      <div className="h-12 w-2/3 max-w-md motion-safe:animate-pulse rounded-card bg-surface" />
+      <div className="h-80 motion-safe:animate-pulse rounded-panel border border-line bg-surface" />
     </motion.div>
   );
 }

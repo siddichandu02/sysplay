@@ -64,8 +64,8 @@ function LessonLoader({ lesson }: { lesson: LessonEntry }) {
         </p>
       ) : (
         <div className="mt-14 grid gap-6" aria-busy="true" aria-label="Loading lesson">
-          <div className="h-80 animate-pulse rounded-panel border border-line bg-surface" />
-          <div className="h-96 animate-pulse rounded-panel border border-line bg-surface" />
+          <div className="h-80 motion-safe:animate-pulse rounded-panel border border-line bg-surface" />
+          <div className="h-96 motion-safe:animate-pulse rounded-panel border border-line bg-surface" />
         </div>
       )}
     </main>
