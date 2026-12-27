@@ -18,6 +18,8 @@ All notable changes to SysPlay are written down here. The format follows
   two narrow columns.
 - Spelling is British throughout (colour, cancelled, data centres), as in the rest of the
   lessons; searching for "colors" still finds the design kit.
+- Screen reader updates in the LSM and Kafka sandboxes agree with their numbers ("1 value is
+  lost", "one of them has no partition") and no longer run two sentences together.
 
 ## [1.0.0] - 2026-12-25
 

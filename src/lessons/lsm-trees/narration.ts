@@ -11,7 +11,7 @@ export function describeLsm(snapshot: LsmSnapshot): string {
   if (outage) {
     const lost = lastCrash?.lost ?? 0;
     if (lost > 0)
-      return `The server crashed. ${plural(lost, 'value')} in memory had no log and are lost.`;
+      return `The server crashed with no log, so ${plural(lost, 'value')} held only in memory ${lost === 1 ? 'is' : 'are'} lost.`;
     return 'The server crashed. It reads its log to get the values in memory back.';
   }
   // No running count of memory here: it would be read out again for every write.

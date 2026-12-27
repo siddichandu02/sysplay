@@ -126,7 +126,7 @@ describe('kafka delivery tracker and narration', () => {
 
   it('tells a crash from a freeze, and counts the harm', () => {
     const group = createConsumerGroup();
-    expect(describeGroup(group.snapshot())).toMatch(/3 consumers.*charged once so far/);
+    expect(describeGroup(group.snapshot())).toMatch(/3 consumers.*charged exactly once/);
     group.freeze();
     while (group.snapshot().phase !== 'silent') group.tick();
     group.tick();

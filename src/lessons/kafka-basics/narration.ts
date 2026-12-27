@@ -22,10 +22,10 @@ export function describeTopic(snapshot: TopicSnapshot): string {
       ? `${partitions.length} partitions. All messages of an order go to the same one.`
       : `${partitions.length} partitions. Messages go to any of them.`,
     idle > 0
-      ? `The shipping team has ${readers}, and ${idle} of them have no partition to read.`
+      ? `The shipping team has ${readers}, and ${idle === 1 ? 'one of them has' : `${idle} of them have`} no partition to read.`
       : `The shipping team has ${readers}.`,
     waiting > FALLING_BEHIND
-      ? `It is falling behind, ${waiting} are waiting.`
+      ? `It is falling behind: ${waiting} messages are waiting.`
       : 'It is keeping up.',
   ];
   if (lastMixUp && streak < MIX_UP_WINDOW) {
