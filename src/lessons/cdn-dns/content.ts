@@ -41,7 +41,7 @@ export default defineLesson<EdgeMetrics>({
     'Latency is mostly distance. Moving data closer to people beats making the server faster.',
     'A CDN keeps copies on edge servers near the visitors. A miss costs the whole trip to the origin.',
     'A longer time to live means more hits and a calmer origin, and older content after an update.',
-    'A purge drops copies right away, so long lived copies and quick updates go together.',
+    'A purge drops copies right away, so long-lived copies and quick updates go together.',
     'DNS sends each visitor to a nearby edge that works. Its answers are cached for their own time to live.',
     'A short DNS TTL moves visitors away from a broken edge quickly, at the price of many more lookups.',
     'Request coalescing turns a crowd of misses for one file into a single trip to the origin.',

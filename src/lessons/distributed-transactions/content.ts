@@ -27,7 +27,7 @@ export default defineLesson<TripMetrics>({
     },
     {
       title: 'No way forward, so go back',
-      body: 'This time there is no car. The hotel and the flight are booked already, and there is no rewind. The desk cancels them, one after the other, the latest one first. Until that is done, anybody can see a half booked trip.',
+      body: 'This time there is no car. The hotel and the flight are booked already, and there is no rewind. The desk cancels them, one after the other, the latest one first. Until that is done, anybody can see a half-booked trip.',
     },
     {
       title: 'The risky step first',
@@ -39,7 +39,7 @@ export default defineLesson<TripMetrics>({
   challenges: [nobodyWaits, allOrNothing, nothingToUndo],
   recap: [
     'A change that spans several services needs a plan for the case that only some of them succeed.',
-    'Two-phase commit asks first and decides then. Nobody ever sees a half done change.',
+    'Two-phase commit asks first and decides then. Nobody ever sees a half-done change.',
     'After a yes, a service has to hold its place until it hears the decision. If the coordinator is gone, it is stuck.',
     'A saga is a chain of small local transactions. It holds no locks between them.',
     'When a step fails, a saga runs compensations: new actions that make up for the earlier ones, in reverse order.',
@@ -69,7 +69,7 @@ export default defineLesson<TripMetrics>({
       ],
       answer: 1,
       explain:
-        'The earlier step was real and others could see it. Canceling a booking or sending a refund is another real step, and it can take time or even fail and need a retry.',
+        'The earlier step was real and others could see it. Cancelling a booking or sending a refund is another real step, and it can take time or even fail and need a retry.',
     },
     {
       prompt:

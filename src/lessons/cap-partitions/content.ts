@@ -27,7 +27,7 @@ export default defineLesson<TicketMetrics>({
     },
     {
       title: 'The bill comes later',
-      body: 'The line is back and the plans are compared. Most sales are simply copied over. But one seat has two owners. Whoever was first keeps it, and somebody has to apologize to the other one.',
+      body: 'The line is back and the plans are compared. Most sales are simply copied over. But one seat has two owners. Whoever was first keeps it, and somebody has to apologise to the other one.',
     },
     {
       title: 'Agree before it breaks',
