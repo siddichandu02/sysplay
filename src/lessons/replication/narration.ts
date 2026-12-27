@@ -3,8 +3,7 @@
  * to screen readers as things change.
  */
 import { SERVER_NAMES, type ReplicaSnapshot } from '../../sim/models/replicaSet';
-
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+import { plural } from '../../ui/words';
 
 /** Two or three sentences: who leads, what is wrong, and how reads are doing. */
 export function describeReplicas(snapshot: ReplicaSnapshot): string {

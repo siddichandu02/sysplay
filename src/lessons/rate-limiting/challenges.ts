@@ -13,6 +13,7 @@
  */
 import type { LimiterAlgorithm } from '../../sim/models/rateLimiter';
 import type { Challenge, ChallengeStatus } from '../types';
+import { plural } from '../../ui/words';
 
 /** What the sandbox reports a few times a second. */
 export interface RateLimitMetrics {
@@ -60,7 +61,6 @@ export const SPIKY_MAX_REJECTED_SHARE = 0.2;
 const SPIKY_MIN_OFFERED = 10;
 
 const waiting = (note: string): ChallengeStatus => ({ progress: 0, done: false, note });
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 const failed = (note: string): ChallengeStatus => ({ progress: 0, done: false, note });
 const setLimit = `Set the limit to ${CHALLENGE_LIMIT} a second first.`;
 

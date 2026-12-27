@@ -3,8 +3,7 @@
  * screen readers as things change.
  */
 import type { TableSnapshot } from '../../sim/models/indexedTable';
-
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+import { plural } from '../../ui/words';
 
 /** Two or three sentences: the table, its index, and how the latest race went. */
 export function describeIndex(snapshot: TableSnapshot): string {

@@ -3,8 +3,7 @@
  * politely to screen readers as things change.
  */
 import type { GroupSnapshot } from '../../sim/models/consumerGroup';
-
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+import { plural } from '../../ui/words';
 
 /** A few short sentences: who is reading, what is going on, and what went wrong so far. */
 export function describeGroup(snapshot: GroupSnapshot): string {

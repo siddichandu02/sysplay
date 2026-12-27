@@ -40,6 +40,7 @@ import {
   type ShardSnapshot,
 } from '../../sim/models/shardRing';
 import { readableFont } from '../text';
+import { plural } from '../../ui/words';
 
 /** Size of the design space the layout is drawn in. */
 export const SHARD_SCENE_WIDTH = 400;
@@ -477,7 +478,7 @@ function drawRows(
     ctx.textAlign = 'left';
     ctx.fillStyle = palette.mist;
     const keys = server?.keys ?? 0;
-    const held = `${keys} key${keys === 1 ? '' : 's'}`;
+    const held = plural(keys, 'key');
     const label = server?.active === false ? 'moving out' : held;
     ctx.fillText(label, left, row.y - 4);
     if (row.hot > 0.02) {

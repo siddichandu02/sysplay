@@ -9,6 +9,7 @@
  */
 import type { TopicSnapshot } from '../../sim/models/kafkaTopic';
 import type { Challenge } from '../types';
+import { plural } from '../../ui/words';
 
 /** What the sandbox reports a few times a second. */
 export interface TopicMetrics extends Pick<
@@ -31,8 +32,6 @@ export const RUSH_HOLD_MS = 20_000;
 /** The third one is won once the second team is this close to the end of a topic this long. */
 export const REPORTS_WAITING = 5;
 export const REPORTS_TOTAL = 40;
-
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 /** Keep what belongs together in one partition. */
 export const inOrder: Challenge<TopicMetrics> = {

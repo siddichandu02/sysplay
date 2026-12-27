@@ -10,6 +10,7 @@
  */
 import type { LookupTarget } from '../../sim/models/lsmTree';
 import type { Challenge } from '../types';
+import { plural } from '../../ui/words';
 
 /** What the sandbox reports a few times a second. */
 export interface LsmMetrics {
@@ -37,8 +38,6 @@ export const DEEP_READS = 9;
 /** For the third: how many tables there have to be, and the reads allowed. */
 export const PILE_TABLES = 6;
 export const MAX_MISS_READS = 1;
-
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 /** Find out what the log is for by doing without it. */
 export const makeACrashHurt: Challenge<LsmMetrics> = {

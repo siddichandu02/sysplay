@@ -8,6 +8,7 @@ import {
   orderNumber,
   type TopicSnapshot,
 } from '../../sim/models/kafkaTopic';
+import { plural } from '../../ui/words';
 
 /** More messages waiting than this counts as falling behind. */
 const FALLING_BEHIND = 25;
@@ -15,7 +16,7 @@ const FALLING_BEHIND = 25;
 /** A few short sentences: where messages go, who reads them, and what goes wrong. */
 export function describeTopic(snapshot: TopicSnapshot): string {
   const { routing, partitions, consumers, idle, waiting, lastMixUp, streak, reports } = snapshot;
-  const readers = `${consumers.length} consumer${consumers.length === 1 ? '' : 's'}`;
+  const readers = plural(consumers.length, 'consumer');
   const parts = [
     routing === 'key'
       ? `${partitions.length} partitions. All messages of an order go to the same one.`

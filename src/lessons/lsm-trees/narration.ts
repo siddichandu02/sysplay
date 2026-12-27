@@ -3,8 +3,7 @@
  * readers as things change.
  */
 import type { LsmSnapshot } from '../../sim/models/lsmTree';
-
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+import { plural } from '../../ui/words';
 
 /** Two or three sentences: what the store is busy with, and how the latest lookup went. */
 export function describeLsm(snapshot: LsmSnapshot): string {

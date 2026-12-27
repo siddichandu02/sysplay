@@ -34,6 +34,7 @@ import { Button } from '../../ui/Button';
 import { ChoiceGroup, type Choice } from '../../ui/ChoiceGroup';
 import { Slider } from '../../ui/Slider';
 import { StatTile } from '../../ui/StatTile';
+import { plural } from '../../ui/words';
 import { SandboxFrame } from '../SandboxFrame';
 import type { SandboxProps } from '../types';
 import type { TopicMetrics } from './challenges';
@@ -173,7 +174,7 @@ export default function KafkaSandbox({ report }: SandboxProps<TopicMetrics>) {
               run.model.setConsumers(consumers);
               change({ consumers });
             }}
-            format={(value) => `${value} consumer${value === 1 ? '' : 's'}`}
+            format={(value) => plural(value, 'consumer')}
             accent="messaging"
           />
           <div className="grid gap-2.5">

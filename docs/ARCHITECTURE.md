@@ -44,6 +44,8 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 - **Toasts** (`toast.ts`) are also a plain store: anything can call `showToast`, and the one
   `<Toaster />` in `App.tsx` renders them. `newVersion.ts` uses this to offer a reload when a
   stale lazy chunk fails to load after a deploy.
+- **Words**: `words.ts` has `plural(count, noun)` ("1 read", "3 reads") for the text that
+  challenges, narration and scenes build from live numbers. Use it instead of a local copy.
 - **Components**: `Button`, `Card`, `Slider`, `Toggle`, `ChoiceGroup`, `Tooltip`, `ThemeToggle`,
   `StatTile`, `Dialog` (focus trap, Escape, focus back on close), `ShortcutHint`, and the smaller
   motion pieces: `NumberTicker` (numbers that count to their new value), `ProgressRing`, `Burst`

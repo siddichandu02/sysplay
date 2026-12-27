@@ -12,6 +12,7 @@
  */
 import type { QueuePolicy } from '../../sim/models/workQueue';
 import type { Challenge, ChallengeStatus } from '../types';
+import { plural } from '../../ui/words';
 
 /** What the sandbox reports a few times a second. */
 export interface QueueMetrics {
@@ -56,7 +57,6 @@ export const LOSSLESS_HOLD_SECONDS = 15;
 
 /** No progress yet, or progress lost: the note says what to do about it. */
 const notYet = (note: string): ChallengeStatus => ({ progress: 0, done: false, note });
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 /** What to do before an overload run can count, or null when it is under way. */
 function overloadSetup(m: QueueMetrics): string | null {

@@ -40,6 +40,7 @@ import type { SandboxProps } from '../types';
 import type { ShardMetrics } from './challenges';
 import { describeShards } from './narration';
 import { createShardTracker } from './tracker';
+import { plural } from '../../ui/words';
 
 const PLACEMENT_CHOICES: readonly Choice<Placement>[] = [
   {
@@ -66,8 +67,6 @@ const DEFAULT_SETTINGS: Settings = {
   hot: DEFAULT_SHARD_CONFIG.hot,
   hotCopies: DEFAULT_SHARD_CONFIG.hotCopies,
 };
-
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 /** The sharding lesson's sandbox. */
 export default function ShardingSandbox({ report }: SandboxProps<ShardMetrics>) {

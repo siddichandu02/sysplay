@@ -4,6 +4,7 @@
  */
 import { isHeldBack } from '../../render/scenes/queueScene';
 import type { QueuePolicy, QueueSnapshot } from '../../sim/models/workQueue';
+import { plural } from '../../ui/words';
 import type { QueueReport } from './tracker';
 
 /** What the queue does with too much work, as the end of a sentence. */
@@ -16,7 +17,7 @@ const POLICY_PHRASES: Record<QueuePolicy, string> = {
 /** Two or three sentences: the setup, how the line is doing, and what it is costing. */
 export function describeQueue(snapshot: QueueSnapshot, report: QueueReport): string {
   const { traffic, consumers, drainRate, policy, restartInMs } = snapshot;
-  const pool = `${consumers} consumer${consumers === 1 ? '' : 's'}`;
+  const pool = plural(consumers, 'consumer');
   const setup = `A producer sends ${traffic} messages a second; ${pool} can finish ${drainRate} a second. The queue ${POLICY_PHRASES[policy]}.`;
   if (restartInMs > 0) {
     return `${setup} The queue ran out of memory, lost everything in line and is restarting.`;

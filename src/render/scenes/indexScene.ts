@@ -35,6 +35,7 @@ import {
   type TableSnapshot,
 } from '../../sim/models/indexedTable';
 import { readableFont } from '../text';
+import { plural } from '../../ui/words';
 
 /** Size of the design space the layout is drawn in. */
 export const INDEX_SCENE_WIDTH = 400;
@@ -595,8 +596,6 @@ function drawTitle({ ctx, current, palette }: IndexFrame): void {
   ctx.fillStyle = current.insert ? palette.balancer : palette.ink;
   ctx.fillText(indexTitle(current), RIGHT, TITLE_Y);
 }
-
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 function drawCaptions({ ctx, current, palette }: IndexFrame): void {
   ctx.font = readableFont(ctx, SMALL_FONT);

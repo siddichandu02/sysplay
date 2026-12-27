@@ -12,6 +12,7 @@
  */
 import type { EvictionPolicy } from '../../sim/models/cache';
 import type { Challenge, ChallengeStatus } from '../types';
+import { plural } from '../../ui/words';
 
 /** What the sandbox reports a few times a second. */
 export interface CachingMetrics {
@@ -70,7 +71,6 @@ const STAMPEDE_WARM_HIT_RATE = 0.6;
 const STAMPEDE_HOLD_SECONDS = 8;
 
 const waiting = (note: string): ChallengeStatus => ({ progress: 0, done: false, note });
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 /** Keep the hot keys while a batch job reads a run of keys nobody will ask for again. */
 export const surviveAScan: Challenge<CachingMetrics> = {

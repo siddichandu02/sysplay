@@ -25,6 +25,7 @@ import {
   type LsmSnapshot,
 } from '../../sim/models/lsmTree';
 import { readableFont } from '../text';
+import { plural } from '../../ui/words';
 
 /** Size of the design space the layout is drawn in. */
 export const LSM_SCENE_WIDTH = 400;
@@ -493,8 +494,6 @@ function drawCaptions({ ctx, current, visuals, palette }: LsmFrame): void {
   }
   ctx.globalAlpha = 1;
 }
-
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 /** One pip for each table the lookup came to: filled if it was read, hollow if skipped. */
 function drawLane(frame: LsmFrame): void {

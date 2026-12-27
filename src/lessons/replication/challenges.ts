@@ -13,6 +13,7 @@ import {
   type WaitFor,
 } from '../../sim/models/replicaSet';
 import type { Challenge } from '../types';
+import { plural } from '../../ui/words';
 
 /** What the sandbox reports a few times a second. */
 export interface ReplicaMetrics {
@@ -38,8 +39,6 @@ export const FOLLOWER_READS = 4;
 export const ON_THEIR_WAY = 3;
 /** Saves in a row the third one asks for. */
 export const SAFE_SAVES = 10;
-
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 /** Share out the reads without showing anyone old data. */
 export const findYourOwnWrites: Challenge<ReplicaMetrics> = {
