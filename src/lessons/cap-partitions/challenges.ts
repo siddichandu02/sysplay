@@ -7,6 +7,7 @@
  * model, with the right idea and with the tempting wrong ones.
  */
 import type { TicketSnapshot } from '../../sim/models/ticketOffices';
+import { plural } from '../../ui/words';
 import type { Challenge, ChallengeStatus } from '../types';
 
 /** What the sandbox reports a few times a second. */
@@ -26,9 +27,6 @@ const status = (progress: number, note: string): ChallengeStatus => ({
   note,
 });
 
-const customers = (count: number) => `${count} ${count === 1 ? 'customer' : 'customers'}`;
-const seats = (count: number) => `${count} ${count === 1 ? 'seat' : 'seats'}`;
-
 /** Availability: everybody gets an answer, and some of the answers are wrong. */
 export const neverSayNo: Challenge<TicketMetrics> = {
   id: 'never-say-no',
@@ -46,12 +44,12 @@ export const neverSayNo: Challenge<TicketMetrics> = {
         done: true,
         note:
           twice > 0
-            ? `Nobody heard a no. The price: ${seats(twice)} sold twice, with an apology for each.`
+            ? `Nobody heard a no. The price: ${plural(twice, 'seat')} sold twice, with an apology for each.`
             : 'Nobody heard a no. And you were lucky, no seat was sold twice.',
       };
     }
     if (refused > 0) {
-      return status(0, `${customers(refused)} sent home. Reconnect and try another rule.`);
+      return status(0, `${plural(refused, 'customer')} sent home. Reconnect and try another rule.`);
     }
     if (enough) return status(0.9, 'Everybody got a ticket. Now reconnect.');
     return status((0.85 * soldAlone) / SOLD_TO_ALL, `${soldAlone} of ${SOLD_TO_ALL} sold.`);
@@ -72,7 +70,7 @@ export const openAndRight: Challenge<TicketMetrics> = {
       return status(
         0,
         phase === 'cut'
-          ? `${seats(twice)} sold twice. Reconnect and try another rule.`
+          ? `${plural(twice, 'seat')} sold twice. Reconnect and try another rule.`
           : 'Some seats were sold twice. Cut the line again when you’re ready.',
       );
     }
@@ -80,7 +78,7 @@ export const openAndRight: Challenge<TicketMetrics> = {
       return {
         progress: 1,
         done: true,
-        note: `${soldAlone} sold, none twice. The price: ${customers(refused)} sent home.`,
+        note: `${soldAlone} sold, none twice. The price: ${plural(refused, 'customer')} sent home.`,
       };
     }
     if (phase !== 'cut') return status(0, 'Cut the line when you’re ready to try again.');
@@ -109,7 +107,7 @@ export const sitItOut: Challenge<TicketMetrics> = {
     if (phase === 'cut') {
       if (ready) return status(0.9, 'Long enough. Reconnect before their patience is over!');
       const part = Math.min(lengthMs / SIT_OUT_MS, asked / SIT_OUT_CUSTOMERS, 1);
-      return status(0.8 * part, `${customers(asked)} waiting. Hold on.`);
+      return status(0.8 * part, `${plural(asked, 'customer')} waiting. Hold on.`);
     }
     if (!ready) return status(0, 'That was too short. Cut the line again.');
     return {

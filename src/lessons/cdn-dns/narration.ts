@@ -3,6 +3,7 @@
  * readers as things change. Based on steady numbers, not on single messages.
  */
 import { CITY_NAMES, type EdgeSnapshot } from '../../sim/models/edgeNetwork';
+import { plural } from '../../ui/words';
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 
@@ -30,7 +31,9 @@ export function describeNetwork(snapshot: EdgeSnapshot): string {
     );
   }
   if (launching && launch) {
-    parts.push(`A new file is out. The origin was asked for it ${launch.originRequests} times.`);
+    parts.push(
+      `A new file is out. The origin was asked for it ${plural(launch.originRequests, 'time')}.`,
+    );
   }
   return parts.join(' ');
 }

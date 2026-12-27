@@ -31,6 +31,7 @@ import { ChoiceGroup, type Choice } from '../../ui/ChoiceGroup';
 import { Slider } from '../../ui/Slider';
 import { StatTile } from '../../ui/StatTile';
 import { Toggle } from '../../ui/Toggle';
+import { plural } from '../../ui/words';
 import { SandboxFrame } from '../SandboxFrame';
 import type { SandboxProps } from '../types';
 import type { QueueMetrics } from './challenges';
@@ -212,9 +213,7 @@ export default function QueuesSandbox({ report }: SandboxProps<QueueMetrics>) {
               run.model.setCapacity(capacity);
               change({ capacity });
             }}
-            format={(value) =>
-              unlimited ? 'No limit' : `${value} ${value === 1 ? 'message' : 'messages'}`
-            }
+            format={(value) => (unlimited ? 'No limit' : plural(value, 'message'))}
             accent="messaging"
           />
         </div>

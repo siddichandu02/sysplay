@@ -30,6 +30,7 @@ import { ChoiceGroup, type Choice } from '../../ui/ChoiceGroup';
 import { Slider } from '../../ui/Slider';
 import { StatTile } from '../../ui/StatTile';
 import { Toggle } from '../../ui/Toggle';
+import { plural } from '../../ui/words';
 import { SandboxFrame } from '../SandboxFrame';
 import type { SandboxProps } from '../types';
 import type { RateLimitMetrics } from './challenges';
@@ -81,8 +82,8 @@ const DEFAULT_SETTINGS: Settings = {
 
 /** What the bucket size slider means for each algorithm. */
 function formatBurst(algorithm: LimiterAlgorithm, value: number): string {
-  if (algorithm === 'token-bucket') return `${value} ${value === 1 ? 'token' : 'tokens'}`;
-  if (algorithm === 'leaky-bucket') return `${value} ${value === 1 ? 'place' : 'places'} in line`;
+  if (algorithm === 'token-bucket') return plural(value, 'token');
+  if (algorithm === 'leaky-bucket') return `${plural(value, 'place')} in line`;
   return 'Windows have no bucket';
 }
 

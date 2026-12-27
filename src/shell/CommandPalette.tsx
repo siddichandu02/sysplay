@@ -14,6 +14,7 @@ import { accentVar } from '../ui/accent';
 import { Dialog } from '../ui/Dialog';
 import { motionFor } from '../ui/motion';
 import { getTheme, switchTheme } from '../ui/theme';
+import { plural } from '../ui/words';
 import { paletteItems, type PaletteGroup, type PaletteItem } from './paletteItems';
 import { search, splitByMarks, type SearchHit } from './search';
 import { setSheet, useOpenSheet } from './sheets';
@@ -139,7 +140,7 @@ function PaletteBody() {
         </p>
       )}
       <p className="sr-only" role="status">
-        {query.trim() === '' ? '' : `${hits.length} ${hits.length === 1 ? 'result' : 'results'}`}
+        {query.trim() === '' ? '' : plural(hits.length, 'result')}
       </p>
       <div
         aria-hidden="true"

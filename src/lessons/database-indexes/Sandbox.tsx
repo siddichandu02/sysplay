@@ -32,6 +32,7 @@ import { Button } from '../../ui/Button';
 import { Slider } from '../../ui/Slider';
 import { StatTile } from '../../ui/StatTile';
 import { Toggle } from '../../ui/Toggle';
+import { plural } from '../../ui/words';
 import { SandboxFrame } from '../SandboxFrame';
 import type { SandboxProps } from '../types';
 import type { IndexMetrics } from './challenges';
@@ -151,7 +152,7 @@ export default function DatabaseIndexesSandbox({ report }: SandboxProps<IndexMet
               run.model.setMatches(matches);
               change({ matches });
             }}
-            format={(value) => `${value} ${value === 1 ? 'row' : 'rows'}`}
+            format={(value) => plural(value, 'row')}
             accent="caching"
           />
           <Slider

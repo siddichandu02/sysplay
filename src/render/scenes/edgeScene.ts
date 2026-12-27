@@ -38,6 +38,7 @@ import {
 } from '../../sim/models/edgeNetwork';
 import { drawLegendRow } from '../legend';
 import { readableFont } from '../text';
+import { plural } from '../../ui/words';
 
 /** Size of the design space the layout is drawn in. */
 export const EDGE_SCENE_WIDTH = 400;
@@ -125,11 +126,10 @@ export function edgeStatus({
   if (failing !== -1) return ['about to break', 'right after its city asked DNS'];
   if (failover && edges[failover.edge]?.state === 'down') {
     const name = CITY_NAMES[failover.edge].toLowerCase();
-    return [`${name} edge is down`, `${failover.failed} visitors lost there`];
+    return [`${name} edge is down`, `${plural(failover.failed, 'visitor')} lost there`];
   }
   if (launching && launch) {
-    const times = launch.originRequests === 1 ? 'time' : 'times';
-    return ['new file out', `origin asked ${launch.originRequests} ${times}`];
+    return ['new file out', `origin asked ${plural(launch.originRequests, 'time')}`];
   }
   return null;
 }

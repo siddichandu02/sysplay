@@ -8,6 +8,7 @@
  * the real model, with the right idea and with the tempting wrong ones.
  */
 import type { FinishedTrip, TripSnapshot } from '../../sim/models/tripBooking';
+import { plural } from '../../ui/words';
 import type { Challenge, ChallengeStatus } from '../types';
 
 /** What the sandbox reports a few times a second. */
@@ -25,8 +26,6 @@ const status = (progress: number, note: string): ChallengeStatus => ({
   done: false,
   note,
 });
-
-const trips = (count: number) => `${count} ${count === 1 ? 'trip' : 'trips'}`;
 
 /** The latest finished trips that all meet a condition, oldest first. */
 function streakOf(finished: readonly FinishedTrip[], good: (trip: FinishedTrip) => boolean) {
@@ -66,7 +65,7 @@ export const nobodyWaits: Challenge<TripMetrics> = {
       return {
         progress: 1,
         done: true,
-        note: `No walk-in noticed a thing. The price: ${trips(half)} half booked until the desk is back.`,
+        note: `No walk-in noticed a thing. The price: ${plural(half, 'trip')} half booked until the desk is back.`,
       };
     }
     if (desk !== 'down') return status(0, 'That was too short. Crash the desk again.');
@@ -92,7 +91,7 @@ export const allOrNothing: Challenge<TripMetrics> = {
       };
     }
     if (plan === 'saga') {
-      return status(0, 'A saga books step by step, so there is always a half booked trip.');
+      return status(0, 'A saga books step by step, so there is always a half-booked trip.');
     }
     if (streak.length >= WITHOUT_CAR && withoutCar(streak) === 0) {
       return status(streakProgress(streak), 'Too easy so far. Let some trips find no car.');
@@ -123,7 +122,7 @@ export const nothingToUndo: Challenge<TripMetrics> = {
     if (latest && latest.undone > 0) {
       return status(
         0,
-        `No car for trip ${latest.id}, so ${latest.undone} bookings had to be undone.`,
+        `No car for trip ${latest.id}, so ${plural(latest.undone, 'booking')} had to be undone.`,
       );
     }
     if (streak.length >= WITHOUT_CAR && withoutCar(streak) === 0) {

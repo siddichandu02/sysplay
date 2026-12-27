@@ -10,6 +10,7 @@
  * with the tempting wrong ones.
  */
 import { CITY_NAMES, type EdgeSnapshot } from '../../sim/models/edgeNetwork';
+import { plural } from '../../ui/words';
 import type { Challenge, ChallengeStatus } from '../types';
 
 /** What the sandbox reports a few times a second. */
@@ -121,26 +122,28 @@ export const calmLaunch: Challenge<EdgeMetrics> = {
   check({ coalesce, launch, launching }) {
     if (!launch) return status(0, 'Launch a new file and count the trips to the origin.');
     const { originRequests, edgesUp } = launch;
-    const times = (count: number) => `${count} ${count === 1 ? 'time' : 'times'}`;
     if (originRequests > edgesUp && coalesce) {
       return status(
         0,
-        `Asked ${times(originRequests)}: copies ran out during the launch, so the edges went again.`,
+        `Asked ${plural(originRequests, 'time')}: copies ran out during the launch, so the edges went again.`,
       );
     }
     if (originRequests > edgesUp) {
       return status(
         0,
-        `The origin was asked ${times(originRequests)} for one file. Every early visitor went all the way.`,
+        `The origin was asked ${plural(originRequests, 'time')} for one file. Every early visitor went all the way.`,
       );
     }
     if (!launching) {
       return {
         progress: 1,
         done: true,
-        note: `${times(originRequests)} for the whole crowd. Everybody else waited for that one copy.`,
+        note: `${plural(originRequests, 'time')} for the whole crowd. Everybody else waited for that one copy.`,
       };
     }
-    return status(0.3 + (0.6 * originRequests) / edgesUp, `Asked ${times(originRequests)} so far.`);
+    return status(
+      0.3 + (0.6 * originRequests) / edgesUp,
+      `Asked ${plural(originRequests, 'time')} so far.`,
+    );
   },
 };
