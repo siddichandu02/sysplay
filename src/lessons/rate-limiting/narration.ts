@@ -4,13 +4,14 @@
  */
 import { ALGORITHM_LABELS, caption } from '../../render/scenes/limiterScene';
 import type { LimiterSnapshot } from '../../sim/models/rateLimiter';
+import { plural } from '../../ui/words';
 import type { LimiterReport } from './tracker';
 
 /** Two or three sentences: the setup, what the limiter is doing, and anything going wrong. */
 export function describeLimiter(snapshot: LimiterSnapshot, report: LimiterReport): string {
   const { limit, traffic, algorithm } = snapshot;
   const spikes = snapshot.spiky ? ' with spikes' : '';
-  const setup = `A ${ALGORITHM_LABELS[algorithm]} limiter allows ${limit} requests a second; clients send ${traffic} a second${spikes}.`;
+  const setup = `A ${ALGORITHM_LABELS[algorithm]} limiter allows ${plural(limit, 'request')} a second; clients send ${traffic} a second${spikes}.`;
   const state = ` Right now: ${caption(snapshot)}.`;
   const turned =
     report.rejectedShare > 0

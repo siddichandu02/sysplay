@@ -14,6 +14,6 @@ export function describeBalancer(metrics: LoadBalancingMetrics, dropping: boolea
   const routing = `${name[0]?.toUpperCase()}${name.slice(1)} is spreading ${traffic} requests per second over ${serversUp} of ${serverCount} servers${slow}.`;
   if (p99Ms === 0) return routing;
   const verdict = p99Ms > P99_TARGET_MS ? 'over' : 'under';
-  const latency = ` p99 latency is ${formatLatency(p99Ms)}, ${verdict} the ${formatLatency(P99_TARGET_MS)} target.`;
+  const latency = ` The p99 latency is ${formatLatency(p99Ms)}, ${verdict} the ${formatLatency(P99_TARGET_MS)} target.`;
   return routing + latency + (dropping ? ' Requests are being dropped.' : '');
 }

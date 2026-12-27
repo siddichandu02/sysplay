@@ -24,6 +24,8 @@ All notable changes to SysPlay are written down here. The format follows
   and the Raft, Kafka, CAP, saga and CDN texts are a little clearer.
 - With reduced motion on, loading placeholders stay still and the end of a cable being pulled on
   the design board fades in instead of springing.
+- Screen reader updates in the first chapter read right at a limit of one ("1 request a second",
+  "1 unsaved write has been lost").
 
 ## [1.0.0] - 2026-12-25
 

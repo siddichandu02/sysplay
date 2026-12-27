@@ -18,7 +18,7 @@ const POLICY_PHRASES: Record<QueuePolicy, string> = {
 export function describeQueue(snapshot: QueueSnapshot, report: QueueReport): string {
   const { traffic, consumers, drainRate, policy, restartInMs } = snapshot;
   const pool = plural(consumers, 'consumer');
-  const setup = `A producer sends ${traffic} messages a second; ${pool} can finish ${drainRate} a second. The queue ${POLICY_PHRASES[policy]}.`;
+  const setup = `A producer sends ${plural(traffic, 'message')} a second; ${pool} can finish ${drainRate} a second. The queue ${POLICY_PHRASES[policy]}.`;
   if (restartInMs > 0) {
     return `${setup} The queue ran out of memory, lost everything in line and is restarting.`;
   }
