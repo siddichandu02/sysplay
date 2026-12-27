@@ -8,7 +8,7 @@ import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } f
 import { useEffect } from 'react';
 import { cableCurve, curveMiddle, curvePath } from '../../render/boardGeometry';
 import type { Curve } from '../../render/geometry';
-import { durations, easings, springs } from '../../ui/motion';
+import { durations, easings, motionFor, springs } from '../../ui/motion';
 import type { BoardMotion, Floating } from './boardMotion';
 
 /** Loose enough to swing past and come back once or twice. */
@@ -151,6 +151,7 @@ const LOOSE_COLORS: Readonly<Record<LooseCableProps['state'], string>> = {
 
 /** The cable on its way from a component to wherever the learner takes it. */
 export function LooseCable({ from, end, portrait, state }: LooseCableProps) {
+  const reduceMotion = useReducedMotion();
   const curve = useCableCurve(from, end, portrait, 0);
   const path = useTransform(curve, curvePath);
   return (
@@ -174,7 +175,7 @@ export function LooseCable({ from, end, portrait, state }: LooseCableProps) {
         fill="currentColor"
         initial={{ r: 0 }}
         animate={{ r: state === 'fits' ? 0 : 6 }}
-        transition={springs.snappy}
+        transition={motionFor('snappy', reduceMotion)}
       />
     </motion.g>
   );
