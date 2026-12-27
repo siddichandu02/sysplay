@@ -11,7 +11,7 @@ export default defineLesson<TopicMetrics>({
   story: [
     {
       title: 'A list that only grows',
-      body: 'Kafka keeps messages in a topic. New ones go on top and nothing is taken out when somebody reads it. Here three orders, A, B and C, write down whatever happens to them.',
+      body: 'Kafka keeps messages in a topic. New ones go on top, and reading a message doesn’t take it out. Here every step of three orders, A, B and C, becomes a message.',
     },
     {
       title: 'Split it to go faster',
@@ -19,7 +19,7 @@ export default defineLesson<TopicMetrics>({
     },
     {
       title: 'Then order gets lost',
-      body: 'Inside a partition everything stays in order. Between partitions nothing does. Order A was sent before it was paid, only because one list was read a little faster than the other.',
+      body: 'Inside a partition everything stays in order. Between partitions nothing does. Here order A’s “sent” was handled before its “paid”, only because one list was read a little faster than the other.',
     },
     {
       title: 'Give it a key',
