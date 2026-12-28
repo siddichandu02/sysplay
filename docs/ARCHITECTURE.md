@@ -73,8 +73,8 @@ footer around whatever page is open. Pages render only their own `<main>`.
 - **Lazy pages**: home and the lesson list ship with the first download; every other page is a
   `lazyPage()` (`lazyPage.tsx`) with its own chunk. About a second and a half after start-up the
   chunks are fetched one by one while the browser is idle, so later clicks rarely wait. A wait that
-  is noticeable shows a soft skeleton (it fades in after 0.3 s, so quick loads never flash), and a
-  chunk that fails shows "This page didn't load" with a Reload button (`PageFallbacks.tsx`)
+  is noticeable shows a soft skeleton (it fades in after 0.3 s, so quick loads never flash; it is a
+  screen tall, so the footer never shows up early and then jumps down), and a chunk that fails shows "This page didn't load" with a Reload button (`PageFallbacks.tsx`)
   instead of a blank page. React, React Router and Framer Motion are split into `react` and
   `motion` chunks in `vite.config.ts`; they change rarely, so returning visitors keep them cached
   across deploys.
@@ -517,7 +517,9 @@ The shared pieces carry most of it, so a new lesson gets it for free:
 - **Contrast:** light mode accents are dark enough for 4.5:1 both as text on the page and under
   white text on a button. A disabled slider fades its track, not its words.
 - **Checked by axe:** `e2e/a11y.spec.ts` runs axe on every page in both themes and both sizes,
-  plus open sheets, a running challenge and an answered quiz.
+  plus open sheets, a running challenge and an answered quiz. Most checks run with reduced motion;
+  a few pages full of controls run with motion on too, because Framer Motion adds attributes of its
+  own (`whileTap` gives an element a tab stop, which is why the `Toggle` knob sets `tabIndex={-1}`).
 
 ### Saved progress
 
@@ -542,7 +544,8 @@ be read, and tested, without the others:
 - **State** (`src/pages/build/designStore.ts`) keeps a design with undo and redo. The free design is
   saved under `sysplay.design`, and every scenario has its own next to it (`sysplay.design.<id>`).
 - **Behaviour** (`src/pages/build/useDesignBoard.ts`) turns gestures and keys into edits and into the
-  sentence that is read out. The components around it only draw.
+  sentence that is read out. Undo and redo read out what they changed, worked out by `describeEdit`
+  from the designs before and after. The components around it only draw.
 - **Movement** (`src/pages/build/boardMotion.ts`) holds the position of every component as motion
   values. Parts and cables read the same ones, so they stay joined, and dragging never re-renders
   React. The middle of a cable follows on a looser spring, which makes it swing.
