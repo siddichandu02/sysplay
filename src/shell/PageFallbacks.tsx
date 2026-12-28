@@ -9,11 +9,15 @@ import { Button } from '../ui/Button';
 /** Waits this long before the placeholder fades in, so quick loads never flash. */
 const PLACEHOLDER_DELAY_S = 0.3;
 
-/** Soft skeleton shown while a page's chunk is on its way. */
+/**
+ * Soft skeleton shown while a page's chunk is on its way. It fills the screen
+ * so the footer stays below the fold: a short placeholder showed the footer
+ * first and then shoved it down when the page arrived (a big layout shift).
+ */
 export function PagePlaceholder() {
   return (
     <motion.div
-      className="mx-auto grid max-w-6xl gap-6 px-6 pt-10 pb-16 sm:pt-14"
+      className="mx-auto grid min-h-dvh max-w-6xl content-start gap-6 px-6 pt-10 pb-16 sm:pt-14"
       aria-busy="true"
       aria-label="Loading page"
       initial={{ opacity: 0 }}

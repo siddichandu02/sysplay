@@ -28,6 +28,8 @@ All notable changes to SysPlay are written down here. The format follows
   "1 unsaved write has been lost").
 - On the design board, undo and redo tell a screen reader what came back or went away ("Undone:
   Server 2 added."), and leaving a keyboard connection with Escape is announced too.
+- The footer no longer jumps down while a lesson or the design board loads (it showed up early
+  and was pushed away when the page arrived).
 
 ## [1.0.0] - 2026-12-25
 
