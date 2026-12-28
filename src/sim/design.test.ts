@@ -3,6 +3,7 @@ import {
   addLink,
   addPart,
   describeDesign,
+  describeEdit,
   EMPTY_DESIGN,
   GRID_COLS,
   GRID_ROWS,
@@ -155,6 +156,34 @@ describe('reading a design', () => {
     expect(describeDesign(design)).toMatch(/nothing stores/);
     expect(describeDesign(rowOf('client'))).toMatch(/nowhere to send/);
     expect(describeDesign(STARTER_DESIGN)).toBe('Requests reach every component.');
+  });
+});
+
+describe('describeEdit', () => {
+  it('names the one thing an edit changed, either way round', () => {
+    const fewer = removePart(STARTER_DESIGN, 'server-2');
+    expect(describeEdit(STARTER_DESIGN, fewer)).toBe('Server 2 removed.');
+    expect(describeEdit(fewer, STARTER_DESIGN)).toBe('Server 2 added.');
+
+    const moved = movePart(STARTER_DESIGN, 'database-1', { col: 7, row: 4 });
+    expect(describeEdit(STARTER_DESIGN, moved)).toBe('Database moved to column 8, row 5.');
+
+    const unlinked = removeLink(STARTER_DESIGN, 'balancer-1>server-1');
+    expect(describeEdit(STARTER_DESIGN, unlinked)).toBe(
+      'Load balancer no longer sends requests to Server 1.',
+    );
+    expect(describeEdit(unlinked, STARTER_DESIGN)).toBe(
+      'Load balancer now sends requests to Server 1.',
+    );
+  });
+
+  it('sums up a wholesale change in counts', () => {
+    expect(describeEdit(STARTER_DESIGN, EMPTY_DESIGN)).toBe('5 components removed.');
+    expect(describeEdit(EMPTY_DESIGN, STARTER_DESIGN)).toBe('5 components added.');
+    expect(describeEdit(rowOf('cache'), rowOf('server', 'queue'))).toBe(
+      '2 components added and 1 removed.',
+    );
+    expect(describeEdit(STARTER_DESIGN, STARTER_DESIGN)).toBe('Nothing changed.');
   });
 });
 

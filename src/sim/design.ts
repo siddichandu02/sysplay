@@ -334,6 +334,64 @@ export function describeDesign(design: Design): string {
   return designGap(design) ?? 'Requests reach every component.';
 }
 
+/** "1 component" or "3 components"; the sim keeps out of the UI's word helpers. */
+function components(count: number, what: string): string {
+  return `${count} ${count === 1 ? 'component' : 'components'} ${what}`;
+}
+
+/** Ids in `a` that are not in `b`. */
+function missingFrom<T extends { readonly id: string }>(
+  a: readonly T[],
+  b: readonly T[],
+): readonly T[] {
+  const kept = new Set(b.map(({ id }) => id));
+  return a.filter(({ id }) => !kept.has(id));
+}
+
+/**
+ * What changed between two designs, in one sentence. Undo and redo use it,
+ * because "Undone." alone doesn't tell a screen reader user what came back.
+ * A single edit gets its own words; a wholesale change (a cleared board, the
+ * example coming back) is summed up in counts.
+ */
+export function describeEdit(before: Design, after: Design): string {
+  const added = missingFrom(after.parts, before.parts);
+  const removed = missingFrom(before.parts, after.parts);
+  // A removed component takes its links with it, so name the component alone.
+  const [onlyAdded] = added;
+  if (onlyAdded && added.length === 1 && removed.length === 0) {
+    return `${partName(after, onlyAdded)} added.`;
+  }
+  const [onlyRemoved] = removed;
+  if (onlyRemoved && removed.length === 1 && added.length === 0) {
+    return `${partName(before, onlyRemoved)} removed.`;
+  }
+  if (added.length > 0 && removed.length > 0) {
+    return `${components(added.length, 'added')} and ${removed.length} removed.`;
+  }
+  if (added.length > 0) return `${components(added.length, 'added')}.`;
+  if (removed.length > 0) return `${components(removed.length, 'removed')}.`;
+
+  const moved = after.parts.find((part) => {
+    const old = partById(before, part.id);
+    return old && !sameCell(old.cell, part.cell);
+  });
+  if (moved) {
+    const { col, row } = moved.cell;
+    return `${partName(after, moved)} moved to column ${col + 1}, row ${row + 1}.`;
+  }
+
+  const name = (id: string) => {
+    const part = partById(after, id) ?? partById(before, id);
+    return part ? partName(after, part) : 'A component';
+  };
+  const [linked] = missingFrom(after.links, before.links);
+  if (linked) return `${name(linked.from)} now sends requests to ${name(linked.to)}.`;
+  const [unlinked] = missingFrom(before.links, after.links);
+  if (unlinked) return `${name(unlinked.from)} no longer sends requests to ${name(unlinked.to)}.`;
+  return 'Nothing changed.';
+}
+
 /** A small web app to start from: one client, two servers behind a balancer, one database. */
 export const STARTER_DESIGN: Design = {
   parts: [
