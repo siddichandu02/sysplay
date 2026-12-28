@@ -1,3 +1,7 @@
+/**
+ * Kafka topic scene: even columns, each consumer under the partitions it
+ * reads, and idle consumers parked below.
+ */
 import { describe, expect, it } from 'vitest';
 import { createKafkaTopic } from '../../sim/models/kafkaTopic';
 import {

@@ -1,3 +1,7 @@
+/**
+ * Raft log scene: rows for servers that are cut off, the zoom while a cut off
+ * leader collects writes, and the status line.
+ */
 import { describe, expect, it } from 'vitest';
 import { createLogCluster, type LogCluster, type LogSnapshot } from '../../sim/models/raftLog';
 import {

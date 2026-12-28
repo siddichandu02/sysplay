@@ -1,3 +1,7 @@
+/**
+ * Theatre scene for CAP and partitions: mirrored seat plans, room for the
+ * line, seats sold twice marked once, and the status line.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   createTicketOffices,

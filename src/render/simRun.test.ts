@@ -1,3 +1,7 @@
+/**
+ * Sim run: the two frames the render loop blends, inputs shown at once, and
+ * the time controls.
+ */
 import { describe, expect, it, vi } from 'vitest';
 import { createSimRun, type Steppable } from './simRun';
 

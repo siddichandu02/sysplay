@@ -1,3 +1,7 @@
+/**
+ * Launch profile: the line under a scenario launch follows the traffic and
+ * stays inside its box.
+ */
 import { describe, expect, it } from 'vitest';
 import { SCENARIOS } from '../sim/scenarios';
 import { launchProfile } from './launchProfile';

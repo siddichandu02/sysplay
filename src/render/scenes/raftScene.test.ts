@@ -1,3 +1,7 @@
+/**
+ * Raft election scene: servers clear of the title and legend, messages led
+ * round the ballots, and the status line through an election.
+ */
 import { describe, expect, it } from 'vitest';
 import { createRaftCluster, RAFT_SERVERS, type RaftCluster } from '../../sim/models/raft';
 import { bezierPoint } from '../geometry';

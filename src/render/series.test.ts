@@ -1,3 +1,4 @@
+/** Rolling series and nice chart ceilings. */
 import { describe, expect, it } from 'vitest';
 import { createSeries, niceCeiling } from './series';
 

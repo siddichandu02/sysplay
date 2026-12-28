@@ -1,3 +1,4 @@
+/** Screen reader sentence for a cluster of servers: spread, drops and outages. */
 import { describe, expect, it } from 'vitest';
 import { describeCluster } from './describeCluster';
 

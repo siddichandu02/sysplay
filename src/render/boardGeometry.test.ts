@@ -1,3 +1,7 @@
+/**
+ * Board geometry: cells found again from their own middles, the grid turned on
+ * narrow screens, arrow keys true to the screen, and cables that bow round parts.
+ */
 import { describe, expect, it } from 'vitest';
 import { addPart, EMPTY_DESIGN, GRID_COLS, GRID_ROWS, type Design } from '../sim/design';
 import {

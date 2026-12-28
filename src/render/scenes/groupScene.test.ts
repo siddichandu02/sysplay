@@ -1,3 +1,7 @@
+/**
+ * Consumer group scene: tapes and consumers inside the picture, the tape
+ * moving under a fixed head, and the status line.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   CONSUMER_SLOTS,

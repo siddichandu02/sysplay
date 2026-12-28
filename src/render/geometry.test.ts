@@ -1,3 +1,7 @@
+/**
+ * Shared geometry: curved links, the easings packets travel with, and
+ * frame-rate independent smoothing.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   bezierPoint,

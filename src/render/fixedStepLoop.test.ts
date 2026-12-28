@@ -1,3 +1,7 @@
+/**
+ * Fixed-step loop: one tick per tick length at any speed, the leftover as
+ * alpha, and no burst of catch-up ticks after a stall or a pause.
+ */
 import { describe, expect, it } from 'vitest';
 import { createFixedStepLoop, MAX_TICKS_PER_FRAME, type FrameScheduler } from './fixedStepLoop';
 

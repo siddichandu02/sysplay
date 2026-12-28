@@ -1,3 +1,7 @@
+/**
+ * Packets between ticks: blended while they stay in one stage, shown where
+ * they are when they change stage or are new.
+ */
 import { describe, expect, it } from 'vitest';
 import { blendProgress, packetsById } from './packet';
 

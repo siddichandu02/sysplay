@@ -1,3 +1,7 @@
+/**
+ * Live chart maths: where each sample sits as the chart scrolls, with no jump
+ * when a new sample arrives.
+ */
 import { describe, expect, it } from 'vitest';
 import { samplePoint, segmentAtX } from './chart';
 

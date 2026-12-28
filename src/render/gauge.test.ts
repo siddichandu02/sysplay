@@ -1,3 +1,4 @@
+/** Gauge: the needle angle for a value, clamped to the dial. */
 import { describe, expect, it } from 'vitest';
 import { gaugeAngle } from './gauge';
 

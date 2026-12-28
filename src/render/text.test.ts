@@ -1,3 +1,7 @@
+/**
+ * readableFont: grows canvas fonts that would draw below the minimum on
+ * screen, and hands back the same string every frame.
+ */
 import { describe, expect, it } from 'vitest';
 import { MIN_TEXT_CSS_PX, notePixelRatio, readableFont } from './text';
 

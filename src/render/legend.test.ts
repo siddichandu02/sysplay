@@ -1,3 +1,7 @@
+/**
+ * Legend rows laid out from measured text: centred when short, evenly spread
+ * when long, never off the left edge.
+ */
 import { describe, expect, it } from 'vitest';
 import { LEGEND_MAX_GAP, layoutLegendRow } from './legend';
 

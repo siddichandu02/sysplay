@@ -1,3 +1,7 @@
+/**
+ * Rate sampler: per-second rates from running totals, its scroll between
+ * samples, and a clean start after a reset.
+ */
 import { describe, expect, it } from 'vitest';
 import { createRateSampler } from './rateSampler';
 import { createSeries } from './series';

@@ -1,3 +1,7 @@
+/**
+ * Hash ring scene: stretches measured clockwise, names kept apart, rows
+ * centred, and servers that grow in and fade out.
+ */
 import { describe, expect, it } from 'vitest';
 import { createShardRing } from '../../sim/models/shardRing';
 import {

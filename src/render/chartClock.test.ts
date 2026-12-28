@@ -1,3 +1,4 @@
+/** Chart clock: how often a chart takes a sample, and the scroll in between. */
 import { describe, expect, it } from 'vitest';
 import { CHART_SAMPLE_TICKS, chartScroll, isChartSampleTick } from './chartClock';
 

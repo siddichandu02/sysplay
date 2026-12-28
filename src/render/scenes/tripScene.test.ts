@@ -1,3 +1,8 @@
+/**
+ * Paper roll scene for distributed transactions: a steady pace, room for the
+ * longest line at each service, bars that glide and are forgotten, and what
+ * a crash leaves behind.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   createTripBooking,

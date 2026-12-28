@@ -1,3 +1,7 @@
+/**
+ * CDN map scene: places inside the picture, arcs that bow by distance, a city
+ * swinging over to a new edge, and the status line.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   createEdgeNetwork,
