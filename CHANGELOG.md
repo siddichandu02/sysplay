@@ -26,6 +26,8 @@ All notable changes to SysPlay are written down here. The format follows
   the design board fades in instead of springing.
 - Screen reader updates in the first chapter read right at a limit of one ("1 request a second",
   "1 unsaved write has been lost").
+- On the design board, undo and redo tell a screen reader what came back or went away ("Undone:
+  Server 2 added."), and leaving a keyboard connection with Escape is announced too.
 
 ## [1.0.0] - 2026-12-25
 

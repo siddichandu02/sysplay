@@ -19,6 +19,7 @@ import {
   addLink,
   addPart,
   describeDesign,
+  describeEdit,
   EMPTY_DESIGN,
   linkProblem,
   linkTargets,
@@ -172,6 +173,12 @@ export function useDesignBoard(store: DesignStore): DesignBoard {
     store.set(next);
     setProblem(null);
     setSpoken(`${news} ${describeDesign(next)}`);
+  };
+
+  /** After undo or redo: what came back or went away, then where the design stands. */
+  const sayHistory = (what: 'Undone' | 'Redone', before: Design) => {
+    const next = store.get().design;
+    setSpoken(`${what}: ${describeEdit(before, next)} ${describeDesign(next)}`);
   };
 
   const pointOf = (part: Part): Point => (layout ? cellPoint(layout, part.cell) : { x: 0, y: 0 });
@@ -374,17 +381,23 @@ export function useDesignBoard(store: DesignStore): DesignBoard {
       if (hasNoTarget(linking.from)) letGo();
       else setLinking({ ...linking, mode: 'pick' });
     },
-    cancelLink: letGo,
+    cancelLink() {
+      // A pulled cable is seen to drop; a picked one only told the ear it was open.
+      if (linking?.mode === 'pick') setSpoken('Connection cancelled.');
+      letGo();
+    },
 
     undo() {
+      const before = store.get().design;
       if (!store.undo()) return;
       setProblem(null);
-      setSpoken(`Undone. ${describeDesign(store.get().design)}`);
+      sayHistory('Undone', before);
     },
     redo() {
+      const before = store.get().design;
       if (!store.redo()) return;
       setProblem(null);
-      setSpoken(`Redone. ${describeDesign(store.get().design)}`);
+      sayHistory('Redone', before);
     },
     clear() {
       commit(EMPTY_DESIGN, 'Board cleared.');

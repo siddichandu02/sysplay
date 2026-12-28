@@ -77,6 +77,13 @@ test('the whole board works from the keyboard', async ({ page }) => {
   await page.getByRole('button', { name: 'Add a server' }).press('Enter');
   await expect(status(page)).toHaveText('No requests reach Server yet.');
 
+  // Escape lets go of a connection that was started from the keyboard.
+  await part(board, 'client-1').focus();
+  await page.keyboard.press('c');
+  await expect(page.locator('p[role="status"]')).toContainText('Connecting Client.');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('p[role="status"]')).toHaveText('Connection cancelled.');
+
   // Connect: C, an arrow to aim, Enter.
   await part(board, 'client-1').focus();
   await page.keyboard.press('c');
@@ -96,6 +103,8 @@ test('the whole board works from the keyboard', async ({ page }) => {
   await expect(part(board, 'client-1')).toHaveCount(0);
   await page.keyboard.press('Control+z');
   await expect(part(board, 'client-1')).toBeVisible();
+  // Undo says what came back, not only that something did.
+  await expect(page.locator('p[role="status"]')).toContainText('Undone: Client added.');
 });
 
 test('the design is still there after a reload', async ({ page }) => {
