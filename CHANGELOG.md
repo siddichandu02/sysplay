@@ -30,6 +30,8 @@ All notable changes to SysPlay are written down here. The format follows
   Server 2 added."), and leaving a keyboard connection with Escape is announced too.
 - The footer no longer jumps down while a lesson or the design board loads (it showed up early
   and was pushed away when the page arrived).
+- Every switch is a single stop for the Tab key again; its knob had quietly become a second,
+  invisible one.
 
 ## [1.0.0] - 2026-12-25
 

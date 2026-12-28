@@ -53,6 +53,8 @@ export function Toggle({
       >
         <motion.span
           aria-hidden="true"
+          // whileTap makes Motion give the knob a tab stop of its own; the switch is the one.
+          tabIndex={-1}
           className="absolute top-[2px] left-[2px] block h-[18px] w-[18px] rounded-full bg-white shadow-[0_2px_6px_-1px_rgb(0_0_0/0.4)]"
           initial={false}
           animate={{ x: checked ? KNOB_TRAVEL_PX : 0 }}

@@ -56,4 +56,17 @@ describe('Toggle', () => {
     await userEvent.keyboard(' ');
     expect(toggle).toHaveAttribute('aria-checked', 'true');
   });
+
+  it('is a single tab stop', async () => {
+    render(
+      <>
+        <Harness />
+        <button type="button">After</button>
+      </>,
+    );
+    await userEvent.tab();
+    expect(screen.getByRole('switch', { name: 'Show paths' })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+  });
 });

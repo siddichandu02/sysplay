@@ -73,6 +73,22 @@ for (const path of PAGES) {
   });
 }
 
+// Motion can add attributes of its own (a tap gesture makes an element
+// focusable), so a few pages full of controls are checked with it on too.
+test.describe('with full motion', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  for (const path of ['kit', 'build', 'learn/queues']) {
+    test(`no accessibility violations on /${path}`, async ({ page }) => {
+      await page.goto(`./#/${path}`);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(async () => expect(await violations(page)).toEqual([])).toPass({
+        timeout: SETTLE_MS,
+      });
+    });
+  }
+});
+
 test('skip link is the first tab stop and jumps to the page heading', async ({ page }) => {
   await page.goto('./#/learn');
   await expect(page.getByRole('heading', { level: 1, name: 'Lessons' })).toBeVisible();
