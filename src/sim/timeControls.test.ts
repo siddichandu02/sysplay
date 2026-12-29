@@ -1,3 +1,7 @@
+/**
+ * Play, pause, step and speed: the state machine behind every sandbox's time
+ * controls and its change notifications.
+ */
 import { describe, expect, it, vi } from 'vitest';
 import { createTimeControls, SPEEDS } from './timeControls';
 

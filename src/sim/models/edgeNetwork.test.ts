@@ -1,3 +1,8 @@
+/**
+ * CDN and DNS lesson model: latency grows with distance, cities go to their
+ * nearest working edge, edge TTLs and purges, and coalesced origin requests
+ * when a new file launches.
+ */
 import { describe, expect, it } from 'vitest';
 import { replay } from '../engine';
 import {

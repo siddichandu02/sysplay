@@ -1,3 +1,7 @@
+/**
+ * Raft log lesson model: writes confirmed by a majority, catch-up of a server
+ * that was away, a cut network, and a leader that crashes before confirming.
+ */
 import { describe, expect, it } from 'vitest';
 import { replay } from '../engine';
 import { createRng } from '../random';

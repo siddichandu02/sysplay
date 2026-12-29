@@ -1,3 +1,8 @@
+/**
+ * Caching lesson model: warm-up and hit rate, LRU vs LFU under scans and
+ * shifts, TTL expiry, request coalescing after a restart, and write-back vs
+ * write-through losses.
+ */
 import { describe, expect, it } from 'vitest';
 import { replay } from '../engine';
 import {

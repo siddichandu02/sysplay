@@ -1,3 +1,8 @@
+/**
+ * Database indexes lesson model: page reads of a scan vs an index lookup,
+ * covering indexes, insert costs with page splits, and rebuilding without
+ * losing a row.
+ */
 import { describe, expect, it } from 'vitest';
 import { replay } from '../engine';
 import {

@@ -1,3 +1,7 @@
+/**
+ * Raft election lesson model: one leader per term whatever happens, failover
+ * through timers and votes, stale leaders stepping down, and split votes.
+ */
 import { describe, expect, it } from 'vitest';
 import { replay } from '../engine';
 import {

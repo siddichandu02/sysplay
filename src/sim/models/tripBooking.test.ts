@@ -1,3 +1,7 @@
+/**
+ * Distributed transactions lesson model: two-phase commit and its stuck desk,
+ * sagas and their undo steps, and the throughput of each.
+ */
 import { describe, expect, it } from 'vitest';
 import { replay } from '../engine';
 import { createRng } from '../random';

@@ -1,3 +1,8 @@
+/**
+ * CAP lesson model: two ticket offices during a cut line, where the strict
+ * rule loses customers and the open rule sells seats twice, checked over
+ * random play.
+ */
 import { describe, expect, it } from 'vitest';
 import { replay } from '../engine';
 import { createRng } from '../random';

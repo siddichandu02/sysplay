@@ -1,3 +1,7 @@
+/**
+ * First system lesson model: a balancer with three servers that spreads
+ * traffic, loses a dead server's queue, and drops once too few are left.
+ */
 import { describe, expect, it } from 'vitest';
 import { replay } from '../engine';
 import {

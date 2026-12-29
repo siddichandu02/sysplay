@@ -1,3 +1,7 @@
+/**
+ * Nearest-rank percentiles and the sliding latency window behind every p50/p99
+ * readout.
+ */
 import { describe, expect, it } from 'vitest';
 import { createLatencyWindow, percentile } from './stats';
 

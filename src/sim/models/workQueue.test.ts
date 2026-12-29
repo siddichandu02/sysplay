@@ -1,3 +1,7 @@
+/**
+ * Queues lesson model: pace, ordering, memory limits, dropping vs blocking
+ * producers, and Little's law for the wait.
+ */
 import { describe, expect, it } from 'vitest';
 import { replay } from '../engine';
 import {

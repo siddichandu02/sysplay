@@ -1,3 +1,7 @@
+/**
+ * The seeded random source: same seed, same sequence; values in [0, 1);
+ * exponential gaps that average to the asked rate.
+ */
 import { describe, expect, it } from 'vitest';
 import { createRng } from './random';
 

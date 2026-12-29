@@ -1,3 +1,8 @@
+/**
+ * Design board rules: where components land and how they are numbered, which
+ * links are allowed (no copies, no circles), the sentences that describe a
+ * design or an edit, safe parsing of a saved design, and random edit walks.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   addLink,

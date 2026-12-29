@@ -1,3 +1,7 @@
+/**
+ * LSM tree lesson model: flushes, write stalls, merges that keep each key
+ * once, write amplification, and lookups with and without Bloom filters.
+ */
 import { describe, expect, it } from 'vitest';
 import { replay } from '../engine';
 import {

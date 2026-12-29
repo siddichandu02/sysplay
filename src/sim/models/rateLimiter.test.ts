@@ -1,3 +1,7 @@
+/**
+ * Rate limiting lesson model: fixed window edge bursts, sliding window and
+ * leaky bucket limits, token bucket savings, and the busiest-second count.
+ */
 import { describe, expect, it } from 'vitest';
 import { replay } from '../engine';
 import {

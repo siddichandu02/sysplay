@@ -1,3 +1,7 @@
+/**
+ * Kafka basics lesson model: partitions and offsets, ordering by key, how a
+ * consumer team shares partitions, and replays from bookmarks.
+ */
 import { describe, expect, it } from 'vitest';
 import { replay } from '../engine';
 import {

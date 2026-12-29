@@ -1,3 +1,8 @@
+/**
+ * The simulation engine: whole fixed ticks, events fired in time order, inputs
+ * applied between ticks, exact replays from a seed and an input log, and a
+ * stop for models that never settle.
+ */
 import { describe, expect, it } from 'vitest';
 import { createSimulation, MAX_EVENTS_PER_TICK, replay, type SimModel } from './engine';
 

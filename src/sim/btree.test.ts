@@ -1,3 +1,8 @@
+/**
+ * The B-tree behind the database indexes lesson: every key is found in its
+ * own leaf, the tree only grows taller when the root splits, and bigger pages
+ * keep it flatter.
+ */
 import { describe, expect, it } from 'vitest';
 import { createBTree, insertKey, isLeaf, levelsOf, pathTo, type BTree } from './btree';
 import { createRng } from './random';

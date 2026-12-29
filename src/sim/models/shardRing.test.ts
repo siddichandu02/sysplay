@@ -1,3 +1,7 @@
+/**
+ * Sharding lesson model: key placement on a hash ring vs by remainder, how
+ * many keys move when servers change, gradual copying, and per-server load.
+ */
 import { describe, expect, it } from 'vitest';
 import { replay } from '../engine';
 import {

@@ -1,3 +1,8 @@
+/**
+ * Kafka delivery lesson model: sticky partition assignment, offset commits
+ * early or late, and what a crash repeats or skips until the session timeout
+ * notices it.
+ */
 import { describe, expect, it } from 'vitest';
 import { replay } from '../engine';
 import {

@@ -1,3 +1,7 @@
+/**
+ * The event queue behaves like a stable sort by time: due events only,
+ * cancelled ones skipped, ties kept in scheduling order.
+ */
 import { describe, expect, it } from 'vitest';
 import { createRng } from './random';
 import { createEventQueue, type EventQueue } from './eventQueue';

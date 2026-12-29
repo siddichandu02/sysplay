@@ -1,3 +1,7 @@
+/**
+ * Load balancing lesson model: each strategy's share of traffic, how it copes
+ * with a slow or crashed server, and the p99 it reaches under load.
+ */
 import { describe, expect, it } from 'vitest';
 import { replay } from '../engine';
 import {

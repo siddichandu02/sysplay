@@ -1,3 +1,7 @@
+/**
+ * Replication lesson model: follower lag, how long a save waits for its
+ * followers, stale and fresh reads, and what a failover loses.
+ */
 import { describe, expect, it } from 'vitest';
 import { replay } from '../engine';
 import {

@@ -1,3 +1,7 @@
+/**
+ * hash32 is stable for a name and spreads similar names evenly, which the
+ * shard ring relies on.
+ */
 import { describe, expect, it } from 'vitest';
 import { hash32, HASH_SPACE } from './hash';
 
