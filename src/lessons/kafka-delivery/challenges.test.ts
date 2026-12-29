@@ -1,3 +1,8 @@
+/**
+ * Kafka delivery challenges, played on the real sim over many seeds: one
+ * charge per payment, sticky rebalancing and a well-fitted session timeout.
+ * Also the notes, the tracker and the narration.
+ */
 import { describe, expect, it } from 'vitest';
 import { createConsumerGroup, type ConsumerGroup } from '../../sim/models/consumerGroup';
 import type { Challenge, ChallengeStatus } from '../types';

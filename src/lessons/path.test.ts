@@ -1,3 +1,7 @@
+/**
+ * The learning path: chapters cover every lesson once, and the next lesson
+ * moves past finished ones and honours a chosen start.
+ */
 import { describe, expect, it } from 'vitest';
 import { CHAPTERS, findPathStart, learningPath, PATH_STARTS } from './path';
 import type { LessonProgress } from './progress';

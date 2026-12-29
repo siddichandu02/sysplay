@@ -1,3 +1,8 @@
+/**
+ * Replication challenges, played on the real sim over many seeds: reading your
+ * own writes, surviving the leader and saving with a server down. Also the
+ * notes and the tracker.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   createReplicaSet,

@@ -1,3 +1,7 @@
+/**
+ * Achievements are worked out from saved progress: none at first, all
+ * earnable, quiz finished vs perfect, and old ids ignored.
+ */
 import { describe, expect, it } from 'vitest';
 import { SCENARIO_PROGRESS_ID, SCENARIOS } from '../sim/scenarios';
 import { ACHIEVEMENTS, earnedAchievements, tallyProgress } from './achievements';

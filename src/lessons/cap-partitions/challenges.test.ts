@@ -1,3 +1,8 @@
+/**
+ * CAP challenges, played on the real sim over many seeds: only the right rule
+ * gets through each cut line. Also the hint notes, the tracker and the
+ * narration.
+ */
 import { describe, expect, it } from 'vitest';
 import { createTicketOffices, type CutRule } from '../../sim/models/ticketOffices';
 import type { Challenge, ChallengeStatus } from '../types';

@@ -1,3 +1,8 @@
+/**
+ * Distributed transaction challenges, played on the real sim over many seeds:
+ * when a saga or two-phase commit is the only answer. Also the hint notes, the
+ * tracker and the narration.
+ */
 import { describe, expect, it } from 'vitest';
 import { createTripBooking, type TripConfig } from '../../sim/models/tripBooking';
 import type { Challenge, ChallengeStatus } from '../types';

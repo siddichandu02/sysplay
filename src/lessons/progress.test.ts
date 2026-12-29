@@ -1,3 +1,7 @@
+/**
+ * Saved progress: safe parsing of stored data, story steps that only move
+ * forward, challenges counted once and the best quiz score kept.
+ */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   clearProgress,

@@ -1,3 +1,7 @@
+/**
+ * The lesson registry: unique url-safe ids, the next lesson, known accents and
+ * sensible lengths.
+ */
 import { describe, expect, it } from 'vitest';
 import { ACCENTS } from '../ui/accent';
 import { findLesson, LESSONS, lessonPath, nextLesson } from './registry';

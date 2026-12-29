@@ -1,3 +1,8 @@
+/**
+ * LSM tree challenges, played on the real sim over many seeds: the log after a
+ * crash, a pile nobody merges and Bloom filters. Also the notes and the
+ * tracker.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   createLsmTree,

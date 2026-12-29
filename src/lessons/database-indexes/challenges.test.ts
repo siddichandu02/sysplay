@@ -1,3 +1,8 @@
+/**
+ * Database index challenges, played on the real sim over many seeds: when the
+ * index loses, how wide pages keep the tree short, and why a covering index
+ * wins. Also the notes and the tracker.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   createIndexedTable,

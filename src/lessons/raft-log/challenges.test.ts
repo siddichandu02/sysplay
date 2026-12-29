@@ -1,3 +1,8 @@
+/**
+ * Raft log challenges, played on the real sim over many seeds: a leader
+ * without a majority, missing followers, and a crash between copy and answer.
+ * Also the notes, the tracker and the narration.
+ */
 import { describe, expect, it } from 'vitest';
 import { createLogCluster, type LogCluster, type LogSnapshot } from '../../sim/models/raftLog';
 import type { Challenge, ChallengeStatus } from '../types';

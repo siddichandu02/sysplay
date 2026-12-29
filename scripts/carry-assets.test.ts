@@ -1,3 +1,8 @@
+/**
+ * carryAssets keeps chunks from earlier builds so a page that is still open
+ * can load them after a deploy, without ever overwriting a file of the current
+ * build.
+ */
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

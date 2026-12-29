@@ -1,3 +1,7 @@
+/**
+ * Kafka basics narration agrees with the sim about idle consumers and waiting
+ * messages.
+ */
 import { describe, expect, it } from 'vitest';
 import { createKafkaTopic } from '../../sim/models/kafkaTopic';
 import { describeTopic } from './narration';

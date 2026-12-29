@@ -1,3 +1,7 @@
+/**
+ * The queue tracker judges a run only from the last settings change, waits for
+ * old backlogs to drain and remembers recent losses.
+ */
 import { describe, expect, it } from 'vitest';
 import { createWorkQueue, type QueueSnapshot } from '../../sim/models/workQueue';
 import { createQueueTracker, REPORT_INTERVAL_MS } from './tracker';

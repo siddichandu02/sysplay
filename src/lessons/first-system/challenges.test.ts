@@ -1,3 +1,7 @@
+/**
+ * First system challenges: how finding the breaking point and surviving on two
+ * servers are judged, step by step.
+ */
 import { describe, expect, it } from 'vitest';
 import { breakingPoint, surviveOnTwo, type FirstSystemMetrics } from './challenges';
 

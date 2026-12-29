@@ -1,3 +1,8 @@
+/**
+ * Queue challenges, played on the real sim over many seeds: only more
+ * consumers, a short queue or back-pressure passes its challenge. Also each
+ * challenge's judging rules.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   createWorkQueue,

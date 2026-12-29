@@ -1,3 +1,7 @@
+/**
+ * Load balancing challenges: how beating round robin, losing a server and the
+ * noisy neighbour are judged, step by step.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   beatRoundRobin,

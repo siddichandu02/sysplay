@@ -1,3 +1,7 @@
+/**
+ * The balancer tracker: traffic shares, steady clocks that restart on a
+ * change, and which servers are down or slow.
+ */
 import { describe, expect, it } from 'vitest';
 import { createLoadBalancer } from '../../sim/models/loadBalancer';
 import { P99_TARGET_MS } from './challenges';

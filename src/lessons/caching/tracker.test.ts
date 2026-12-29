@@ -1,3 +1,7 @@
+/**
+ * The caching tracker: what it remembers about scans, shifts and restarts for
+ * the challenges, and how often it reports.
+ */
 import { describe, expect, it } from 'vitest';
 import { SCAN_KEY_BASE, type CacheSlot, type CacheSnapshot } from '../../sim/models/cache';
 import { createCacheTracker, REPORT_INTERVAL_MS, SCAN_SETTLE_MS } from './tracker';

@@ -1,3 +1,8 @@
+/**
+ * Raft election challenges, played on the real sim over many seeds: ties and
+ * random timers, a majority of five, and timers longer than a heartbeat. Also
+ * the notes, the tracker and the narration.
+ */
 import { describe, expect, it } from 'vitest';
 import { createRaftCluster, type RaftCluster, type RaftSnapshot } from '../../sim/models/raft';
 import type { Challenge, ChallengeStatus } from '../types';

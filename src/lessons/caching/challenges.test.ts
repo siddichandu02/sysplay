@@ -1,3 +1,8 @@
+/**
+ * Caching challenges, played on the real sim over many seeds: only the right
+ * idea passes (LFU through a scan, a TTL after a shift, coalescing after a
+ * restart) and the tempting ones fail. Also each challenge's judging rules.
+ */
 import { describe, expect, it } from 'vitest';
 import { CACHE_TICK_MS, createCache, type Cache, type CacheConfig } from '../../sim/models/cache';
 import type { Challenge, ChallengeStatus } from '../types';

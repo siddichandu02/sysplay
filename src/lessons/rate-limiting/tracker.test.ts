@@ -1,3 +1,7 @@
+/**
+ * The limiter tracker: busiest second of an edge burst, clocks that restart on
+ * a setting change, and recent drops.
+ */
 import { describe, expect, it } from 'vitest';
 import type { Decision, LimiterSnapshot } from '../../sim/models/rateLimiter';
 import { createLimiterTracker, EDGE_WATCH_MS, REPORT_INTERVAL_MS } from './tracker';

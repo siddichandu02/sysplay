@@ -1,3 +1,8 @@
+/**
+ * CDN and DNS challenges, played on the real sim over many seeds: only a short
+ * DNS TTL, a purge or coalescing passes its challenge. Also the hint notes,
+ * the tracker and the narration.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   createEdgeNetwork,

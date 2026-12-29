@@ -1,3 +1,7 @@
+/**
+ * LSM tree narration agrees with the sim about what a crash lost and what the
+ * log brought back.
+ */
 import { describe, expect, it } from 'vitest';
 import { createLsmTree } from '../../sim/models/lsmTree';
 import { describeLsm } from './narration';

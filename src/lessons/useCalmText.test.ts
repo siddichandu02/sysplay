@@ -1,3 +1,8 @@
+/**
+ * useCalmText keeps live narration listenable: a new sentence goes out at
+ * once, numbers that keep moving are held back, and the latest one always
+ * arrives.
+ */
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { NUMBERS_GAP_MS, SENTENCE_GAP_MS, useCalmText, wordsOf } from './useCalmText';

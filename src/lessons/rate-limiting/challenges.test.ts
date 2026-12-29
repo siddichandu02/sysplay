@@ -1,3 +1,8 @@
+/**
+ * Rate limiting challenges, played on the real sim over many seeds: only the
+ * right algorithm holds the line, welcomes the burst or smooths the spikes.
+ * Also each challenge's judging rules.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   createRateLimiter,

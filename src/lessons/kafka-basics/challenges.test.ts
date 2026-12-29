@@ -1,3 +1,8 @@
+/**
+ * Kafka basics challenges, played on the real sim over many seeds: keys for
+ * order, consumers and partitions for a rush, a second team from the first
+ * message. Also the notes and the tracker.
+ */
 import { describe, expect, it } from 'vitest';
 import { createKafkaTopic, TOPIC_TICK_MS, type KafkaTopic } from '../../sim/models/kafkaTopic';
 import type { Challenge, ChallengeStatus } from '../types';

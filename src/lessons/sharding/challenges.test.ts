@@ -1,3 +1,8 @@
+/**
+ * Sharding challenges, played on the real sim over many seeds: a ring that
+ * moves few keys, many points for fair shares, and spreading a viral key. Also
+ * the notes and the tracker.
+ */
 import { describe, expect, it } from 'vitest';
 import {
   createShardRing,
