@@ -1,3 +1,7 @@
+/**
+ * Button is a real button that keeps its focus while disabled and keeps icons
+ * out of its name.
+ */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, it, vi } from 'vitest';

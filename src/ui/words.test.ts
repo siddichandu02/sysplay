@@ -1,3 +1,7 @@
+/**
+ * plural() keeps the noun as is for exactly one and adds an s for everything
+ * else.
+ */
 import { describe, expect, it } from 'vitest';
 import { plural } from './words';
 

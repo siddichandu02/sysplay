@@ -1,3 +1,7 @@
+/**
+ * The theme store: dark by default, saved and announced, junk in storage
+ * ignored, and no view transition where the browser has none.
+ */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   getTheme,

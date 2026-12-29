@@ -1,3 +1,7 @@
+/**
+ * Route lookup for the header: pages by path, sub-pages under their route,
+ * home as the fallback and first nav item.
+ */
 import { describe, expect, it } from 'vitest';
 import { HOME_ROUTE, routeFor, SITE_ROUTES } from './routes';
 

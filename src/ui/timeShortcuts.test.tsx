@@ -1,3 +1,7 @@
+/**
+ * Sandbox keyboard shortcuts: which keys drive the time controls, what they
+ * leave alone, and when the page itself listens.
+ */
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRef } from 'react';

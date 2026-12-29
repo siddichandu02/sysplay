@@ -1,3 +1,7 @@
+/**
+ * Toasts, tooltips and the new version notice: how long toasts stay, how many
+ * at once, and when a reload is offered.
+ */
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_TOAST_MS, dismissToast, getToasts, MAX_TOASTS, showToast } from './toast';

@@ -1,3 +1,7 @@
+/**
+ * The home page: tagline as the main heading, every topic family, and a way
+ * into the first lesson.
+ */
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';

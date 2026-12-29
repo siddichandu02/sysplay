@@ -1,3 +1,6 @@
+/**
+ * Slider and Toggle: values, read-outs, keyboard use and a single tab stop.
+ */
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';

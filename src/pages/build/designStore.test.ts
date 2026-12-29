@@ -1,3 +1,7 @@
+/**
+ * The design board's store: first visit, saved and broken saves, undo and redo
+ * limits, and a separate design per scenario.
+ */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addPart, EMPTY_DESIGN, STARTER_DESIGN, type Design } from '../../sim/design';
 import { SCENARIOS } from '../../sim/scenarios';

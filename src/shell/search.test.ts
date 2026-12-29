@@ -1,3 +1,8 @@
+/**
+ * The palette's search ranking: exact and starting matches first, every word
+ * needed, keywords, letters in order, case and accents ignored, matches
+ * marked.
+ */
 import { describe, expect, it } from 'vitest';
 import { LESSONS } from '../lessons/registry';
 import { paletteItems } from './paletteItems';

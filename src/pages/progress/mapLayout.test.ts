@@ -1,3 +1,7 @@
+/**
+ * The progress map layout snakes from row to row so the cable never crosses
+ * itself, and keeps every stop inside the box on wide and narrow screens.
+ */
 import { describe, expect, it } from 'vitest';
 import { layoutMap, NARROW_MAP, WIDE_MAP } from './mapLayout';
 

@@ -1,3 +1,7 @@
+/**
+ * The command palette and the shortcuts sheet: which keys open them, finding
+ * and opening a lesson, arrow keys, and the empty result.
+ */
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';

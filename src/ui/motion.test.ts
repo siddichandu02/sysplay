@@ -1,3 +1,7 @@
+/**
+ * The motion tokens: presets from calm to snappy, and crossfades instead of
+ * springs under reduced motion.
+ */
 import { describe, expect, it } from 'vitest';
 import { motionFor, reducedTransition, springs } from './motion';
 

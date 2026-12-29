@@ -1,3 +1,7 @@
+/**
+ * The play, step, speed and reset toolbar of every sandbox, and how it follows
+ * changes made by keyboard shortcuts.
+ */
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
