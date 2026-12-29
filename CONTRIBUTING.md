@@ -30,7 +30,9 @@ line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md).
 
 ## Code style
 
-- Every module starts with a short comment saying what it does and how it fits in.
+- Every module starts with a short comment saying what it does and how it fits in. Test files
+  and e2e specs too: one to three lines on what the tests prove, so a failing file explains
+  itself.
 - Exported functions, components, hooks and types get a JSDoc comment.
 - Comments explain why, not what. Name magic numbers as constants.
 - The simulation code in `src/sim/` never imports React or touches the DOM, and never calls
@@ -197,6 +199,6 @@ StoryScene, Sandbox, challenges, recap, quiz })`. Keep story steps to two or thr
 - [ ] Challenge plays over several seeds in `challenges.test.ts`
 - [ ] Sandbox name in `SANDBOXES` (`e2e/lesson.spec.ts`), lesson id in `LESSONS`
       (`e2e/a11y.spec.ts` and `e2e/story.spec.ts`)
-- [ ] Header comment on every new module, JSDoc on every export
+- [ ] Header comment on every new module and test file, JSDoc on every export
 - [ ] A line under **Unreleased** in `CHANGELOG.md`
 - [ ] `npm run lint`, `typecheck`, `test`, `build` and `test:e2e` pass
