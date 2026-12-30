@@ -25,6 +25,7 @@ import {
 import { serverName } from './raftScene';
 import { drawLegendRow } from '../legend';
 import { readableFont } from '../text';
+import { canvasFont, DISPLAY_FAMILY } from '../fonts';
 
 /** Size of the design space the layout is drawn in. */
 export const LOG_SCENE_WIDTH = 400;
@@ -65,10 +66,10 @@ const TIMER_EASE_MS = 80;
 /** Rows move apart and the zoom changes slowly enough to follow. */
 const ROW_EASE_MS = 380;
 
-const SMALL_FONT = '500 9.5px "Figtree Variable", system-ui, sans-serif';
-const NUMBER_FONT = '600 9px "Figtree Variable", system-ui, sans-serif';
-const NAME_FONT = '700 12px "Bricolage Grotesque Variable", system-ui, sans-serif';
-const TITLE_FONT = '600 13px "Bricolage Grotesque Variable", system-ui, sans-serif';
+const SMALL_FONT = canvasFont(500, 9.5);
+const NUMBER_FONT = canvasFont(600, 9);
+const NAME_FONT = canvasFont(700, 12, DISPLAY_FAMILY);
+const TITLE_FONT = canvasFont(600, 13, DISPLAY_FAMILY);
 
 /** One write in one server's log. Levels run from 0 to 1. */
 interface TileVisual {

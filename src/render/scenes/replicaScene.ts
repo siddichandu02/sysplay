@@ -26,6 +26,7 @@ import {
   type ServerView,
 } from '../../sim/models/replicaSet';
 import { readableFont } from '../text';
+import { canvasFont, DISPLAY_FAMILY } from '../fonts';
 
 /** Size of the design space the layout is drawn in. */
 export const REPLICA_SCENE_WIDTH = 400;
@@ -59,10 +60,10 @@ const FADE_EASE_MS = 180;
 /** Rows trade places and the zoom changes slowly enough to follow. */
 const ROW_EASE_MS = 380;
 
-const LABEL_FONT = '500 11px "Figtree Variable", system-ui, sans-serif';
-const SMALL_FONT = '500 9.5px "Figtree Variable", system-ui, sans-serif';
-const TITLE_FONT = '600 12px "Bricolage Grotesque Variable", system-ui, sans-serif';
-const NAME_FONT = '600 13px "Bricolage Grotesque Variable", system-ui, sans-serif';
+const LABEL_FONT = canvasFont(500, 11);
+const SMALL_FONT = canvasFont(500, 9.5);
+const TITLE_FONT = canvasFont(600, 12, DISPLAY_FAMILY);
+const NAME_FONT = canvasFont(600, 13, DISPLAY_FAMILY);
 
 /** One write in one server's log. Levels run from 0 to 1. */
 interface TileVisual {

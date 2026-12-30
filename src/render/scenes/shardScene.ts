@@ -41,6 +41,7 @@ import {
 } from '../../sim/models/shardRing';
 import { readableFont } from '../text';
 import { plural } from '../../ui/words';
+import { canvasFont, DISPLAY_FAMILY } from '../fonts';
 
 /** Size of the design space the layout is drawn in. */
 export const SHARD_SCENE_WIDTH = 400;
@@ -77,10 +78,10 @@ const POP_GROWTH = 2.4;
 /** Closer to fully grown than this counts as done. */
 const SETTLED = 0.995;
 
-const SMALL_FONT = '500 10px "Figtree Variable", system-ui, sans-serif';
-const LABEL_FONT = '500 11px "Figtree Variable", system-ui, sans-serif';
-const TITLE_FONT = '600 14px "Bricolage Grotesque Variable", system-ui, sans-serif';
-const NAME_FONT = '600 11.5px "Bricolage Grotesque Variable", system-ui, sans-serif';
+const SMALL_FONT = canvasFont(500, 10);
+const LABEL_FONT = canvasFont(500, 11);
+const TITLE_FONT = canvasFont(600, 14, DISPLAY_FAMILY);
+const NAME_FONT = canvasFont(600, 11.5, DISPLAY_FAMILY);
 
 interface PointVisual {
   server: ShardId;

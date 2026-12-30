@@ -47,6 +47,7 @@ import {
   type QueueSnapshot,
 } from '../../sim/models/workQueue';
 import { readableFont } from '../text';
+import { canvasFont } from '../fonts';
 
 /** Size of the design space the layout is drawn in. */
 export const QUEUE_SCENE_WIDTH = 400;
@@ -94,8 +95,8 @@ const FADE_EASE_MS = 220;
 /** The door moves slower than that, so quick pauses leave it resting half shut. */
 const DOOR_EASE_MS = 480;
 const CHART_EASE_MS = 400;
-const LABEL_FONT = '500 11px "Figtree Variable", system-ui, sans-serif';
-const SMALL_FONT = '500 9.5px "Figtree Variable", system-ui, sans-serif';
+const LABEL_FONT = canvasFont(500, 11);
+const SMALL_FONT = canvasFont(500, 9.5);
 
 /** Plain names for the policies, as the panel shows them. */
 export const POLICY_LABELS: Record<QueuePolicy, string> = {

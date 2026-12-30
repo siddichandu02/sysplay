@@ -46,6 +46,7 @@ import {
   type LimiterSnapshot,
 } from '../../sim/models/rateLimiter';
 import { readableFont } from '../text';
+import { canvasFont } from '../fonts';
 
 /** Size of the design space the layout is drawn in. */
 export const LIMITER_SCENE_WIDTH = 400;
@@ -92,8 +93,8 @@ const RESET_FADE_MS = 380;
 const GLOW_PULSE_HZ = { calm: 0.8, frantic: 1.3 };
 /** Bursts fly a touch bigger, so they read as one client's flood. */
 const BURST_SIZE = 1.25;
-const LABEL_FONT = '500 11px "Figtree Variable", system-ui, sans-serif';
-const SMALL_FONT = '500 9.5px "Figtree Variable", system-ui, sans-serif';
+const LABEL_FONT = canvasFont(500, 11);
+const SMALL_FONT = canvasFont(500, 9.5);
 
 /** Plain names for the algorithms, as the panel shows them. */
 export const ALGORITHM_LABELS: Record<LimiterAlgorithm, string> = {

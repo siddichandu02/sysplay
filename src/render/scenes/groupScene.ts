@@ -37,6 +37,7 @@ import {
 } from '../../sim/models/consumerGroup';
 import { drawLegendRow } from '../legend';
 import { readableFont } from '../text';
+import { canvasFont, DISPLAY_FAMILY } from '../fonts';
 
 /** Size of the design space the layout is drawn in. */
 export const GROUP_SCENE_WIDTH = 400;
@@ -64,9 +65,9 @@ const TAPE_EASE_MS = 130;
 const LINK_EASE_MS = 320;
 const FADE_EASE_MS = 190;
 
-const SMALL_FONT = '500 9.5px "Figtree Variable", system-ui, sans-serif';
-const CARD_FONT = '700 8.5px "Figtree Variable", system-ui, sans-serif';
-const TITLE_FONT = '600 13px "Bricolage Grotesque Variable", system-ui, sans-serif';
+const SMALL_FONT = canvasFont(500, 9.5);
+const CARD_FONT = canvasFont(700, 8.5);
+const TITLE_FONT = canvasFont(600, 13, DISPLAY_FAMILY);
 
 interface CardVisual {
   payment: PaymentView;

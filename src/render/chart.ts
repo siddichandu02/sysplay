@@ -12,6 +12,7 @@
 import type { Point } from './geometry';
 import type { RenderPalette } from './palette';
 import type { Series } from './series';
+import { canvasFont } from './fonts';
 
 /** Bisection steps when finding the bead on a curve; plenty for sub-pixel accuracy. */
 const SOLVE_STEPS = 14;
@@ -20,7 +21,7 @@ const BEAD_RADIUS = 3.2;
 const BEAD_GLOW = 12;
 /** Opacity of the area fill just under the line; it fades to nothing at the base. */
 const FILL_OPACITY = 0.22;
-const LABEL_FONT = '500 11px "Figtree Variable", system-ui, sans-serif';
+const LABEL_FONT = canvasFont(500, 11);
 
 /** The plot area, in the context's current units. */
 export interface ChartRect {

@@ -16,6 +16,7 @@ import { blendProgress, drawBurst, drawFall, drawTravelling, packetsById } from 
 import type { RenderPalette } from '../palette';
 import { drawQueue, levelColor, QUEUE_HEIGHT, WARM_LEVEL } from '../queue';
 import type { MiniSnapshot } from '../../sim/models/miniCluster';
+import { canvasFont } from '../fonts';
 
 /** Size of the design space the layout is drawn in. */
 export const SCENE_WIDTH = 360;
@@ -171,7 +172,7 @@ function drawServer(frame: SceneFrame, at: Point, index: number): void {
 }
 
 function drawLabels({ ctx, palette, visuals }: SceneFrame): void {
-  ctx.font = '500 11px "Figtree Variable", system-ui, sans-serif';
+  ctx.font = canvasFont(500, 11);
   ctx.textAlign = 'center';
   ctx.fillStyle = palette.mist;
   ctx.fillText('client', CLIENT.x, CLIENT.y + NODE_RADIUS + LABEL_GAP);

@@ -35,6 +35,7 @@ import {
 } from '../../sim/models/raft';
 import { drawLegendRow } from '../legend';
 import { readableFont } from '../text';
+import { canvasFont, DISPLAY_FAMILY } from '../fonts';
 
 /** Size of the design space the layout is drawn in. */
 export const RAFT_SCENE_WIDTH = 400;
@@ -63,10 +64,10 @@ const TIMER_EASE_MS = 80;
 const FADE_EASE_MS = 170;
 const TERM_EASE_MS = 70;
 
-const SMALL_FONT = '500 9.5px "Figtree Variable", system-ui, sans-serif';
-const NAME_FONT = '700 14px "Bricolage Grotesque Variable", system-ui, sans-serif';
-const TITLE_FONT = '600 13px "Bricolage Grotesque Variable", system-ui, sans-serif';
-const TERM_FONT = '700 27px "Bricolage Grotesque Variable", system-ui, sans-serif';
+const SMALL_FONT = canvasFont(500, 9.5);
+const NAME_FONT = canvasFont(700, 14, DISPLAY_FAMILY);
+const TITLE_FONT = canvasFont(600, 13, DISPLAY_FAMILY);
+const TERM_FONT = canvasFont(700, 27, DISPLAY_FAMILY);
 
 interface ServerVisual {
   life: number;

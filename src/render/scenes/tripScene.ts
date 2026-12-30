@@ -37,6 +37,7 @@ import {
 } from '../../sim/models/tripBooking';
 import { drawLegendRow } from '../legend';
 import { readableFont } from '../text';
+import { canvasFont, DISPLAY_FAMILY } from '../fonts';
 
 /** Size of the design space the layout is drawn in. */
 export const TRIP_SCENE_WIDTH = 400;
@@ -65,10 +66,10 @@ const CRASH_EASE_MS = 380;
 /** How long someone who got in takes to disappear into the service. */
 const GO_IN_MS = 260;
 
-const SMALL_FONT = '500 9.5px "Figtree Variable", system-ui, sans-serif';
-const NUMBER_FONT = '700 10px "Bricolage Grotesque Variable", system-ui, sans-serif';
-const NAME_FONT = '600 11.5px "Bricolage Grotesque Variable", system-ui, sans-serif';
-const TITLE_FONT = '600 13px "Bricolage Grotesque Variable", system-ui, sans-serif';
+const SMALL_FONT = canvasFont(500, 9.5);
+const NUMBER_FONT = canvasFont(700, 10, DISPLAY_FAMILY);
+const NAME_FONT = canvasFont(600, 11.5, DISPLAY_FAMILY);
+const TITLE_FONT = canvasFont(600, 13, DISPLAY_FAMILY);
 
 /** How much a bar looks like each of its possible ends, each 0 to 1. */
 interface BarVisual {

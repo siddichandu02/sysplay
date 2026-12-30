@@ -10,6 +10,7 @@
 import { clamp01, type Point } from './geometry';
 import type { RenderPalette } from './palette';
 import { levelColor } from './queue';
+import { canvasFont, DISPLAY_FAMILY } from './fonts';
 
 /** The dial opens at the bottom: 240 degrees of sweep, starting lower left. */
 const SWEEP = (Math.PI * 4) / 3;
@@ -83,12 +84,12 @@ export function drawGauge(ctx: CanvasRenderingContext2D, style: GaugeStyle): voi
   ctx.textBaseline = 'middle';
   if (style.readout) {
     ctx.fillStyle = palette.ink;
-    ctx.font = `600 ${Math.round(radius * 0.42)}px "Bricolage Grotesque Variable", system-ui, sans-serif`;
+    ctx.font = canvasFont(600, Math.round(radius * 0.42), DISPLAY_FAMILY);
     ctx.fillText(style.readout, center.x, center.y - (style.caption ? radius * 0.06 : 0));
   }
   if (style.caption) {
     ctx.fillStyle = palette.mist;
-    ctx.font = `500 ${Math.round(radius * 0.17)}px "Figtree Variable", system-ui, sans-serif`;
+    ctx.font = canvasFont(500, Math.round(radius * 0.17));
     ctx.fillText(style.caption, center.x, center.y + radius * 0.36);
   }
   ctx.textBaseline = 'alphabetic';

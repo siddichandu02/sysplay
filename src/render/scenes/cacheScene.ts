@@ -33,6 +33,7 @@ import {
   type EvictionPolicy,
 } from '../../sim/models/cache';
 import { readableFont } from '../text';
+import { canvasFont } from '../fonts';
 
 /** Size of the design space the layout is drawn in. */
 export const CACHE_SCENE_WIDTH = 400;
@@ -71,9 +72,9 @@ const HEAT_RANKS = 8;
 const ORBIT_RADIUS = 9;
 const ORBIT_TURN_MS = 1400;
 const GLOW_PULSE_HZ = { calm: 0.8, frantic: 1.3 };
-const LABEL_FONT = '500 11px "Figtree Variable", system-ui, sans-serif';
-const SMALL_FONT = '500 9.5px "Figtree Variable", system-ui, sans-serif';
-const KEY_FONT = '600 11px "Figtree Variable", system-ui, sans-serif';
+const LABEL_FONT = canvasFont(500, 11);
+const SMALL_FONT = canvasFont(500, 9.5);
+const KEY_FONT = canvasFont(600, 11);
 
 /** Short names for the policies, as the tray shows them. */
 export const POLICY_LABELS: Record<EvictionPolicy, string> = {

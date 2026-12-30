@@ -26,6 +26,7 @@ import {
 } from '../../sim/models/lsmTree';
 import { readableFont } from '../text';
 import { plural } from '../../ui/words';
+import { canvasFont, DISPLAY_FAMILY } from '../fonts';
 
 /** Size of the design space the layout is drawn in. */
 export const LSM_SCENE_WIDTH = 400;
@@ -62,9 +63,9 @@ const FADE_EASE_MS = 190;
 /** Bars cool from the color of memory to the color of disk after a flush. */
 const SETTLE_EASE_MS = 600;
 
-const LABEL_FONT = '500 11px "Figtree Variable", system-ui, sans-serif';
-const SMALL_FONT = '500 9.5px "Figtree Variable", system-ui, sans-serif';
-const TITLE_FONT = '600 12px "Bricolage Grotesque Variable", system-ui, sans-serif';
+const LABEL_FONT = canvasFont(500, 11);
+const SMALL_FONT = canvasFont(500, 9.5);
+const TITLE_FONT = canvasFont(600, 12, DISPLAY_FAMILY);
 
 /** One value in one layer. Levels run from 0 to 1. */
 interface BarVisual {

@@ -28,6 +28,7 @@ import {
   type TopicSnapshot,
 } from '../../sim/models/kafkaTopic';
 import { readableFont } from '../text';
+import { canvasFont, DISPLAY_FAMILY } from '../fonts';
 
 /** Size of the design space the layout is drawn in. */
 export const TOPIC_SCENE_WIDTH = 400;
@@ -61,10 +62,10 @@ const MARK_EASE_MS = 150;
 const LAYOUT_EASE_MS = 300;
 const FADE_EASE_MS = 190;
 
-const SMALL_FONT = '500 9.5px "Figtree Variable", system-ui, sans-serif';
-const TILE_FONT = '600 9.5px "Figtree Variable", system-ui, sans-serif';
-const TITLE_FONT = '600 13px "Bricolage Grotesque Variable", system-ui, sans-serif';
-const NAME_FONT = '600 10.5px "Bricolage Grotesque Variable", system-ui, sans-serif';
+const SMALL_FONT = canvasFont(500, 9.5);
+const TILE_FONT = canvasFont(600, 9.5);
+const TITLE_FONT = canvasFont(600, 13, DISPLAY_FAMILY);
+const NAME_FONT = canvasFont(600, 10.5, DISPLAY_FAMILY);
 
 interface TileVisual {
   message: TopicMessage;

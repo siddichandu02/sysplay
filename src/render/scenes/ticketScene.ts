@@ -35,6 +35,7 @@ import {
 } from '../../sim/models/ticketOffices';
 import { drawLegendRow } from '../legend';
 import { readableFont } from '../text';
+import { canvasFont, DISPLAY_FAMILY } from '../fonts';
 
 /** Size of the design space the layout is drawn in. */
 export const TICKET_SCENE_WIDTH = 400;
@@ -79,9 +80,9 @@ const PATIENCE_EASE_MS = 80;
 /** How long someone takes to leave the seat that was sold twice. */
 const APOLOGY_MS = 1500;
 
-const SMALL_FONT = '500 9.5px "Figtree Variable", system-ui, sans-serif';
-const NAME_FONT = '700 13px "Bricolage Grotesque Variable", system-ui, sans-serif';
-const TITLE_FONT = '600 13px "Bricolage Grotesque Variable", system-ui, sans-serif';
+const SMALL_FONT = canvasFont(500, 9.5);
+const NAME_FONT = canvasFont(700, 13, DISPLAY_FAMILY);
+const TITLE_FONT = canvasFont(600, 13, DISPLAY_FAMILY);
 
 /** One seat on one plan. Levels run from 0 to 1. */
 interface SeatVisual {

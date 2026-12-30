@@ -19,6 +19,7 @@ import { drawQueue, levelColor, QUEUE_HEIGHT, WARM_LEVEL } from '../queue';
 import { niceCeiling, type Series } from '../series';
 import type { LbSnapshot, Strategy } from '../../sim/models/loadBalancer';
 import { readableFont } from '../text';
+import { canvasFont } from '../fonts';
 
 /** Size of the design space the layout is drawn in. */
 export const BALANCER_SCENE_WIDTH = 400;
@@ -57,8 +58,8 @@ const HEAVY_PACKET_SIZE = 1.6;
 /** One turn of a slow server's dashed ring, in ms. Deliberately sluggish. */
 const SLOW_RING_TURN_MS = 9000;
 const GLOW_PULSE_HZ = { calm: 0.8, frantic: 1.2 };
-const LABEL_FONT = '500 11px "Figtree Variable", system-ui, sans-serif';
-const SMALL_FONT = '500 10px "Figtree Variable", system-ui, sans-serif';
+const LABEL_FONT = canvasFont(500, 11);
+const SMALL_FONT = canvasFont(500, 10);
 
 /** What the balancer label says under each strategy. */
 export const STRATEGY_LABELS: Record<Strategy, string> = {

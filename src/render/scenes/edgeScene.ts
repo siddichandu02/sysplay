@@ -39,6 +39,7 @@ import {
 import { drawLegendRow } from '../legend';
 import { readableFont } from '../text';
 import { plural } from '../../ui/words';
+import { canvasFont, DISPLAY_FAMILY } from '../fonts';
 
 /** Size of the design space the layout is drawn in. */
 export const EDGE_SCENE_WIDTH = 400;
@@ -74,9 +75,9 @@ const FADE_EASE_MS = 200;
 const BREAK_EASE_MS = 380;
 const HEAT_EASE_MS = 300;
 
-const SMALL_FONT = '500 9.5px "Figtree Variable", system-ui, sans-serif';
-const NAME_FONT = '600 11px "Bricolage Grotesque Variable", system-ui, sans-serif';
-const TITLE_FONT = '600 13px "Bricolage Grotesque Variable", system-ui, sans-serif';
+const SMALL_FONT = canvasFont(500, 9.5);
+const NAME_FONT = canvasFont(600, 11, DISPLAY_FAMILY);
+const TITLE_FONT = canvasFont(600, 13, DISPLAY_FAMILY);
 
 /** A map point in design space. */
 export function toScene({ x, y }: MapPoint): Point {
