@@ -43,6 +43,7 @@ const PAGES = [
   'build',
   'build/blog',
   'kit',
+  'nowhere',
   ...LESSONS.map((id) => `learn/${id}`),
 ];
 

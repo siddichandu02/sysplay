@@ -14,7 +14,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { durations, easings, motionFor } from '../ui/motion';
 import { AmbientLight } from './AmbientLight';
-import { HOME_ROUTE, routeFor } from './routes';
+import { routeFor } from './routes';
 import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { SkipLink } from './SkipLink';
@@ -41,8 +41,8 @@ export function AppShell({ children }: AppShellProps) {
   // The first page load keeps the browser's normal focus; only later changes move it.
   const [firstKey] = useState(location.key);
 
-  // Pages below a route (a lesson) set their own title.
-  const ownsTitle = route.path === location.pathname || route === HOME_ROUTE;
+  // Pages below a route (a lesson) and the not-found page set their own title.
+  const ownsTitle = route.path === location.pathname;
   useEffect(() => {
     if (!ownsTitle) return;
     document.title = route.path === '/' ? HOME_TITLE : `${route.label} | ${SITE_NAME}`;

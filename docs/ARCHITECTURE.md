@@ -61,6 +61,9 @@ footer around whatever page is open. Pages render only their own `<main>`.
 
 - **Pages as data**: `routes.ts` lists each page's path, nav label and the two accent colors the
   background light takes on. The header nav and the light both read from it.
+- **Not found**: an address that matches no page shows `NotFound.tsx` ("Nothing here", a link
+  home) with no nav item marked; an unknown lesson uses the same component with a link to the
+  lesson list. Mistyped or outdated links always say so instead of showing another page.
 - **Page transitions**: the page is keyed on its path inside `AnimatePresence mode="wait"`, so the
   old page fades out, the window scrolls to the top, and the new one rises in on the `soft`
   spring. The highlight behind the active nav link is a shared `layoutId` element that glides

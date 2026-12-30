@@ -12,6 +12,7 @@
 import { useReducedMotion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { NotFound } from '../../shell/NotFound';
 import { showToast } from '../../ui/toast';
 import { ChallengeContext, type ActiveChallenge } from '../challengeContext';
 import { markChallengeDone } from '../progress';
@@ -272,16 +273,12 @@ function Part({
 /** Shown for a lesson id that isn't in the registry. */
 function LessonNotFound() {
   return (
-    <main className="relative mx-auto max-w-3xl px-6 pt-16 pb-24">
-      <h1 className="text-headline font-semibold">No lesson here</h1>
-      <p className="mt-4 text-mist">
-        That lesson doesn't exist, or its address changed.{' '}
-        <Link to="/learn" className="text-ink underline underline-offset-4">
-          See all lessons
-        </Link>
-        .
-      </p>
-    </main>
+    <NotFound
+      heading="No lesson here"
+      missing="That lesson"
+      backTo="/learn"
+      backLabel="See all lessons"
+    />
   );
 }
 

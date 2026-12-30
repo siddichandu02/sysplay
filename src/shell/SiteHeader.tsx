@@ -13,7 +13,7 @@ import { SearchIcon } from './CommandPalette';
 import { Logo } from './Logo';
 import { setSheet } from './sheets';
 import { modKey } from './shortcutGroups';
-import { routeFor, SITE_ROUTES } from './routes';
+import { navPathFor, SITE_ROUTES } from './routes';
 
 /** Scroll distance in pixels after which the header gets its glass backing. */
 const GLASS_AFTER_PX = 12;
@@ -24,7 +24,7 @@ export function SiteHeader() {
   const reduceMotion = useReducedMotion();
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
-  const active = routeFor(pathname).path;
+  const active = navPathFor(pathname);
 
   useMotionValueEvent(scrollY, 'change', (y) => setScrolled(y > GLASS_AFTER_PX));
 

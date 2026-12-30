@@ -14,6 +14,7 @@ import { AppShell } from './shell/AppShell';
 import { CommandPalette } from './shell/CommandPalette';
 import { useGlobalKeys } from './shell/globalKeys';
 import { lazyPage, preloadWhenIdle } from './shell/lazyPage';
+import { NotFoundPage } from './shell/NotFound';
 import { ShortcutSheet } from './shell/ShortcutSheet';
 import { LEARNING_PATH, PROGRESS_PATH } from './shell/routes';
 import { Toaster } from './ui/Toaster';
@@ -69,7 +70,8 @@ export function App() {
             <Route path="/build" element={<BuildPage />} />
             <Route path="/build/:scenarioId" element={<ScenarioPage />} />
             <Route path="/kit" element={<KitPage />} />
-            <Route path="*" element={<HomePage />} />
+            <Route path="/" element={<HomePage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         )}
       </AppShell>

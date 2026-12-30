@@ -17,7 +17,7 @@ export interface SiteRoute {
   light: readonly [Accent, Accent];
 }
 
-/** The home page, also used for any path that doesn't match a page. */
+/** The home page; an address that matches no page borrows its light. */
 export const HOME_ROUTE: SiteRoute = {
   path: '/',
   label: 'Home',
@@ -64,4 +64,14 @@ export function routeFor(pathname: string): SiteRoute {
     SITE_ROUTES.find((route) => route.path !== '/' && pathname.startsWith(`${route.path}/`)) ??
     HOME_ROUTE
   );
+}
+
+/**
+ * The path of the nav item to mark as current, or null for an address that
+ * isn't one of the site's pages: the not-found page lights up no item, even
+ * though it borrows home's colours.
+ */
+export function navPathFor(pathname: string): string | null {
+  const route = routeFor(pathname);
+  return route === HOME_ROUTE && pathname !== HOME_ROUTE.path ? null : route.path;
 }

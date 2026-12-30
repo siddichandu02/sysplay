@@ -34,6 +34,8 @@ All notable changes to SysPlay are written down here. The format follows
   invisible one.
 - Search finds “Little’s law” whichever apostrophe you type; phone keyboards use a curly one,
   which used to find nothing.
+- A mistyped or outdated address shows “Nothing here” with a link home, instead of quietly
+  opening the home page under the wrong address.
 
 ## [1.0.0] - 2026-12-25
 

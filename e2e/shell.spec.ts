@@ -1,6 +1,6 @@
 /**
  * End-to-end checks for the frame around every page: header navigation,
- * footer, search, the Ctrl+K and ? sheets, and the learning path start.
+ * footer, the not-found page, search, the Ctrl+K and ? sheets, and the learning path start.
  */
 import { expect, test } from '@playwright/test';
 
@@ -23,6 +23,17 @@ test('every page has the footer', async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole('contentinfo')).toContainText('Runs entirely in your browser');
   }
+});
+
+test('an unknown address says so and leads home', async ({ page }) => {
+  await page.goto('./#/nowhere');
+  await expect(page.getByRole('heading', { level: 1, name: 'Nothing here' })).toBeVisible();
+  await expect(page).toHaveTitle('Page not found | SysPlay');
+  const nav = page.getByRole('navigation', { name: 'Main' });
+  await expect(nav.locator('[aria-current="page"]')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Go to the home page' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Learn system design');
+  await expect(page).toHaveTitle('SysPlay: learn system design by playing with it');
 });
 
 test('search finds a lesson and opens it', async ({ page }) => {
