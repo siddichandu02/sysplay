@@ -40,6 +40,9 @@ const SCORE = {
   titleLetters: 6,
 } as const;
 
+/** Left and right single quotes, folded into a plain apostrophe. */
+const CURLY_APOSTROPHES = /[\u2018\u2019]/g;
+
 /** A whole title equal to the query beats everything else. */
 const EXACT_BONUS = 200;
 
@@ -47,13 +50,16 @@ const EXACT_BONUS = 200;
 const MIN_LOOSE_LENGTH = 2;
 
 /**
- * Lower case without accents, so "Cafe" finds "Café". Keeps the length of
- * the text the same for plain Latin titles, which keeps marks aligned.
+ * Lower case without accents, so "Cafe" finds "Café". Curly apostrophes become
+ * straight ones: phone keyboards type "little’s" while a keyword may say
+ * "Little's", and the lesson text says "Little’s". Keeps the length of the
+ * text the same for plain Latin titles, which keeps marks aligned.
  */
 export function fold(text: string): string {
   return text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .replace(CURLY_APOSTROPHES, "'")
     .toLowerCase();
 }
 

@@ -64,6 +64,13 @@ describe('search', () => {
     expect(titles(search(items, 'CÁCHING'))).toEqual(['Caching']);
   });
 
+  it('reads curly and straight apostrophes the same', () => {
+    expect(fold('Little’s law')).toBe("little's law");
+    const law = [item('Queues', ["Little's law"]), item('Little’s law')];
+    expect(titles(search(law, 'little’s'))).toEqual(['Little’s law', 'Queues']);
+    expect(titles(search(law, "little's"))).toEqual(['Little’s law', 'Queues']);
+  });
+
   it('marks what matched in the title', () => {
     const marks = search(items, 'bal lo')[0]?.marks ?? [];
     expect(marks).toEqual([
@@ -112,5 +119,6 @@ describe('palette items', () => {
     expect(first('b-tree')).toBe('Database indexes');
     expect(first('dark mode')).toBe('Switch between dark and light');
     expect(first('url')).toBe('A URL shortener');
+    expect(first('little’s law')).toBe('Queues and back-pressure');
   });
 });

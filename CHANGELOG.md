@@ -32,6 +32,8 @@ All notable changes to SysPlay are written down here. The format follows
   and was pushed away when the page arrived).
 - Every switch is a single stop for the Tab key again; its knob had quietly become a second,
   invisible one.
+- Search finds “Little’s law” whichever apostrophe you type; phone keyboards use a curly one,
+  which used to find nothing.
 
 ## [1.0.0] - 2026-12-25
 
