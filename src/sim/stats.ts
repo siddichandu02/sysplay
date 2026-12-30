@@ -6,6 +6,7 @@
  * Pure and deterministic like the rest of `src/sim/`, so tests can pin exact
  * numbers.
  */
+import { clamp } from './math';
 
 /**
  * The `p`th percentile (0 to 100) of `values`, using the nearest-rank method:
@@ -16,7 +17,7 @@
 export function percentile(values: readonly number[], p: number): number {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
-  const rank = Math.ceil((Math.min(Math.max(p, 0), 100) / 100) * sorted.length);
+  const rank = Math.ceil((clamp(p, 0, 100) / 100) * sorted.length);
   return sorted[Math.max(rank, 1) - 1] as number;
 }
 

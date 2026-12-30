@@ -19,6 +19,7 @@
  */
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
 import type { EventId } from '../eventQueue';
+import { clamp } from '../math';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const RAFT_TICK_MS = 50;
@@ -213,8 +214,6 @@ export type RaftInput =
   | { type: 'bring-back' };
 
 type Ctx = SimContext<RaftEvent>;
-
-const clampTo = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 const serverOf = ({ servers }: RaftState, id: number) => servers[id] as Server;
 const runningOf = ({ servers }: RaftState) => servers.filter(({ state }) => state === 'up');
@@ -473,13 +472,13 @@ const model = (config: RaftConfig): SimModel<RaftState, RaftEvent, RaftInput, Ra
     switch (input.type) {
       // Timers that are running keep their time; the next ones use the new numbers.
       case 'wait':
-        config.waitMs = clampTo(input.ms, ...WAIT_RANGE_MS);
+        config.waitMs = clamp(input.ms, ...WAIT_RANGE_MS);
         return;
       case 'spread':
-        config.spreadMs = clampTo(input.ms, 0, MAX_SPREAD_MS);
+        config.spreadMs = clamp(input.ms, 0, MAX_SPREAD_MS);
         return;
       case 'heartbeat': {
-        config.heartbeatMs = clampTo(input.ms, ...HEARTBEAT_RANGE_MS);
+        config.heartbeatMs = clamp(input.ms, ...HEARTBEAT_RANGE_MS);
         for (const server of runningOf(state)) {
           if (server.beat === null) continue;
           ctx.cancel(server.beat);
@@ -529,11 +528,11 @@ const model = (config: RaftConfig): SimModel<RaftState, RaftEvent, RaftInput, Ra
         role,
         term: own,
         votes: votes.size,
-        timer: timer && clampTo((timer.endMs - nowMs) / (timer.endMs - timer.startMs), 0, 1),
+        timer: timer && clamp((timer.endMs - nowMs) / (timer.endMs - timer.startMs), 0, 1),
       })),
       messages: messages.map(({ sentMs, ...message }) => ({
         ...message,
-        progress: clampTo((nowMs - sentMs) / MESSAGE_MS, 0, 1),
+        progress: clamp((nowMs - sentMs) / MESSAGE_MS, 0, 1),
         stale: message.term < serverOf(state, message.to).term,
       })),
       term,

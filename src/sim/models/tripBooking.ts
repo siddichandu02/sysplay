@@ -19,6 +19,7 @@
  * it had not decided about, and goes on with its sagas where it left off.
  */
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
+import { clamp } from '../math';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const TRIP_TICK_MS = 50;
@@ -239,8 +240,6 @@ export type TripInput =
   | { type: 'restart' };
 
 type Ctx = SimContext<TripEvent>;
-
-const clampTo = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 const isHalf = ({ placed }: Trip) => placed.length > 0 && placed.length < ALL.length;
 
@@ -575,10 +574,10 @@ const model = (config: TripConfig): SimModel<TripState, TripEvent, TripInput, Tr
         config.carStep = input.step;
         return;
       case 'trips':
-        config.tripsPerSecond = clampTo(input.perSecond, ...TRIP_RANGE);
+        config.tripsPerSecond = clamp(input.perSecond, ...TRIP_RANGE);
         return;
       case 'no-car':
-        config.noCarShare = clampTo(input.share, ...NO_CAR_RANGE);
+        config.noCarShare = clamp(input.share, ...NO_CAR_RANGE);
         return;
       case 'crash':
         if (state.desk === 'up') state.desk = 'crashing';
@@ -591,7 +590,7 @@ const model = (config: TripConfig): SimModel<TripState, TripEvent, TripInput, Tr
 
   snapshot(state, ctx) {
     const { nowMs } = ctx;
-    const part = (sinceMs: number, lengthMs: number) => clampTo((nowMs - sinceMs) / lengthMs, 0, 1);
+    const part = (sinceMs: number, lengthMs: number) => clamp((nowMs - sinceMs) / lengthMs, 0, 1);
     return {
       timeMs: nowMs,
       plan: state.config.plan,

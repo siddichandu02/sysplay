@@ -18,6 +18,7 @@
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
 import type { EventId } from '../eventQueue';
 import { hash32 } from '../hash';
+import { clamp } from '../math';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const TOPIC_TICK_MS = 50;
@@ -234,7 +235,6 @@ export type TopicInput =
 
 type Ctx = SimContext<TopicEvent>;
 
-const clampTo = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 const between = (ctx: Ctx, [min, max]: readonly [number, number]) =>
   min + ctx.rng.next() * (max - min);
 const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
@@ -474,13 +474,13 @@ const model = (
         addPartition(state, ctx);
         break;
       case 'consumers': {
-        const count = Math.round(clampTo(input.count, 1, MAX_CONSUMERS));
+        const count = Math.round(clamp(input.count, 1, MAX_CONSUMERS));
         if (count === shipping.consumers.length) return;
         reassign(state, shipping, count, ctx);
         break;
       }
       case 'traffic':
-        config.messagesPerSecond = clampTo(input.perSecond, 0, MAX_TOPIC_TRAFFIC);
+        config.messagesPerSecond = clamp(input.perSecond, 0, MAX_TOPIC_TRAFFIC);
         if (state.arrival !== null) ctx.cancel(state.arrival);
         scheduleOrder(state, ctx.nowMs, ctx);
         return;
@@ -518,20 +518,20 @@ const model = (
         order,
         step,
         partition,
-        progress: clampTo((ctx.nowMs - startMs) / config.sendMs, 0, 1),
+        progress: clamp((ctx.nowMs - startMs) / config.sendMs, 0, 1),
       })),
       consumers: shipping.consumers.map(({ id, partitions, work }) => {
         if (!work) return { id, partitions: [...partitions], work: null };
         const { partition, startMs, doneMs } = work;
         const offset = shipping.bookmarks[partition] as number;
-        const progress = clampTo((ctx.nowMs - startMs) / (doneMs - startMs), 0, 1);
+        const progress = clamp((ctx.nowMs - startMs) / (doneMs - startMs), 0, 1);
         const order = logs[partition]?.[offset]?.order ?? 0;
         return { id, partitions: [...partitions], work: { partition, offset, order, progress } };
       }),
       idle: shipping.consumers.filter(({ partitions }) => partitions.length === 0).length,
       waiting: waitingFor(state, shipping),
       handledPerSecond:
-        state.handledAt.length / (clampTo(ctx.nowMs, TOPIC_TICK_MS, RATE_WINDOW_MS) / 1000),
+        state.handledAt.length / (clamp(ctx.nowMs, TOPIC_TICK_MS, RATE_WINDOW_MS) / 1000),
       recentMixUps: state.recent.filter(Boolean).length,
       streak: state.streak,
       lastMixUp: state.lastMixUp && { ...state.lastMixUp },

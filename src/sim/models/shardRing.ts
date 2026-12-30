@@ -20,6 +20,7 @@
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
 import type { EventId } from '../eventQueue';
 import { hash32, HASH_SPACE } from '../hash';
+import { clamp } from '../math';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const SHARD_TICK_MS = 50;
@@ -224,8 +225,6 @@ export type ShardInput =
 
 type Ctx = SimContext<ShardEvent>;
 
-const clampTo = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
-
 const activeIds = ({ active }: ShardState): ShardId[] =>
   active.flatMap((on, id) => (on ? [id] : []));
 
@@ -376,7 +375,7 @@ function viewRequest(config: ShardConfig, request: Request, nowMs: number): Shar
   if (sinceMs < walkMs) return { ...base, stage: 'walk', progress: sinceMs / walkMs };
   const flownMs = sinceMs - walkMs;
   if (flownMs < config.flyMs) return { ...base, stage: 'fly', progress: flownMs / config.flyMs };
-  const progress = clampTo((flownMs - config.flyMs) / config.doneMs, 0, 1);
+  const progress = clamp((flownMs - config.flyMs) / config.doneMs, 0, 1);
   return { ...base, stage: 'done', progress };
 }
 
@@ -452,12 +451,12 @@ const model = (
         reassign(state, 'rule');
         return;
       case 'points':
-        config.pointsPerServer = Math.round(clampTo(input.perServer, 1, MAX_POINTS));
+        config.pointsPerServer = Math.round(clamp(input.perServer, 1, MAX_POINTS));
         // Without a ring the points are only a setting for later.
         if (config.placement === 'ring') reassign(state, 'rule');
         return;
       case 'traffic':
-        config.requestsPerSecond = clampTo(input.perSecond, 0, MAX_SHARD_TRAFFIC);
+        config.requestsPerSecond = clamp(input.perSecond, 0, MAX_SHARD_TRAFFIC);
         if (state.arrival !== null) ctx.cancel(state.arrival);
         scheduleRequest(state, ctx.nowMs, ctx);
         return;
@@ -465,7 +464,7 @@ const model = (
         config.hot = input.on;
         return;
       case 'hot-copies':
-        config.hotCopies = Math.round(clampTo(input.copies, 1, MAX_HOT_COPIES));
+        config.hotCopies = Math.round(clamp(input.copies, 1, MAX_HOT_COPIES));
         return;
     }
   },
@@ -499,7 +498,7 @@ const model = (
         key,
         from: (keys[key] as Key).owner,
         to,
-        progress: clampTo((ctx.nowMs - startMs) / config.copyMs, 0, 1),
+        progress: clamp((ctx.nowMs - startMs) / config.copyMs, 0, 1),
       })),
       moving: keys.filter(({ owner, target }) => owner !== target).length,
       lastChange: state.lastChange,

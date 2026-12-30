@@ -22,6 +22,7 @@
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
 import type { EventId } from '../eventQueue';
 import { createRng } from '../random';
+import { clamp } from '../math';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const LSM_TICK_MS = 50;
@@ -249,7 +250,6 @@ export type LsmInput =
 type Ctx = SimContext<LsmEvent>;
 
 const ascending = (a: number, b: number) => a - b;
-const clampTo = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 const pickFrom = <T>(items: readonly T[], ctx: Ctx) =>
   items[Math.floor(ctx.rng.next() * items.length)] as T;
 const randomKey = (ctx: Ctx) => (1 + Math.floor(ctx.rng.next() * KEY_COUNT)) * KEY_STEP;
@@ -505,7 +505,7 @@ const model = (config: LsmConfig): SimModel<LsmState, LsmEvent, LsmInput, LsmSna
     const { config } = state;
     switch (input.type) {
       case 'traffic':
-        config.writesPerSecond = clampTo(input.perSecond, 0, MAX_WRITES_PER_SECOND);
+        config.writesPerSecond = clamp(input.perSecond, 0, MAX_WRITES_PER_SECOND);
         if (state.arrival !== null) ctx.cancel(state.arrival);
         scheduleWrite(state, ctx.nowMs, ctx);
         return;
@@ -516,7 +516,7 @@ const model = (config: LsmConfig): SimModel<LsmState, LsmEvent, LsmInput, LsmSna
         config.merging = input.on;
         return;
       case 'merge-at':
-        config.mergeAt = clampTo(Math.round(input.count), MIN_MERGE_AT, MAX_MERGE_AT);
+        config.mergeAt = clamp(Math.round(input.count), MIN_MERGE_AT, MAX_MERGE_AT);
         return;
       case 'merge-all':
         state.mergeAllAsked = true;

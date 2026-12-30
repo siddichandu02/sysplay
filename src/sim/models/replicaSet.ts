@@ -15,6 +15,7 @@
  */
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
 import type { EventId } from '../eventQueue';
+import { clamp } from '../math';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const REPLICA_TICK_MS = 50;
@@ -247,7 +248,6 @@ export type ReplicaInput =
 
 type Ctx = SimContext<ReplicaEvent>;
 
-const clampTo = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 const serverOf = (state: ReplicaState, id: ServerId) => state.servers[id] as Server;
 const leaderOf = (state: ReplicaState) => serverOf(state, state.leader);
 const followersOf = (state: ReplicaState) =>
@@ -463,7 +463,7 @@ function viewReads({ reads, config }: ReplicaState, nowMs: number): ReadView[] {
       ? (sinceMs - config.readTravelMs) / config.answerMs
       : sinceMs / config.readTravelMs;
     const stage = outcome ? ('answer' as const) : ('travel' as const);
-    return [{ id, server, pos, outcome, stage, progress: clampTo(progress, 0, 1) }];
+    return [{ id, server, pos, outcome, stage, progress: clamp(progress, 0, 1) }];
   });
 }
 
@@ -513,12 +513,12 @@ const model = (
     const { config } = state;
     switch (input.type) {
       case 'traffic':
-        config.writesPerSecond = clampTo(input.perSecond, 0, MAX_REPLICA_WRITES);
+        config.writesPerSecond = clamp(input.perSecond, 0, MAX_REPLICA_WRITES);
         if (state.arrival !== null) ctx.cancel(state.arrival);
         scheduleWrite(state, ctx.nowMs, ctx);
         return;
       case 'delay':
-        config.delayMs = clampTo(input.ms, MIN_DELAY_MS, MAX_DELAY_MS);
+        config.delayMs = clamp(input.ms, MIN_DELAY_MS, MAX_DELAY_MS);
         return;
       case 'wait-for':
         config.waitFor = input.followers;
@@ -555,7 +555,7 @@ const model = (
             id: entry.id,
             pos,
             to,
-            progress: clampTo((ctx.nowMs - departMs) / (arriveMs - departMs), 0, 1),
+            progress: clamp((ctx.nowMs - departMs) / (arriveMs - departMs), 0, 1),
           })),
       ),
       reads: viewReads(state, ctx.nowMs),

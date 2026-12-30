@@ -18,6 +18,7 @@
  */
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
 import type { EventId } from '../eventQueue';
+import { clamp } from '../math';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const TICKET_TICK_MS = 50;
@@ -231,7 +232,6 @@ type Ctx = SimContext<TicketEvent>;
 
 const OFFICES: readonly Office[] = [0, 1];
 const other = (office: Office): Office => (office === 0 ? 1 : 0);
-const clampTo = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 /** Which office may sell each seat alone under the `share` rule. */
 const SHARES: readonly Office[] = SEAT_RINGS.flatMap((seats) =>
@@ -554,11 +554,11 @@ const model = (
     const { config } = state;
     switch (input.type) {
       case 'customers':
-        config.customersPerSecond = clampTo(input.perSecond, ...CUSTOMER_RANGE);
+        config.customersPerSecond = clamp(input.perSecond, ...CUSTOMER_RANGE);
         return;
       case 'patience':
         // Counts from the next question on. Who is waiting already keeps the old deadline.
-        config.patienceMs = clampTo(input.ms, ...PATIENCE_RANGE);
+        config.patienceMs = clamp(input.ms, ...PATIENCE_RANGE);
         return;
       case 'rule':
         config.rule = input.rule;
@@ -574,7 +574,7 @@ const model = (
 
   snapshot(state, ctx) {
     const { nowMs } = ctx;
-    const part = (sinceMs: number, lengthMs: number) => clampTo((nowMs - sinceMs) / lengthMs, 0, 1);
+    const part = (sinceMs: number, lengthMs: number) => clamp((nowMs - sinceMs) / lengthMs, 0, 1);
     const view = (office: Office): OfficeView => {
       const waiting = state.customers.filter(
         (customer) => customer.office === office && customer.stage === 'wait',

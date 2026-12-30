@@ -20,6 +20,7 @@
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
 import type { EventId } from '../eventQueue';
 import { MAJORITY, RAFT_SERVERS } from './raft';
+import { clamp } from '../math';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const LOG_TICK_MS = 50;
@@ -233,8 +234,6 @@ export type LogInput =
   | { type: 'bring-back' };
 
 type Ctx = SimContext<LogEvent>;
-
-const clampTo = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 const serverOf = ({ servers }: LogState, id: number) => servers[id] as Server;
 const peerOf = ({ peers }: Server, id: number) => peers[id] as Peer;
@@ -605,7 +604,7 @@ const model = (config: LogConfig): SimModel<LogState, LogEvent, LogInput, LogSna
   onInput(state, input, ctx) {
     switch (input.type) {
       case 'rate':
-        state.config.writesPerSecond = clampTo(input.perSecond, ...WRITE_RANGE);
+        state.config.writesPerSecond = clamp(input.perSecond, ...WRITE_RANGE);
         scheduleWrite(
           state,
           Math.max(state.lastWriteMs + 1000 / state.config.writesPerSecond, ctx.nowMs),
@@ -667,7 +666,7 @@ const model = (config: LogConfig): SimModel<LogState, LogEvent, LogInput, LogSna
         up,
         role,
         term,
-        timer: timer && clampTo((timer.endMs - nowMs) / (timer.endMs - timer.startMs), 0, 1),
+        timer: timer && clamp((timer.endMs - nowMs) / (timer.endMs - timer.startMs), 0, 1),
         length: log.length,
         confirmed,
         entries: log.slice(viewStart),
@@ -682,7 +681,7 @@ const model = (config: LogConfig): SimModel<LogState, LogEvent, LogInput, LogSna
         term,
         pos: body.kind === 'append' ? body.start : body.kind === 'have' ? body.upTo - 1 : 0,
         count: body.kind === 'append' ? body.entries.length : 0,
-        progress: clampTo((nowMs - sentMs) / LOG_MESSAGE_MS, 0, 1),
+        progress: clamp((nowMs - sentMs) / LOG_MESSAGE_MS, 0, 1),
         lost,
       })),
       viewStart,

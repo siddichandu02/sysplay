@@ -21,6 +21,7 @@
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
 import type { EventId } from '../eventQueue';
 import { assign } from './kafkaTopic';
+import { clamp } from '../math';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const GROUP_TICK_MS = 50;
@@ -272,7 +273,6 @@ export type GroupInput =
 
 type Ctx = SimContext<GroupEvent>;
 
-const clampTo = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 const between = (ctx: Ctx, [min, max]: readonly [number, number]) =>
   min + ctx.rng.next() * (max - min);
 
@@ -670,7 +670,7 @@ const model = (
     const { config } = state;
     switch (input.type) {
       case 'traffic':
-        config.messagesPerSecond = clampTo(input.perSecond, 0, MAX_GROUP_TRAFFIC);
+        config.messagesPerSecond = clamp(input.perSecond, 0, MAX_GROUP_TRAFFIC);
         if (state.arrival !== null) ctx.cancel(state.arrival);
         scheduleArrival(state, ctx.nowMs, ctx);
         return;
@@ -678,7 +678,7 @@ const model = (
         setSaveWhen(state, input.when);
         return;
       case 'save-every':
-        config.saveEvery = Math.round(clampTo(input.messages, 1, MAX_SAVE_EVERY));
+        config.saveEvery = Math.round(clamp(input.messages, 1, MAX_SAVE_EVERY));
         return;
       case 'check-first':
         config.checkFirst = input.on;
@@ -687,7 +687,7 @@ const model = (
         config.handoverStyle = input.style;
         return;
       case 'timeout': {
-        const timeoutMs = clampTo(input.ms, ...TIMEOUT_RANGE_MS);
+        const timeoutMs = clamp(input.ms, ...TIMEOUT_RANGE_MS);
         if (timeoutMs === config.timeoutMs) return;
         config.timeoutMs = timeoutMs;
         state.freezeKept = null;
@@ -747,7 +747,7 @@ const model = (
           partition: work.partition,
           offset: work.offset,
           // A frozen one stays where it was.
-          progress: clampTo(
+          progress: clamp(
             ((silentSinceMs ?? nowMs) - work.startMs) / (work.doneMs - work.startMs),
             0,
             1,
@@ -757,10 +757,10 @@ const model = (
         silence:
           silentSinceMs === null || !trouble
             ? 0
-            : clampTo((nowMs - silentSinceMs) / trouble.timeoutMs, 0, 1),
+            : clamp((nowMs - silentSinceMs) / trouble.timeoutMs, 0, 1),
       })),
       phase: handover ? 'handover' : trouble && trouble.struckMs !== null ? 'silent' : 'working',
-      handover: handover ? clampTo((nowMs - handover.startMs) / HANDOVER_MS, 0, 1) : 0,
+      handover: handover ? clamp((nowMs - handover.startMs) / HANDOVER_MS, 0, 1) : 0,
       calm: isCalm(state),
       running: runningIds(state).length,
       waiting: partitions.reduce((total, { log, position }) => total + log.length - position, 0),

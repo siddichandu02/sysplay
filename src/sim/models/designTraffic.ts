@@ -28,6 +28,7 @@ import {
   type RoutingPart,
   type RoutingView,
 } from '../trafficRoutes';
+import { clamp } from '../math';
 
 /** Length of one simulation tick in ms. */
 export const TRAFFIC_TICK_MS = 50;
@@ -557,7 +558,7 @@ export function designTrafficModel(
           state.traffic = Math.max(0, input.requestsPerSecond);
           return;
         case 'reads':
-          state.readShare = Math.min(Math.max(input.share, 0), 1);
+          state.readShare = clamp(input.share, 0, 1);
           return;
         case 'break': {
           const part = state.parts.get(input.id);

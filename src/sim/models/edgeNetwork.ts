@@ -19,6 +19,7 @@
  * which is the worst moment, like the crashes in the other lessons.
  */
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
+import { clamp } from '../math';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const EDGE_TICK_MS = 50;
@@ -350,8 +351,6 @@ export type EdgeInput =
   | { type: 'launch' };
 
 type Ctx = SimContext<EdgeEvent>;
-
-const clampTo = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 const edgeRef = (index: CityIndex): PlaceRef => ({ kind: 'edge', index });
 const cityRef = (index: CityIndex): PlaceRef => ({ kind: 'city', index });
@@ -762,14 +761,14 @@ const model = (config: EdgeConfig): SimModel<NetworkState, EdgeEvent, EdgeInput,
     const { config } = state;
     switch (input.type) {
       case 'visitors':
-        config.visitorsPerSecond = clampTo(input.perSecond, ...VISITOR_RANGE);
+        config.visitorsPerSecond = clamp(input.perSecond, ...VISITOR_RANGE);
         return;
       case 'edge-ttl':
         // Counts for copies made from now on, like a new header from the origin.
-        config.edgeTtlMs = clampTo(input.ms, ...EDGE_TTL_RANGE);
+        config.edgeTtlMs = clamp(input.ms, ...EDGE_TTL_RANGE);
         return;
       case 'dns-ttl':
-        config.dnsTtlMs = clampTo(input.ms, ...DNS_TTL_RANGE);
+        config.dnsTtlMs = clamp(input.ms, ...DNS_TTL_RANGE);
         return;
       case 'coalesce':
         config.coalesce = input.on;
@@ -803,9 +802,9 @@ const model = (config: EdgeConfig): SimModel<NetworkState, EdgeEvent, EdgeInput,
   },
 
   snapshot(state, { nowMs }) {
-    const part = (sinceMs: number, lengthMs: number) => clampTo((nowMs - sinceMs) / lengthMs, 0, 1);
+    const part = (sinceMs: number, lengthMs: number) => clamp((nowMs - sinceMs) / lengthMs, 0, 1);
     const life = (fromMs: number, untilMs: number) =>
-      untilMs <= fromMs ? 0 : clampTo((untilMs - nowMs) / (untilMs - fromMs), 0, 1);
+      untilMs <= fromMs ? 0 : clamp((untilMs - nowMs) / (untilMs - fromMs), 0, 1);
     const inFlight = state.messages.filter(({ kind }) => kind === 'fetch' || kind === 'copy');
     return {
       timeMs: nowMs,
