@@ -11,6 +11,7 @@ import { accentVar } from '../../ui/accent';
 import { motionFor, STAGGER_SECONDS } from '../../ui/motion';
 import { LoopingDot } from '../LoopingDot';
 import type { StoryScene } from '../types';
+import { clamp } from '../../sim/math';
 
 const WIDTH = 320;
 const HEIGHT = 220;
@@ -92,7 +93,7 @@ const barIn = (boxes: readonly PageBox[], key: number) =>
 
 /** The database indexes story picture. */
 const IndexesScene: StoryScene = ({ step, reduceMotion }) => {
-  const at = Math.min(Math.max(step, 0), STEP_COUNT - 1);
+  const at = clamp(step, 0, STEP_COUNT - 1);
   const spring = motionFor('soft', reduceMotion);
   const zoomedOut = at === 4;
   const split = at >= 3;

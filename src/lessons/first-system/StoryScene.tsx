@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { accentVar } from '../../ui/accent';
 import { motionFor } from '../../ui/motion';
 import type { StoryScene } from '../types';
+import { clamp } from '../../sim/math';
 
 const WIDTH = 320;
 const HEIGHT = 220;
@@ -32,7 +33,7 @@ const STEP_COUNT = 4;
 
 /** The first lesson's story picture. */
 const FirstSystemScene: StoryScene = ({ step, reduceMotion }) => {
-  const at = Math.min(Math.max(step, 0), STEP_COUNT - 1);
+  const at = clamp(step, 0, STEP_COUNT - 1);
   const spread = at >= 3;
   const servers = spread ? SERVER_COLUMN : [LONE_SERVER];
   const spring = motionFor('soft', reduceMotion);

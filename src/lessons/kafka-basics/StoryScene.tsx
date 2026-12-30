@@ -9,6 +9,7 @@ import { accentVar } from '../../ui/accent';
 import { motionFor, STAGGER_SECONDS } from '../../ui/motion';
 import { LoopingDot, type StoryPoint } from '../LoopingDot';
 import type { StoryScene } from '../types';
+import { clamp } from '../../sim/math';
 
 const WIDTH = 320;
 const HEIGHT = 220;
@@ -147,7 +148,7 @@ const rowY = (row: number, { scale, pitch } = COLUMNS) =>
 
 /** The Kafka story picture. */
 const KafkaScene: StoryScene = ({ step, reduceMotion }) => {
-  const at = Math.min(Math.max(step, 0), STEPS.length - 1);
+  const at = clamp(step, 0, STEPS.length - 1);
   const state = STEPS[at] as StepState;
   const { places, read, second, bars, idle, caption, label } = state;
   const spring = motionFor('soft', reduceMotion);

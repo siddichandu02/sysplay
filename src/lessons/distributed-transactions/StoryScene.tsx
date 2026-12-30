@@ -10,6 +10,7 @@ import { accentVar } from '../../ui/accent';
 import { motionFor } from '../../ui/motion';
 import { LoopingDot } from '../LoopingDot';
 import type { StoryScene } from '../types';
+import { clamp } from '../../sim/math';
 
 const WIDTH = 320;
 const HEIGHT = 220;
@@ -116,7 +117,7 @@ const ABSENT: Bar = { x: 130, width: 0, look: 'gone' };
 
 /** The distributed transactions story picture. */
 const TripStoryScene: StoryScene = ({ step, reduceMotion }) => {
-  const at = Math.min(Math.max(step, 0), STEPS.length - 1);
+  const at = clamp(step, 0, STEPS.length - 1);
   const state = STEPS[at] as StepState;
   const { bars, undos, thread = [], deskDown = false, asking = false, waiting = 0 } = state;
   const stripes = useId();

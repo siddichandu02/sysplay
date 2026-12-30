@@ -8,6 +8,7 @@ import { accentVar } from '../../ui/accent';
 import { motionFor } from '../../ui/motion';
 import { LoopingDot, type StoryPoint } from '../LoopingDot';
 import type { StoryScene } from '../types';
+import { clamp } from '../../sim/math';
 
 const WIDTH = 320;
 const HEIGHT = 220;
@@ -129,7 +130,7 @@ const gapFor = (torn: boolean) => (torn ? GAP.torn : GAP.whole);
 
 /** The CAP story picture. */
 const TicketStoryScene: StoryScene = ({ step, reduceMotion }) => {
-  const at = Math.min(Math.max(step, 0), STEPS.length - 1);
+  const at = clamp(step, 0, STEPS.length - 1);
   const state = STEPS[at] as StepState;
   const { question, refused = false, caption, label } = state;
   const soft = motionFor('gentle', reduceMotion);

@@ -8,6 +8,7 @@ import { accentVar } from '../../ui/accent';
 import { motionFor } from '../../ui/motion';
 import { LoopingDot, type StoryPoint } from '../LoopingDot';
 import type { StoryScene } from '../types';
+import { clamp } from '../../sim/math';
 
 const WIDTH = 320;
 const HEIGHT = 220;
@@ -166,7 +167,7 @@ const PAIRS = SERVERS.flatMap((from) =>
 
 /** The Raft election story picture. */
 const RaftScene: StoryScene = ({ step, reduceMotion }) => {
-  const at = Math.min(Math.max(step, 0), STEPS.length - 1);
+  const at = clamp(step, 0, STEPS.length - 1);
   const { term, roles, timers, ballots, senders, terms, caption, label } = STEPS[at] as StepState;
   const spring = motionFor('soft', reduceMotion);
   const soft = motionFor('gentle', reduceMotion);

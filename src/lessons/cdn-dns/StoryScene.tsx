@@ -9,6 +9,7 @@ import { accentVar } from '../../ui/accent';
 import { motionFor } from '../../ui/motion';
 import { LoopingDot } from '../LoopingDot';
 import type { StoryScene } from '../types';
+import { clamp } from '../../sim/math';
 
 const WIDTH = 320;
 const HEIGHT = 220;
@@ -143,7 +144,7 @@ const COPY_COLOR: Record<Copies, string> = { none: line, fresh: mint, old: amber
 
 /** The CDN and DNS story picture. */
 const EdgeStoryScene: StoryScene = ({ step, reduceMotion }) => {
-  const at = Math.min(Math.max(step, 0), STEPS.length - 1);
+  const at = clamp(step, 0, STEPS.length - 1);
   const state = STEPS[at] as StepState;
   const { edges, copies, targets, broken, dns = false, purge = false, trips = 0 } = state;
   const soft = motionFor('gentle', reduceMotion);

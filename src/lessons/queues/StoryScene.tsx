@@ -12,6 +12,7 @@ import { accentVar } from '../../ui/accent';
 import { motionFor } from '../../ui/motion';
 import { LoopingDot, type StoryPoint } from '../LoopingDot';
 import type { StoryScene } from '../types';
+import { clamp } from '../../sim/math';
 
 const WIDTH = 320;
 const HEIGHT = 220;
@@ -42,7 +43,7 @@ const placeX = (index: number) => LINE.x + LINE.width - 16 - index * PLACE_GAP;
 
 /** The queues story picture. */
 const QueuesScene: StoryScene = ({ step, reduceMotion }) => {
-  const at = Math.min(Math.max(step, 0), STEP_COUNT - 1);
+  const at = clamp(step, 0, STEP_COUNT - 1);
   const spring = motionFor('soft', reduceMotion);
   const noLine = at === 0;
   const growing = at === 2;

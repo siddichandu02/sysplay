@@ -10,6 +10,7 @@ import { accentVar } from '../../ui/accent';
 import { motionFor, STAGGER_SECONDS } from '../../ui/motion';
 import { LoopingDot } from '../LoopingDot';
 import type { StoryScene } from '../types';
+import { clamp } from '../../sim/math';
 
 const WIDTH = 320;
 const HEIGHT = 220;
@@ -104,7 +105,7 @@ function tileLook(server: number, pos: number, step: number) {
 
 /** The replication story picture. */
 const ReplicationScene: StoryScene = ({ step, reduceMotion }) => {
-  const at = Math.min(Math.max(step, 0), STEPS.length - 1);
+  const at = clamp(step, 0, STEPS.length - 1);
   const { logs, rows, caption, label } = STEPS[at] as StepState;
   const spring = motionFor('soft', reduceMotion);
 

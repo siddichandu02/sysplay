@@ -9,6 +9,7 @@ import { accentVar } from '../../ui/accent';
 import { motionFor } from '../../ui/motion';
 import { LoopingDot } from '../LoopingDot';
 import type { StoryScene } from '../types';
+import { clamp } from '../../sim/math';
 
 const WIDTH = 320;
 const HEIGHT = 220;
@@ -145,7 +146,7 @@ const rowY = ({ row }: RowState, cut: boolean) =>
 
 /** The Raft log story picture. */
 const RaftLogScene: StoryScene = ({ step, reduceMotion }) => {
-  const at = Math.min(Math.max(step, 0), STEPS.length - 1);
+  const at = clamp(step, 0, STEPS.length - 1);
   const { rows, cut = false, sends, refusing = [], caption, label } = STEPS[at] as StepState;
   const spring = motionFor('soft', reduceMotion);
   const soft = motionFor('gentle', reduceMotion);

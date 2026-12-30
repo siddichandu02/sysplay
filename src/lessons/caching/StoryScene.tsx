@@ -10,6 +10,7 @@ import { accentVar } from '../../ui/accent';
 import { motionFor } from '../../ui/motion';
 import { LoopingDot } from '../LoopingDot';
 import type { StoryScene } from '../types';
+import { clamp } from '../../sim/math';
 
 const WIDTH = 320;
 const HEIGHT = 220;
@@ -135,7 +136,7 @@ const FRAMES: readonly Frame[] = [
 
 /** The caching story picture. */
 const CachingScene: StoryScene = ({ step, reduceMotion }) => {
-  const at = Math.min(Math.max(step, 0), STEP_COUNT - 1);
+  const at = clamp(step, 0, STEP_COUNT - 1);
   const spring = motionFor('soft', reduceMotion);
   const frame = FRAMES[at] as Frame;
   const stampede = at === STEP_COUNT - 1;

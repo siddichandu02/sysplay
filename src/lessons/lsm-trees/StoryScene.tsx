@@ -11,6 +11,7 @@ import { accentVar } from '../../ui/accent';
 import { motionFor, STAGGER_SECONDS } from '../../ui/motion';
 import { LoopingDot } from '../LoopingDot';
 import type { StoryScene } from '../types';
+import { clamp } from '../../sim/math';
 
 const WIDTH = 320;
 const HEIGHT = 220;
@@ -66,7 +67,7 @@ const isOldCopy = (table: number, column: number) =>
 
 /** The LSM trees story picture. */
 const LsmScene: StoryScene = ({ step, reduceMotion }) => {
-  const at = Math.min(Math.max(step, 0), STEP_COUNT - 1);
+  const at = clamp(step, 0, STEP_COUNT - 1);
   const spring = motionFor('soft', reduceMotion);
   const digging = at === 3 || at === 5;
 
