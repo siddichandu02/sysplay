@@ -44,6 +44,7 @@ const PAGES = [
   'build/blog',
   'kit',
   'nowhere',
+  'build/nope',
   ...LESSONS.map((id) => `learn/${id}`),
 ];
 

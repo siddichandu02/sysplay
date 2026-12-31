@@ -94,6 +94,15 @@ test('working on a scenario leaves the free design alone', async ({ page }) => {
   await expect(board.locator('[data-part]')).toHaveCount(5);
 });
 
+test('an unknown scenario says so and leads to the board', async ({ page }) => {
+  await page.goto('./#/build/nope');
+  await expect(page.getByRole('heading', { level: 1, name: 'No scenario here' })).toBeVisible();
+  await expect(page).toHaveTitle('Scenario not found | SysPlay');
+  await expect(page.getByRole('group', { name: 'Design board' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Go to the design board' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Design a system');
+});
+
 test('the progress map leads to the next unfinished lesson', async ({ page }) => {
   await withSaved(page, 'sysplay.progress', {
     'first-system': { storyStep: 3, challenges: ['a', 'b'], quizBest: 3 },

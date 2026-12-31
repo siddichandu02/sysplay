@@ -1,6 +1,6 @@
 /**
  * What an address that leads nowhere shows: a short heading, a line on what
- * happened and a link back. Unknown pages and unknown lessons both use it,
+ * happened and a link back. Unknown pages, lessons and scenarios all use it,
  * so a mistyped or outdated link always says so instead of quietly showing
  * some other page.
  */
