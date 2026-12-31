@@ -8,6 +8,8 @@
  * real pixel sizes.
  */
 
+import { clamp } from '../sim/math';
+
 /** A point in design space. */
 export interface Point {
   x: number;
@@ -41,7 +43,7 @@ export function bezierPoint([p0, p1, p2, p3]: Curve, t: number): Point {
 
 /** Clamps `value` into [0, 1]. */
 export function clamp01(value: number): number {
-  return Math.min(Math.max(value, 0), 1);
+  return clamp(value, 0, 1);
 }
 
 /** Linear blend from `from` to `to`. */

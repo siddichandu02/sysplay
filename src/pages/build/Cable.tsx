@@ -8,6 +8,7 @@ import { motion, useReducedMotion, useSpring, useTransform, type MotionValue } f
 import { useEffect } from 'react';
 import { cableCurve, curveMiddle, curvePath } from '../../render/boardGeometry';
 import type { Curve } from '../../render/geometry';
+import { clamp } from '../../sim/math';
 import { durations, easings, motionFor, springs } from '../../ui/motion';
 import type { BoardMotion, Floating } from './boardMotion';
 
@@ -19,7 +20,7 @@ const MAX_SWING_PX = 34;
 
 /** Limits a swing, so a fast throw doesn't fling the cable off the board. */
 function swing(lag: number): number {
-  return Math.min(Math.max(lag * SWING_SHARE, -MAX_SWING_PX), MAX_SWING_PX);
+  return clamp(lag * SWING_SHARE, -MAX_SWING_PX, MAX_SWING_PX);
 }
 
 /** The live curve between two moving points. */

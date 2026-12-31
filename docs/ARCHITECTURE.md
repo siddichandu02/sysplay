@@ -106,7 +106,7 @@ is and how it reacts; the engine owns the rest:
   each one up to a tick.
 - **Randomness**: the engine gives the model `ctx.rng`, a seeded generator (`random.ts`). Nothing
   in `src/sim/` calls `Math.random`.
-- **Shared helpers**: `math.ts` has `clamp`, which models use to keep learner settings in range, and `clampWhole` for settings that are counts.
+- **Shared helpers**: `math.ts` has `clamp`, which models use to keep learner settings in range, and `clampWhole` for settings that are counts. Scenes and pages use `clamp` too, so there is one bound check everywhere.
   The sim can't import `src/render/geometry.ts`, so small number helpers live here instead.
 - **Inputs**: learner actions ("kill server 2", "double traffic") go through `sim.send(input)`.
   They apply between ticks and are logged with the tick they landed on.

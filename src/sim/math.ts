@@ -1,6 +1,7 @@
 /**
- * Small number helpers shared by the engine and the models. Kept apart from
- * src/render/geometry.ts because the simulation must not import drawing code.
+ * Small number helpers shared by the engine, the models and the drawing code.
+ * They live here rather than in src/render/geometry.ts because the simulation
+ * must not import drawing code, while the drawing side may import from here.
  */
 
 /** `value` kept within `min` and `max`, both included. */

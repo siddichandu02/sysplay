@@ -16,6 +16,7 @@ import { drawCrack, drawLoadGlow, drawNode } from '../node';
 import { blendProgress, PACKET_RADIUS } from '../packet';
 import { seriesColors, type RenderPalette } from '../palette';
 import { MAJORITY, RAFT_SERVERS } from '../../sim/models/raft';
+import { clamp } from '../../sim/math';
 import {
   LOG_VIEW,
   type LogMessageView,
@@ -160,7 +161,7 @@ export function logPitchFor({ servers }: Pick<LogSnapshot, 'servers'>): number {
   const running = servers.filter(({ up }) => up);
   const oldest = Math.min(longest, ...running.map(({ confirmed }) => confirmed));
   const positions = longest - oldest + SPARE_POSITIONS;
-  return Math.min(Math.max((LOG.right - LOG.left) / positions, PITCH.min), PITCH.max);
+  return clamp((LOG.right - LOG.left) / positions, PITCH.min, PITCH.max);
 }
 
 /** Headline and detail about what the cluster is going through, or null when all is well. */
@@ -342,8 +343,7 @@ function drawTracks({ ctx, visuals, palette }: LogFrame): void {
 function cutY({ current, visuals }: LogFrame): number {
   const rows = logRowsOf(current.servers);
   const whole = current.servers.filter(({ cutOff }) => !cutOff).length;
-  const yAt = (row: number) =>
-    visuals.rows[rows.indexOf(Math.min(Math.max(row, 0), RAFT_SERVERS - 1))]?.y ?? 0;
+  const yAt = (row: number) => visuals.rows[rows.indexOf(clamp(row, 0, RAFT_SERVERS - 1))]?.y ?? 0;
   // The captions sit above the tiles, so the middle between rows would hit them.
   return (yAt(whole - 1) + yAt(whole)) / 2 - 3;
 }

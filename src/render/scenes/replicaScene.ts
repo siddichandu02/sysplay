@@ -13,6 +13,7 @@
  * always the top row; after a failover the rows trade places.
  */
 import { clamp01, easeToward, fitScene, lerp, settleEase, travelEase } from '../geometry';
+import { clamp } from '../../sim/math';
 import { drawCrack, drawNode } from '../node';
 import { PACKET_RADIUS } from '../packet';
 import type { RenderPalette } from '../palette';
@@ -124,7 +125,7 @@ export function pitchFor({
 }: Pick<ReplicaSnapshot, 'writesPerSecond' | 'delayMs'>): number {
   const gap = writesPerSecond * ((delayMs * 2) / 1000);
   const positions = gap * 1.3 + SPARE_POSITIONS;
-  return Math.min(Math.max((LOG.right - LOG.left) / positions, PITCH.min), PITCH.max);
+  return clamp((LOG.right - LOG.left) / positions, PITCH.min, PITCH.max);
 }
 
 /** Eases the visuals toward a snapshot. Call once per frame. */

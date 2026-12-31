@@ -8,6 +8,7 @@
  * sit an even gap apart and the whole row is centered between the scene's
  * margins.
  */
+import { clamp } from '../sim/math';
 import { readableFont } from './text';
 
 /** Space between a mark and its word, in design pixels. */
@@ -52,8 +53,7 @@ export function layoutLegendRow(widths: readonly number[], left: number, right: 
   const total = widths.reduce((sum, width) => sum + width, 0);
   const span = right - left;
   const gaps = widths.length - 1;
-  const gap =
-    gaps === 0 ? 0 : Math.max(LEGEND_MIN_GAP, Math.min(LEGEND_MAX_GAP, (span - total) / gaps));
+  const gap = gaps === 0 ? 0 : clamp((span - total) / gaps, LEGEND_MIN_GAP, LEGEND_MAX_GAP);
   const rowWidth = total + gap * gaps;
   let x = left + Math.max(0, (span - rowWidth) / 2);
   return widths.map((width) => {

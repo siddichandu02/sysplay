@@ -15,6 +15,7 @@ import {
   type BoardLayout,
 } from '../../render/boardGeometry';
 import type { Point } from '../../render/geometry';
+import { clamp } from '../../sim/math';
 import {
   addLink,
   addPart,
@@ -260,8 +261,8 @@ export function useDesignBoard(store: DesignStore): DesignBoard {
         return;
       }
       const inside = {
-        x: Math.min(Math.max(point.x, 0), layout.width),
-        y: Math.min(Math.max(point.y, 0), layout.height),
+        x: clamp(point.x, 0, layout.width),
+        y: clamp(point.y, 0, layout.height),
       };
       const cell = nearestFreeCell(design, pointCell(layout, inside), id ?? undefined);
       if (!cell) return;

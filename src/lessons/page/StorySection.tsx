@@ -6,6 +6,7 @@
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useState, type CSSProperties } from 'react';
+import { clamp } from '../../sim/math';
 import { accentVar } from '../../ui/accent';
 import { Button } from '../../ui/Button';
 import { motionFor } from '../../ui/motion';
@@ -38,7 +39,7 @@ export function StorySection({ lesson, content, startStep, onFinish }: StorySect
   const spring = motionFor('gentle', reduceMotion);
 
   function go(next: number) {
-    const target = Math.min(Math.max(next, 0), last);
+    const target = clamp(next, 0, last);
     if (target === step) return;
     setPosition({ step: target, direction: target > step ? 1 : -1 });
     markStoryStep(lesson.id, target);

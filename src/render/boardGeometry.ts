@@ -8,6 +8,7 @@
  * nothing else has to think about which way round the board is.
  */
 import { GRID_COLS, GRID_ROWS, type Cell, type Design, type DesignLink } from '../sim/design';
+import { clamp } from '../sim/math';
 import { bezierPoint, clamp01, type Curve, type Point } from './geometry';
 
 /** Boards narrower than this run top to bottom. */
@@ -71,8 +72,8 @@ export function pointCell(layout: BoardLayout, point: Point): Cell {
     layout.portrait,
   );
   return {
-    col: Math.min(Math.max(at.x, 0), GRID_COLS - 1),
-    row: Math.min(Math.max(at.y, 0), GRID_ROWS - 1),
+    col: clamp(at.x, 0, GRID_COLS - 1),
+    row: clamp(at.y, 0, GRID_ROWS - 1),
   };
 }
 

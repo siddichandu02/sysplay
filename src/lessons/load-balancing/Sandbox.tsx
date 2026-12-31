@@ -24,6 +24,7 @@ import { ServerHotspots } from '../../render/scenes/ServerHotspots';
 import { usePalette } from '../../render/usePalette';
 import { useSimCanvas } from '../../render/useSimCanvas';
 import { DEFAULT_LB_CONFIG, LB_TICK_MS, type Strategy } from '../../sim/models/loadBalancer';
+import { clamp } from '../../sim/math';
 import { Button } from '../../ui/Button';
 import { ChoiceGroup, type Choice } from '../../ui/ChoiceGroup';
 import { Slider } from '../../ui/Slider';
@@ -151,7 +152,7 @@ export default function LoadBalancingSandbox({ report }: SandboxProps<LoadBalanc
   }
 
   function changeTraffic(value: number) {
-    const clamped = Math.min(Math.max(value, TRAFFIC_MIN), TRAFFIC_MAX);
+    const clamped = clamp(value, TRAFFIC_MIN, TRAFFIC_MAX);
     run.model.setTraffic(clamped);
     setTraffic(clamped);
     markChange();

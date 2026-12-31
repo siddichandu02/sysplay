@@ -15,6 +15,7 @@
  * color, and the same order scattered over columns as confetti.
  */
 import { clamp01, easeToward, fitScene, lerp, type Curve, type Point } from '../geometry';
+import { clamp } from '../../sim/math';
 import { drawNode } from '../node';
 import { drawTravelling, drawTravellingOn } from '../packet';
 import { seriesColors, type RenderPalette } from '../palette';
@@ -302,7 +303,7 @@ const tileWidth = ({ width }: LaneVisual) => Math.min(width - LANES.gutter * 2, 
 const offsetY = ({ head }: LaneVisual, offset: number) => LANES.top + (head - offset) * TILE.pitch;
 /** Where a bookmark sits: the line between read and unread, or the bottom if that is out of view. */
 const markY = (lane: LaneVisual, offset: number) =>
-  Math.min(Math.max(offsetY(lane, offset), LANES.top), LANES.bottom);
+  clamp(offsetY(lane, offset), LANES.top, LANES.bottom);
 
 const railX = (lane: LaneVisual, side: -1 | 1) => lane.x + side * (tileWidth(lane) / 2 + RAIL_GAP);
 

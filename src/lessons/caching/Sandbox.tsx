@@ -26,6 +26,7 @@ import {
   type EvictionPolicy,
   type WriteMode,
 } from '../../sim/models/cache';
+import { clamp } from '../../sim/math';
 import { Button } from '../../ui/Button';
 import { ChoiceGroup, type Choice } from '../../ui/ChoiceGroup';
 import { Slider } from '../../ui/Slider';
@@ -144,7 +145,7 @@ export default function CachingSandbox({ report }: SandboxProps<CachingMetrics>)
   }
 
   function changeTraffic(value: number) {
-    const clamped = Math.min(Math.max(value, TRAFFIC_MIN), TRAFFIC_MAX);
+    const clamped = clamp(value, TRAFFIC_MIN, TRAFFIC_MAX);
     run.model.setTraffic(clamped);
     change({ traffic: clamped });
   }

@@ -24,6 +24,7 @@ import {
   type Curve,
   type Point,
 } from '../geometry';
+import { clamp } from '../../sim/math';
 import { drawCrack, drawNode } from '../node';
 import { drawTravelling } from '../packet';
 import { seriesColors, type RenderPalette } from '../palette';
@@ -329,7 +330,7 @@ function drawTapes(frame: GroupFrame, colors: readonly string[]): void {
 
 /** Left edge of the card at an offset: where the tape is cut into "read" and "not yet". */
 const cutX = (offset: number, head: number) =>
-  Math.min(Math.max(tapeX(offset - 0.5, head), LANES.left), LANES.right);
+  clamp(tapeX(offset - 0.5, head), LANES.left, LANES.right);
 
 /** The stretch a crash would repeat or skip, tinted red unless the list makes it harmless. */
 function drawGap({ ctx, current, palette }: GroupFrame, lane: LaneVisual, y: number): void {
