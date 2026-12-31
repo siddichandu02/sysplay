@@ -2,10 +2,10 @@
  * Everything the learner has done, at #/learn/progress: the map of lessons and
  * scenarios with the finished ones lit, and the achievements below it.
  */
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ACHIEVEMENTS, tallyProgress, type Count } from '../lessons/achievements';
 import { useProgressMap } from '../lessons/useProgress';
+import { usePageTitle } from '../shell/pageTitle';
 import { Card } from '../ui/Card';
 import { Badge } from './progress/Badge';
 import { mapStops } from './progress/mapStops';
@@ -27,9 +27,7 @@ export function ProgressPage() {
   }));
   const earned = badges.filter(({ count }) => count.have >= count.need).length;
 
-  useEffect(() => {
-    document.title = 'Your progress | SysPlay';
-  }, []);
+  usePageTitle('Your progress');
 
   return (
     <main className="relative mx-auto max-w-[76rem] px-4 pt-10 pb-16 sm:px-6 sm:pt-16">

@@ -62,8 +62,8 @@ footer around whatever page is open. Pages render only their own `<main>`.
 - **Pages as data**: `routes.ts` lists each page's path, nav label and the two accent colors the
   background light takes on. The header nav and the light both read from it.
 - **Not found**: an address that matches no page shows `NotFound.tsx` ("Nothing here", a link
-  home) with no nav item marked; an unknown lesson uses the same component with a link to the
-  lesson list. Mistyped or outdated links always say so instead of showing another page.
+  home) with no nav item marked; an unknown lesson or scenario uses the same component with a
+  link to the lesson list or the design board. Mistyped or outdated links always say so instead of showing another page.
 - **Page transitions**: the page is keyed on its path inside `AnimatePresence mode="wait"`, so the
   old page fades out, the window scrolls to the top, and the new one rises in on the `soft`
   spring. The highlight behind the active nav link is a shared `layoutId` element that glides
@@ -73,6 +73,9 @@ footer around whatever page is open. Pages render only their own `<main>`.
   Tab stop on every page and jumps to the same heading (`focusPage.ts`). It is a button, because
   with hash routing an `href="#main"` would be read as a route. A page that is still loading has
   no heading yet, so the focus step waits for it to appear.
+- **Tab titles**: `pageTitle.ts` has the one format ("Learning path | SysPlay"). The shell sets it
+  for pages in `routes.ts`; a page below one of them (a lesson, a scenario, the learning path)
+  calls `usePageTitle` with its own name.
 - **Lazy pages**: home and the lesson list ship with the first download; every other page is a
   `lazyPage()` (`lazyPage.tsx`) with its own chunk. About a second and a half after start-up the
   chunks are fetched one by one while the browser is idle, so later clicks rarely wait. A wait that

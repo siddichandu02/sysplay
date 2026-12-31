@@ -19,10 +19,7 @@ import { SiteFooter } from './SiteFooter';
 import { SiteHeader } from './SiteHeader';
 import { SkipLink } from './SkipLink';
 import { focusPageHeading } from './focusPage';
-
-/** Name used in page titles; home keeps the full title from index.html. */
-const SITE_NAME = 'SysPlay';
-const HOME_TITLE = 'SysPlay: learn system design by playing with it';
+import { HOME_TITLE, pageTitle } from './pageTitle';
 
 /** How far, in pixels, a page rises as it enters. */
 const ENTER_RISE_PX = 14;
@@ -45,7 +42,7 @@ export function AppShell({ children }: AppShellProps) {
   const ownsTitle = route.path === location.pathname;
   useEffect(() => {
     if (!ownsTitle) return;
-    document.title = route.path === '/' ? HOME_TITLE : `${route.label} | ${SITE_NAME}`;
+    document.title = route.path === '/' ? HOME_TITLE : pageTitle(route.label);
   }, [route, ownsTitle]);
 
   return (

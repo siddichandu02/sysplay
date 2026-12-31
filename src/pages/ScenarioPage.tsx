@@ -2,9 +2,9 @@
  * A scenario at #/build/:scenarioId: what is needed, and the designer to build
  * it with. Each scenario keeps its own design.
  */
-import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { NotFound } from '../shell/NotFound';
+import { usePageTitle } from '../shell/pageTitle';
 import { findScenario } from '../sim/scenarios';
 import { Designer } from './build/Designer';
 
@@ -13,9 +13,7 @@ export function ScenarioPage() {
   const { scenarioId } = useParams();
   const scenario = findScenario(scenarioId);
 
-  useEffect(() => {
-    document.title = `${scenario?.title ?? 'Scenario not found'} | SysPlay`;
-  }, [scenario]);
+  usePageTitle(scenario?.title ?? 'Scenario not found');
 
   if (!scenario) {
     return (

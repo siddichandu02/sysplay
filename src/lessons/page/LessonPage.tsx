@@ -13,6 +13,7 @@ import { useReducedMotion } from 'framer-motion';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { NotFound } from '../../shell/NotFound';
+import { usePageTitle } from '../../shell/pageTitle';
 import { showToast } from '../../ui/toast';
 import { ChallengeContext, type ActiveChallenge } from '../challengeContext';
 import { markChallengeDone } from '../progress';
@@ -42,9 +43,7 @@ export function LessonPage() {
   const { lessonId = '' } = useParams();
   const lesson = findLesson(lessonId);
 
-  useEffect(() => {
-    document.title = `${lesson?.title ?? 'Lesson not found'} | SysPlay`;
-  }, [lesson]);
+  usePageTitle(lesson?.title ?? 'Lesson not found');
 
   if (!lesson) return <LessonNotFound />;
   // Keyed so moving to another lesson starts with clean state.

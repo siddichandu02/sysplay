@@ -4,11 +4,12 @@
  * Picking a start dims the chapters before it and moves "Next up" there; the
  * saved progress still decides what counts as finished.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { learningPath, PATH_STARTS, type PathStart } from '../lessons/path';
 import { lessonPath } from '../lessons/registry';
 import { useProgressMap } from '../lessons/useProgress';
+import { usePageTitle } from '../shell/pageTitle';
 import { PROGRESS_PATH } from '../shell/routes';
 import { accentVar } from '../ui/accent';
 import { ChoiceGroup } from '../ui/ChoiceGroup';
@@ -28,9 +29,7 @@ export function PathPage() {
   const path = learningPath(useProgressMap(), start);
   const next = path.next;
 
-  useEffect(() => {
-    document.title = 'Learning path | SysPlay';
-  }, []);
+  usePageTitle('Learning path');
 
   const choose = (id: string) => {
     const chosen = PATH_STARTS.find((option) => option.id === id);

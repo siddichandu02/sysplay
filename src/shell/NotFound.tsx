@@ -4,8 +4,8 @@
  * so a mistyped or outdated link always says so instead of quietly showing
  * some other page.
  */
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { usePageTitle } from './pageTitle';
 
 /** Props for {@link NotFound}. */
 export interface NotFoundProps {
@@ -37,9 +37,7 @@ export function NotFound({ heading, missing, backTo, backLabel }: NotFoundProps)
 
 /** The page for any address that isn't one of the site's pages. */
 export function NotFoundPage() {
-  useEffect(() => {
-    document.title = 'Page not found | SysPlay';
-  }, []);
+  usePageTitle('Page not found');
   return (
     <NotFound
       heading="Nothing here"
