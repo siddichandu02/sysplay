@@ -20,7 +20,7 @@
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
 import type { EventId } from '../eventQueue';
 import { hash32, HASH_SPACE } from '../hash';
-import { clamp } from '../math';
+import { clamp, clampWhole } from '../math';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const SHARD_TICK_MS = 50;
@@ -451,7 +451,7 @@ const model = (
         reassign(state, 'rule');
         return;
       case 'points':
-        config.pointsPerServer = Math.round(clamp(input.perServer, 1, MAX_POINTS));
+        config.pointsPerServer = clampWhole(input.perServer, 1, MAX_POINTS);
         // Without a ring the points are only a setting for later.
         if (config.placement === 'ring') reassign(state, 'rule');
         return;
@@ -464,7 +464,7 @@ const model = (
         config.hot = input.on;
         return;
       case 'hot-copies':
-        config.hotCopies = Math.round(clamp(input.copies, 1, MAX_HOT_COPIES));
+        config.hotCopies = clampWhole(input.copies, 1, MAX_HOT_COPIES);
         return;
     }
   },

@@ -25,6 +25,7 @@
  * replay the same way.
  */
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
+import { clampWhole } from '../math';
 import { createLatencyWindow, type LatencyWindow } from '../stats';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
@@ -257,7 +258,7 @@ type Ctx = SimContext<LimiterEvent>;
 /** Stages that end in a short fade; the packet is gone once it finishes. */
 const FADING_STAGES: ReadonlySet<LimiterPacketStage> = new Set(['done', 'rejected', 'dropped']);
 
-const clampSetting = (value: number) => Math.round(Math.min(Math.max(value, 1), MAX_LIMIT));
+const clampSetting = (value: number) => clampWhole(value, 1, MAX_LIMIT);
 
 function scheduleArrival(state: LimiterState, afterMs: number, ctx: Ctx): void {
   const gapMs = ctx.rng.exponentialMs(state.config.traffic);

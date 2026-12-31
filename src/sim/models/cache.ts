@@ -24,6 +24,7 @@
  * the same seed and inputs always replay the same way.
  */
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
+import { clamp, clampWhole } from '../math';
 import { createLatencyWindow, type LatencyWindow } from '../stats';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
@@ -578,7 +579,7 @@ function drawRequest(state: CacheState, weights: readonly number[], ctx: Ctx) {
 
 /** Changes how many slots the cache has; entries beyond the new size are evicted. */
 function resize(state: CacheState, slots: number): void {
-  const size = Math.round(Math.min(Math.max(slots, 1), MAX_CACHE_SLOTS));
+  const size = clampWhole(slots, 1, MAX_CACHE_SLOTS);
   for (let slot = size; slot < state.slots.length; slot += 1) evict(state, slot);
   state.slots = Array.from({ length: size }, (_, slot) => state.slots[slot] ?? null);
 }
@@ -719,7 +720,7 @@ export function cacheModel(
           uses: entry?.uses ?? 0,
           freshness:
             entry && Number.isFinite(entry.expiresAtMs) && live.ttlMs > 0
-              ? Math.min(Math.max((entry.expiresAtMs - now) / live.ttlMs, 0), 1)
+              ? clamp((entry.expiresAtMs - now) / live.ttlMs, 0, 1)
               : 1,
           dirty: entry?.dirty ?? false,
           lastHitMs: entry?.lastHitMs ?? -Infinity,

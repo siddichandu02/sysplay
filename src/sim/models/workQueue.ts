@@ -23,6 +23,7 @@
  * at `drainRate` a second.
  */
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
+import { clampWhole } from '../math';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const QUEUE_TICK_MS = 50;
@@ -214,8 +215,6 @@ type Ctx = SimContext<QueueEvent>;
 
 /** Stages that end in a short fade; the message is gone once it finishes. */
 const FADING_STAGES: ReadonlySet<MessageStage> = new Set(['done', 'dropped', 'lost']);
-
-const clampWhole = (value: number, max: number) => Math.round(Math.min(Math.max(value, 1), max));
 
 const isDown = (state: QueueState, nowMs: number) => nowMs < state.downUntilMs;
 
@@ -423,7 +422,7 @@ export function queueModel(
           return;
         case 'capacity':
           // Whoever is already in line keeps their place; the door just shuts sooner.
-          state.config.capacity = clampWhole(input.size, MAX_CAPACITY);
+          state.config.capacity = clampWhole(input.size, 1, MAX_CAPACITY);
           return;
         case 'traffic':
           state.config.traffic = Math.max(0, input.messagesPerSecond);
@@ -433,7 +432,7 @@ export function queueModel(
           return;
         case 'consumers':
           // A consumer that is let go finishes the message it has.
-          state.config.consumers = clampWhole(input.count, MAX_CONSUMERS);
+          state.config.consumers = clampWhole(input.count, 1, MAX_CONSUMERS);
           return;
         case 'slow':
           state.config.slow = input.on;

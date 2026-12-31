@@ -29,6 +29,7 @@ import {
   type TreeNode,
 } from '../btree';
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
+import { clampWhole } from '../math';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const TABLE_TICK_MS = 50;
@@ -198,9 +199,6 @@ export type TableInput =
   | { type: 'covering'; on: boolean };
 
 type Ctx = SimContext<never>;
-
-const clampWhole = (value: number, min: number, max: number) =>
-  Math.round(Math.min(Math.max(value, min), max));
 
 function viewOf(pages: number[][], tree: BTree): TableState['view'] {
   return {
@@ -399,7 +397,7 @@ const model = (config: TableConfig): SimModel<TableState, never, TableInput, Tab
     switch (input.type) {
       case 'insert': {
         const room = MAX_ROWS - state.rows - state.pendingInserts;
-        const count = Math.min(Math.max(Math.round(input.count), 0), room);
+        const count = clampWhole(input.count, 0, room);
         if (count === 0) return;
         state.pendingInserts += count;
         interruptRace(state, ctx);

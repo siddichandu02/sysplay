@@ -22,7 +22,7 @@
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
 import type { EventId } from '../eventQueue';
 import { createRng } from '../random';
-import { clamp } from '../math';
+import { clamp, clampWhole } from '../math';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const LSM_TICK_MS = 50;
@@ -516,7 +516,7 @@ const model = (config: LsmConfig): SimModel<LsmState, LsmEvent, LsmInput, LsmSna
         config.merging = input.on;
         return;
       case 'merge-at':
-        config.mergeAt = clamp(Math.round(input.count), MIN_MERGE_AT, MAX_MERGE_AT);
+        config.mergeAt = clampWhole(input.count, MIN_MERGE_AT, MAX_MERGE_AT);
         return;
       case 'merge-all':
         state.mergeAllAsked = true;

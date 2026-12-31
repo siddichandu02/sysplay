@@ -18,7 +18,7 @@
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
 import type { EventId } from '../eventQueue';
 import { hash32 } from '../hash';
-import { clamp } from '../math';
+import { clamp, clampWhole } from '../math';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const TOPIC_TICK_MS = 50;
@@ -474,7 +474,7 @@ const model = (
         addPartition(state, ctx);
         break;
       case 'consumers': {
-        const count = Math.round(clamp(input.count, 1, MAX_CONSUMERS));
+        const count = clampWhole(input.count, 1, MAX_CONSUMERS);
         if (count === shipping.consumers.length) return;
         reassign(state, shipping, count, ctx);
         break;

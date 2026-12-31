@@ -21,7 +21,7 @@
 import { createSimulation, type SimContext, type SimModel, type Simulation } from '../engine';
 import type { EventId } from '../eventQueue';
 import { assign } from './kafkaTopic';
-import { clamp } from '../math';
+import { clamp, clampWhole } from '../math';
 
 /** Length of one simulation tick in milliseconds (20 ticks per second). */
 export const GROUP_TICK_MS = 50;
@@ -678,7 +678,7 @@ const model = (
         setSaveWhen(state, input.when);
         return;
       case 'save-every':
-        config.saveEvery = Math.round(clamp(input.messages, 1, MAX_SAVE_EVERY));
+        config.saveEvery = clampWhole(input.messages, 1, MAX_SAVE_EVERY);
         return;
       case 'check-first':
         config.checkFirst = input.on;
