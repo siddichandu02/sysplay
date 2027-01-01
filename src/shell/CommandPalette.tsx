@@ -18,6 +18,7 @@ import { plural } from '../ui/words';
 import { paletteItems, type PaletteGroup, type PaletteItem } from './paletteItems';
 import { search, splitByMarks, type SearchHit } from './search';
 import { setSheet, useOpenSheet } from './sheets';
+import { Kbd } from '../ui/Kbd';
 
 /** Built once: the registries don't change while the app runs. */
 const ITEMS = paletteItems();
@@ -223,11 +224,7 @@ function ResultRow({ hit, id, index, active, onHover, onPick }: ResultRowProps) 
 
 /** A small key cap. */
 function Key({ children }: { children: string }) {
-  return (
-    <kbd className="inline-grid h-5 min-w-5 place-items-center rounded border border-line-strong px-1 font-sans text-[0.6875rem] font-semibold">
-      {children}
-    </kbd>
-  );
+  return <Kbd size="xs">{children}</Kbd>;
 }
 
 /** Magnifying glass, also used by the header button. */

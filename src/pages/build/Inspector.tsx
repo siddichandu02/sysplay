@@ -13,6 +13,7 @@ import { PartGlyph } from './PartGlyph';
 import { PartTrafficDetails } from './TrafficPanel';
 import { useTrafficValue, type BoardTraffic } from './useBoardTraffic';
 import type { DesignBoard } from './useDesignBoard';
+import { Kbd } from '../../ui/Kbd';
 
 /** Keyboard help, as key and effect. Undo names Cmd on a Mac, as the shortcuts sheet does. */
 function keyHelp(): readonly (readonly [string, string])[] {
@@ -201,9 +202,7 @@ function Help() {
         {keyHelp().map(([key, effect]) => (
           <div key={key} className="contents">
             <dt>
-              <kbd className="inline-grid h-6 min-w-6 place-items-center rounded-md border border-line-strong bg-surface px-1.5 font-sans text-xs font-semibold text-ink">
-                {key}
-              </kbd>
+              <Kbd className="text-ink">{key}</Kbd>
             </dt>
             <dd className="text-mist">{effect}</dd>
           </div>

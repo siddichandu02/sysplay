@@ -6,6 +6,7 @@
 import { Dialog } from '../ui/Dialog';
 import { setSheet, useOpenSheet } from './sheets';
 import { shortcutGroups } from './shortcutGroups';
+import { Kbd } from '../ui/Kbd';
 
 /** The sheet, mounted once at the top of the app. */
 export function ShortcutSheet() {
@@ -51,12 +52,9 @@ export function ShortcutSheet() {
                   <dt className="text-[0.9375rem] text-ink">{line.label}</dt>
                   <dd className="flex shrink-0 gap-1">
                     {line.keys.map((key) => (
-                      <kbd
-                        key={key}
-                        className="inline-grid h-7 min-w-7 place-items-center rounded-lg border border-line-strong bg-surface px-2 font-sans text-xs font-semibold text-ink shadow-[inset_0_-1px_0_var(--sp-line-strong)]"
-                      >
+                      <Kbd key={key} size="md" className="text-ink">
                         {key}
-                      </kbd>
+                      </Kbd>
                     ))}
                   </dd>
                 </div>

@@ -9,6 +9,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useId, useRef, useState } from 'react';
 import { motionFor } from './motion';
 import { SHORTCUT_HELP } from './timeShortcuts';
+import { Kbd } from './Kbd';
 
 /** Props for {@link ShortcutHint}. */
 export interface ShortcutHintProps {
@@ -81,9 +82,7 @@ export function ShortcutHint({ className = '', onMore }: ShortcutHintProps) {
               {SHORTCUT_HELP.map((shortcut) => (
                 <div key={shortcut.keys} className="contents">
                   <dt>
-                    <kbd className="inline-grid h-6 min-w-6 place-items-center rounded-md border border-line-strong bg-surface px-1.5 font-sans text-xs font-semibold text-ink">
-                      {shortcut.keys}
-                    </kbd>
+                    <Kbd className="text-ink">{shortcut.keys}</Kbd>
                   </dt>
                   <dd className="text-mist">{shortcut.label}</dd>
                 </div>
@@ -102,12 +101,7 @@ export function ShortcutHint({ className = '', onMore }: ShortcutHintProps) {
                 className="mt-4 flex w-full cursor-pointer items-center justify-between rounded-full border border-line px-3.5 py-2 text-sm font-medium text-ink transition-colors duration-200 hover:bg-surface-hover"
               >
                 All shortcuts
-                <kbd
-                  aria-hidden="true"
-                  className="inline-grid h-6 min-w-6 place-items-center rounded-md border border-line-strong bg-surface px-1.5 font-sans text-xs font-semibold"
-                >
-                  ?
-                </kbd>
+                <Kbd decorative>?</Kbd>
               </button>
             )}
           </motion.div>

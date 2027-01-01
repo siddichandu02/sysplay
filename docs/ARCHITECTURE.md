@@ -47,7 +47,8 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
 - **Words**: `words.ts` has `plural(count, noun)` ("1 read", "3 reads") for the text that
   challenges, narration and scenes build from live numbers. Use it instead of a local copy.
 - **Components**: `Button`, `Card`, `Slider`, `Toggle`, `ChoiceGroup`, `Tooltip`, `ThemeToggle`,
-  `StatTile`, `Dialog` (focus trap, Escape, focus back on close), `ShortcutHint`, and the smaller
+  `StatTile`, `Dialog` (focus trap, Escape, focus back on close), `ShortcutHint`, `Kbd` (the one key cap
+  used by every bit of keyboard help), and the smaller
   motion pieces: `NumberTicker` (numbers that count to their new value), `ProgressRing`, `Burst`
   (the sparks of a finished challenge), `AutoHeight` (a box that springs to its content's height)
   and `TimeControlCluster`. Controls are built on native elements (`<button>`, `<input type="range">`,
