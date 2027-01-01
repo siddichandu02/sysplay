@@ -67,15 +67,20 @@ export function timeActionFor(event: ShortcutKey): TimeAction | null {
   return action;
 }
 
+/** A sheet or other modal dialog: keys pressed in it belong to it, not the page behind. */
+const MODAL_SELECTOR = '[aria-modal="true"]';
+
 /**
  * Whether focus is on nothing the learner can operate: the page itself, or a
- * heading or section that was only focused to say where they are.
+ * heading or section that was only focused to say where they are. A modal
+ * dialog's own panel (focused by a click on its text) doesn't count.
  */
 export function isPageFocus(target: EventTarget | null): boolean {
   if (target === document.body || target === document.documentElement) return true;
   return (
     target instanceof HTMLElement &&
     target.getAttribute('tabindex') === '-1' &&
+    target.closest(MODAL_SELECTOR) === null &&
     !target.matches(`${PRESSABLE_SELECTOR}, input, textarea, select`)
   );
 }

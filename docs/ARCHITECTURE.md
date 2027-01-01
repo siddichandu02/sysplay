@@ -508,7 +508,8 @@ section uses `overflow: clip` rather than `hidden` so sticky still works). On ph
 stage, knobs, then readouts. It wires the time
 shortcuts (Space play/pause, `.` step, `[` `]` speed, `R` reset; see `src/ui/timeShortcuts.ts`)
 while focus is inside the sandbox, or on the page itself since there is one sandbox per lesson.
-Shortcuts never fire while typing in a field, and Space on a button still presses the button.
+Shortcuts never fire while typing in a field or while a sheet (any modal dialog) is open, and
+Space on a button still presses the button.
 
 ### Accessibility
 

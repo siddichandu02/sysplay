@@ -7,7 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { useRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { createTimeControls, type TimeControls } from '../sim/timeControls';
-import { timeActionFor, useTimeShortcuts, type ShortcutKey } from './timeShortcuts';
+import { isPageFocus, timeActionFor, useTimeShortcuts, type ShortcutKey } from './timeShortcuts';
 
 function key(overrides: Partial<ShortcutKey>): ShortcutKey {
   return { key: ' ', ctrlKey: false, metaKey: false, altKey: false, target: null, ...overrides };
@@ -36,6 +36,26 @@ describe('timeActionFor', () => {
     expect(timeActionFor(key({ key: ' ', target: button }))).toBeNull();
     expect(timeActionFor(key({ key: '.', target: button }))).toBe('step');
     expect(timeActionFor(key({ key: ' ', target: range }))).toBe('toggle');
+  });
+});
+
+describe('isPageFocus', () => {
+  it('counts the page and a heading focused only to say where you are', () => {
+    const heading = document.createElement('h2');
+    heading.tabIndex = -1;
+    expect(isPageFocus(document.body)).toBe(true);
+    expect(isPageFocus(heading)).toBe(true);
+    expect(isPageFocus(document.createElement('button'))).toBe(false);
+  });
+
+  it('leaves a modal dialog to itself, even its own panel', () => {
+    const dialog = document.createElement('div');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.tabIndex = -1;
+    const title = dialog.appendChild(document.createElement('h2'));
+    title.tabIndex = -1;
+    expect(isPageFocus(dialog)).toBe(false);
+    expect(isPageFocus(title)).toBe(false);
   });
 });
 

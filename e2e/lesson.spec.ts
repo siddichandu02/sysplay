@@ -65,6 +65,24 @@ test('sandbox takes keyboard shortcuts from the page', async ({ page }) => {
   await expect(sandbox.getByRole('button', { name: /^Speed: normal speed/ })).toBeVisible();
 });
 
+test('sandbox keys stay with an open sheet', async ({ page }) => {
+  await page.goto('./#/learn/first-system');
+  const sandbox = page.getByRole('region', { name: 'First system sandbox' });
+  await expect(sandbox.getByRole('button', { name: 'Pause simulation' })).toBeVisible();
+
+  await page.evaluate('document.activeElement?.blur()');
+  await page.keyboard.press('?');
+  const sheet = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  // A click on the sheet's heading puts focus on the sheet itself.
+  await sheet.getByRole('heading').first().click();
+  await page.keyboard.press('Space');
+  await page.keyboard.press(']');
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+  await expect(sandbox.getByRole('button', { name: 'Pause simulation' })).toBeVisible();
+  await expect(sandbox.getByRole('button', { name: /^Speed: normal speed/ })).toBeVisible();
+});
+
 test('a challenge runs over the sandbox and is saved when met', async ({ page }) => {
   await page.goto('./#/learn/first-system');
   await page.getByRole('button', { name: 'Start: Find the breaking point' }).click();

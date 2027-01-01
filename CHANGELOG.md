@@ -42,6 +42,8 @@ All notable changes to SysPlay are written down here. The format follows
   taking back the last change to your design behind it.
 - The shortcuts sheet lists Ctrl+Y for redo on the design board, and the board's own key help
   says ⌘ Z on a Mac.
+- With the shortcuts sheet open over a lesson, Space and the speed keys no longer pause or speed up
+  the sandbox behind it after a click on the sheet.
 
 ## [1.0.0] - 2026-12-25
 
