@@ -116,6 +116,20 @@ test('the design is still there after a reload', async ({ page }) => {
   await expect(part(board, 'queue-1')).toBeVisible();
 });
 
+test('undo in the search field stays in the search field', async ({ page }) => {
+  const board = await openBoard(page);
+  await page.getByRole('button', { name: 'Add a queue' }).click();
+  await expect(part(board, 'queue-1')).toBeVisible();
+
+  await page.keyboard.press('Control+k');
+  const search = page.getByRole('combobox');
+  await search.pressSequentially('cache');
+  await search.press('Control+z');
+  await page.keyboard.press('Escape');
+  await expect(search).toBeHidden();
+  await expect(part(board, 'queue-1')).toBeVisible();
+});
+
 /** Sets the traffic slider by its position; 4 is 1,000 requests a second and 6 is 2,000. */
 async function setTraffic(page: Page, stop: number): Promise<void> {
   await page.getByRole('slider', { name: 'Traffic', exact: true }).fill(String(stop));

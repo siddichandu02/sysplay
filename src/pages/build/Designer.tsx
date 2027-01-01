@@ -14,8 +14,10 @@ import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { motionFor } from '../../ui/motion';
 import { useTimeShortcuts } from '../../ui/timeShortcuts';
+import { openSheetNow } from '../../shell/sheets';
 import { Board } from './Board';
 import { designStoreFor } from './designStore';
+import { historyActionFor } from './historyKeys';
 import { Inspector } from './Inspector';
 import { LaunchPanel } from './LaunchPanel';
 import { TrafficBar, TrafficReadouts, TrafficSliders } from './TrafficPanel';
@@ -141,7 +143,7 @@ function Toolbar({ board, traffic }: Pieces) {
   );
 }
 
-/** Ctrl+Z, Ctrl+Shift+Z and Ctrl+Y (or Cmd) anywhere on the page. */
+/** Ctrl+Z, Ctrl+Shift+Z and Ctrl+Y (or Cmd) anywhere on the page; see historyKeys.ts. */
 function useUndoShortcuts(board: DesignBoard) {
   const latest = useRef(board);
   useEffect(() => {
@@ -149,11 +151,10 @@ function useUndoShortcuts(board: DesignBoard) {
   });
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!event.ctrlKey && !event.metaKey) return;
-      const key = event.key.toLowerCase();
-      if (key === 'z' && !event.shiftKey) latest.current.undo();
-      else if (key === 'y' || key === 'z') latest.current.redo();
-      else return;
+      const action = historyActionFor(event, openSheetNow() !== null);
+      if (!action) return;
+      if (action === 'undo') latest.current.undo();
+      else latest.current.redo();
       event.preventDefault();
     };
     window.addEventListener('keydown', onKeyDown);

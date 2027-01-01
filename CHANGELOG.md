@@ -38,6 +38,8 @@ All notable changes to SysPlay are written down here. The format follows
   opening the home page under the wrong address.
 - A scenario address that doesn’t exist shows the same calm message, with a link to the design
   board.
+- On the design board, undo in the search field undoes your typing again, instead of quietly
+  taking back the last change to your design behind it.
 
 ## [1.0.0] - 2026-12-25
 
