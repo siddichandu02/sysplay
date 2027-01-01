@@ -5,6 +5,7 @@
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import type { ReactNode } from 'react';
+import { modKey } from '../../shell/shortcutGroups';
 import { KIND_INFO, partById, partName, type Part } from '../../sim/design';
 import { Button } from '../../ui/Button';
 import { motionFor } from '../../ui/motion';
@@ -13,14 +14,16 @@ import { PartTrafficDetails } from './TrafficPanel';
 import { useTrafficValue, type BoardTraffic } from './useBoardTraffic';
 import type { DesignBoard } from './useDesignBoard';
 
-/** Keyboard help, as key and effect. */
-const KEYS: readonly (readonly [string, string])[] = [
-  ['Arrows', 'Move the selected component'],
-  ['C', 'Connect it'],
-  ['B', 'Break or repair it'],
-  ['Del', 'Remove it'],
-  ['Ctrl Z', 'Undo'],
-];
+/** Keyboard help, as key and effect. Undo names Cmd on a Mac, as the shortcuts sheet does. */
+function keyHelp(): readonly (readonly [string, string])[] {
+  return [
+    ['Arrows', 'Move the selected component'],
+    ['C', 'Connect it'],
+    ['B', 'Break or repair it'],
+    ['Del', 'Remove it'],
+    [`${modKey()} Z`, 'Undo'],
+  ];
+}
 
 /** The selected component, or how to use the board. */
 export function Inspector({ board, traffic }: { board: DesignBoard; traffic: BoardTraffic }) {
@@ -195,7 +198,7 @@ function Help() {
         <li>Your design is saved in this browser.</li>
       </ul>
       <dl className="mt-6 hidden grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2 text-sm lg:grid">
-        {KEYS.map(([key, effect]) => (
+        {keyHelp().map(([key, effect]) => (
           <div key={key} className="contents">
             <dt>
               <kbd className="inline-grid h-6 min-w-6 place-items-center rounded-md border border-line-strong bg-surface px-1.5 font-sans text-xs font-semibold text-ink">

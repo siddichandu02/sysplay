@@ -54,7 +54,7 @@ export function shortcutGroups(): readonly ShortcutGroup[] {
       lines: [{ keys: ['←', '→'], label: 'Previous or next step' }],
     },
     {
-      // BoardPart.tsx, Board.tsx and the undo keys in Designer.tsx.
+      // BoardPart.tsx and Board.tsx.
       title: 'Design board, on a component',
       lines: [
         { keys: ['←', '↑', '→', '↓'], label: 'Move it' },
@@ -62,8 +62,15 @@ export function shortcutGroups(): readonly ShortcutGroup[] {
         { keys: ['B'], label: 'Break or repair it' },
         { keys: ['Delete'], label: 'Remove it' },
         { keys: ['Esc'], label: 'Let go of it' },
+      ],
+    },
+    {
+      // historyKeys.ts: anywhere on the board page, except in a text field.
+      title: 'Design board, anywhere',
+      lines: [
         { keys: [mod, 'Z'], label: 'Undo' },
         { keys: [mod, 'Shift', 'Z'], label: 'Redo' },
+        { keys: [mod, 'Y'], label: 'Redo, too' },
       ],
     },
   ];
