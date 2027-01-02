@@ -99,3 +99,31 @@ describe('progressLabel', () => {
     expect(progressLabel({ ...EMPTY_PROGRESS, quizBest: 0 })).toBe('Finished');
   });
 });
+
+describe('progress from another tab', () => {
+  it('is picked up at once and kept by the next save here', () => {
+    markChallengeDone('queues', 'mine');
+    const listener = vi.fn();
+    const stop = subscribeProgress(listener);
+    // The other tab finished a challenge in a different lesson.
+    const theirs = JSON.stringify({
+      ...getProgress(),
+      caching: { storyStep: 3, challenges: ['theirs'], quizBest: null },
+    });
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: PROGRESS_STORAGE_KEY,
+        newValue: theirs,
+        storageArea: window.localStorage,
+      }),
+    );
+    expect(listener).toHaveBeenCalled();
+    expect(lessonProgress('caching').challenges).toEqual(['theirs']);
+
+    markStoryStep('queues', 2);
+    const saved = parseProgress(localStorage.getItem(PROGRESS_STORAGE_KEY));
+    expect(saved.caching?.challenges).toEqual(['theirs']);
+    expect(saved.queues?.challenges).toEqual(['mine']);
+    stop();
+  });
+});

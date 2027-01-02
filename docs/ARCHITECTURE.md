@@ -537,8 +537,9 @@ The shared pieces carry most of it, so a new lesson gets it for free:
 
 `progress.ts` keeps, per lesson, the furthest story step, finished challenge ids and the best
 quiz score in localStorage (`sysplay.progress`). Reads are defensive: anything malformed is
-dropped, and if storage refuses writes the progress still holds for the visit. Components read it
-through `useLessonProgress`.
+dropped, and if storage refuses writes the progress still holds for the visit. Progress saved in
+another open tab is picked up at once (`watchOtherTabs` in `src/ui/otherTabs.ts`), so two tabs never
+write over each other. Components read it through `useLessonProgress`.
 
 ## The design board (`#/build`)
 

@@ -7,7 +7,10 @@
  * Storage can be full, blocked or hold something old or hand-edited, so
  * reads are defensive: anything that doesn't look right is dropped rather
  * than crashing the page. Writes that fail are kept in memory for the visit.
+ * Progress saved in another open tab is picked up at once, so two tabs never
+ * write over each other's finished challenges.
  */
+import { watchOtherTabs } from '../ui/otherTabs';
 
 /** localStorage key for all lesson progress. */
 export const PROGRESS_STORAGE_KEY = 'sysplay.progress';
@@ -30,6 +33,11 @@ export const EMPTY_PROGRESS: LessonProgress = { storyStep: 0, challenges: [], qu
 
 const listeners = new Set<() => void>();
 let cache: ProgressMap | null = null;
+
+watchOtherTabs(PROGRESS_STORAGE_KEY, (text) => {
+  cache = parseProgress(text);
+  listeners.forEach((listener) => listener());
+});
 
 function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0;
