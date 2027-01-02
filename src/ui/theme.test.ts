@@ -18,6 +18,24 @@ afterEach(() => {
 });
 
 describe('theme store', () => {
+  it('follows a theme picked in another tab without saving it again', () => {
+    const listener = vi.fn();
+    const unsubscribe = subscribeTheme(listener);
+    const save = vi.spyOn(Storage.prototype, 'setItem');
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: THEME_STORAGE_KEY,
+        newValue: 'light',
+        storageArea: window.localStorage,
+      }),
+    );
+    expect(getTheme()).toBe('light');
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(save).not.toHaveBeenCalled();
+    save.mockRestore();
+    unsubscribe();
+  });
+
   it('defaults to dark', () => {
     delete document.documentElement.dataset.theme;
     expect(getTheme()).toBe('dark');

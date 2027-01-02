@@ -40,7 +40,8 @@ SysPlay is a static single-page app. Everything, including the simulations, runs
   cost a running lesson two thirds of its frames.
 - **Theme** (`theme.ts`) is a tiny store outside React, so canvases can read it too. An inline
   script in `index.html` applies the saved theme before first paint. Switching uses a view
-  transition that grows the new theme out of the toggle as a circle.
+  transition that grows the new theme out of the toggle as a circle. A theme picked in another
+  open tab is followed at once (`otherTabs.ts`), without saving it a second time.
 - **Toasts** (`toast.ts`) are also a plain store: anything can call `showToast`, and the one
   `<Toaster />` in `App.tsx` renders them. `newVersion.ts` uses this to offer a reload when a
   stale lazy chunk fails to load after a deploy.
