@@ -1,6 +1,6 @@
 /**
  * The design board's store: first visit, saved and broken saves, undo and redo
- * limits, and a separate design per scenario.
+ * limits, a separate design per scenario and edits made in another tab.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addPart, EMPTY_DESIGN, STARTER_DESIGN, type Design } from '../../sim/design';
@@ -85,5 +85,27 @@ describe('design store', () => {
     expect(own.get().design).toBe(before);
     expect(designStoreFor(second).get().design).toBe(second.start);
     expect(designStoreFor(first)).toBe(designStoreFor(first));
+  });
+
+  it('shows an edit from another tab as one undo step, without saving it again', () => {
+    const mine = withServer(STARTER_DESIGN);
+    store.set(mine);
+    const listener = vi.fn();
+    const stop = store.subscribe(listener);
+    const save = vi.spyOn(Storage.prototype, 'setItem');
+    window.dispatchEvent(
+      new StorageEvent('storage', {
+        key: DESIGN_STORAGE_KEY,
+        newValue: JSON.stringify(EMPTY_DESIGN),
+        storageArea: window.localStorage,
+      }),
+    );
+    expect(store.get().design).toEqual(EMPTY_DESIGN);
+    expect(listener).toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled();
+    save.mockRestore();
+    expect(store.undo()).toBe(true);
+    expect(store.get().design).toBe(mine);
+    stop();
   });
 });

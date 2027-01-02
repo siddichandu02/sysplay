@@ -557,6 +557,8 @@ be read, and tested, without the others:
   portrait without anything else knowing. `cableBow` bends a cable around components in its way.
 - **State** (`src/pages/build/designStore.ts`) keeps a design with undo and redo. The free design is
   saved under `sysplay.design`, and every scenario has its own next to it (`sysplay.design.<id>`).
+  An edit made in another open tab arrives as one more undo step, so the tabs never save over
+  each other.
 - **Behaviour** (`src/pages/build/useDesignBoard.ts`) turns gestures and keys into edits and into the
   sentence that is read out. Undo and redo read out what they changed, worked out by `describeEdit`
   from the designs before and after. The components around it only draw.

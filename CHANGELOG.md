@@ -41,6 +41,8 @@ All notable changes to SysPlay are written down here. The format follows
 - With SysPlay open in two tabs, a challenge finished in one shows in the other at once, and the
   other tab no longer wipes it out the next time it saves. Switching between dark and light
   follows in every open tab too.
+- The design board in a second tab follows edits made in the first (undo brings back what you
+  had), instead of saving its older copy over them.
 - On the design board, undo in the search field undoes your typing again, instead of quietly
   taking back the last change to your design behind it.
 - The shortcuts sheet lists Ctrl+Y for redo on the design board, and the board's own key help

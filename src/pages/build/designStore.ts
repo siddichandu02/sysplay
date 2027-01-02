@@ -6,7 +6,12 @@
  *
  * There is one store for designing freely and one per scenario, so working on
  * a scenario never touches the learner's own design.
+ *
+ * An edit made in another open tab shows up here as one more undo step, so
+ * the last edit wins in every tab and none of them quietly saves an older copy
+ * over it.
  */
+import { watchOtherTabs } from '../../ui/otherTabs';
 import { parseDesign, STARTER_DESIGN, type Design } from '../../sim/design';
 import type { Scenario } from '../../sim/scenarios';
 
@@ -60,6 +65,17 @@ export function createDesignStore(key: string, start: Design): DesignStore {
     listeners.forEach((listener) => listener());
   };
   const get = () => (history ??= { design: readSaved() ?? start, past: [], future: [] });
+
+  watchOtherTabs(key, (text) => {
+    // Not read yet: the first get() will read the new copy anyway.
+    if (history === null) return;
+    const theirs = text === null ? start : parseDesign(text);
+    if (!theirs) return;
+    const { design: old, past } = history;
+    // Not saved again here: the other tab already did.
+    history = { design: theirs, past: [...past, old].slice(-MAX_UNDO), future: [] };
+    listeners.forEach((listener) => listener());
+  });
 
   return {
     start,
