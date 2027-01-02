@@ -1,6 +1,7 @@
 /**
  * End-to-end checks for the frame around every page: header navigation,
- * footer, the not-found page, search, the Ctrl+K and ? sheets, and the learning path start.
+ * footer, the not-found page, search, the Ctrl+K and ? sheets, the learning path start, and
+ * two tabs open at once.
  */
 import { expect, test } from '@playwright/test';
 
@@ -82,4 +83,22 @@ test('learning path starts where the learner says', async ({ page }) => {
   );
   await page.getByRole('link', { name: 'Start Kafka basics' }).click();
   await expect(page).toHaveURL(/#\/learn\/kafka-basics$/);
+});
+
+test('two open tabs keep each other’s progress and theme', async ({ context }) => {
+  const first = await context.newPage();
+  const second = await context.newPage();
+  await first.goto('./#/learn/first-system');
+  await second.goto('./#/learn/load-balancing');
+
+  // Progress made in the first tab must survive a save in the second.
+  await first.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(first.getByText('Step 2 of 4')).toBeVisible();
+  await second.getByRole('button', { name: 'Next', exact: true }).click();
+  await first.reload();
+  await expect(first.getByText('Step 2 of 4')).toBeVisible();
+
+  await first.goto('./#/kit');
+  await first.getByRole('button', { name: 'Switch to light theme' }).click();
+  await expect(second.locator('html')).toHaveAttribute('data-theme', 'light');
 });
