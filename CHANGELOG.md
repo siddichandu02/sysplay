@@ -39,8 +39,8 @@ All notable changes to SysPlay are written down here. The format follows
 - A scenario address that doesn’t exist shows the same calm message, with a link to the design
   board.
 - With SysPlay open in two tabs, a challenge finished in one shows in the other at once, and the
-  other tab no longer wipes it out the next time it saves. Switching between dark and light
-  follows in every open tab too.
+  other tab no longer wipes it out the next time it saves. Switching between dark and light, or
+  picking where the learning path starts, follows in every open tab too.
 - The design board in a second tab follows edits made in the first (undo brings back what you
   had), instead of saving its older copy over them.
 - On the design board, undo in the search field undoes your typing again, instead of quietly

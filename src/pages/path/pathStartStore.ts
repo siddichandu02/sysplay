@@ -5,6 +5,7 @@
  * storage) just falls back to the beginning.
  */
 import { findPathStart, type PathStart } from '../../lessons/path';
+import { watchOtherTabs } from '../../ui/otherTabs';
 
 /** localStorage key for the chosen start. */
 export const PATH_START_STORAGE_KEY = 'sysplay.pathStart';
@@ -25,4 +26,12 @@ export function savePathStart(start: PathStart): void {
   } catch {
     // Nothing to do: the choice just won't survive a reload.
   }
+}
+
+/**
+ * Calls `onChange` when the start is changed in another open tab, so the path
+ * page there follows. Returns the function that stops listening.
+ */
+export function watchPathStart(onChange: (start: PathStart) => void): () => void {
+  return watchOtherTabs(PATH_START_STORAGE_KEY, (id) => onChange(findPathStart(id)));
 }
